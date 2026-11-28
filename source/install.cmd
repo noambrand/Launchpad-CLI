@@ -15,8 +15,12 @@ REM ============================================
 REM --- Version Pins (update these for new releases) ---
 set "NODE_VERSION=22.15.0"
 set "NODE_URL=https://nodejs.org/dist/v%NODE_VERSION%/node-v%NODE_VERSION%-x64.msi"
+REM SHA-256 of node-v22.15.0-x64.msi, from https://nodejs.org/dist/v22.15.0/SHASUMS256.txt - update together with the version.
+set "NODE_SHA256=499d4a47b9db6db47114a31ceab69c69a7265900a29a5da53746c00d13dbad88"
 set "GIT_VERSION=2.49.0"
 set "GIT_URL=https://github.com/git-for-windows/git/releases/download/v%GIT_VERSION%.windows.1/Git-%GIT_VERSION%-64-bit.exe"
+REM SHA-256 of Git-2.49.0-64-bit.exe, from https://github.com/git-for-windows/git/releases/tag/v2.49.0.windows.1 - update together with the version.
+set "GIT_SHA256=726056328967f242fe6e9afbfe7823903a928aff577dcf6f517f2fb6da6ce83c"
 set "TEMP_DIR=%TEMP%\ClaudeCodeSetup"
 set "EXIT_CODE=0"
 
@@ -44,13 +48,26 @@ REM     fetches the ~50 MB claude.exe with a bare `curl -fsSL` and has NO retry
 REM     of its own - inherit the same resilience, because child processes
 REM     inherit CURL_HOME. CURL_HOME is only set inside this script's process
 REM     (setlocal), so the user's own curl is unaffected after install.
+REM
+REM     Certificate revocation: curl 7.70 and newer get ssl-revoke-best-effort,
+REM     which checks revocation and goes on only when the revocation server
+REM     can't be reached. Older curl doesn't know that option, so it gets
+REM     ssl-no-revoke. -q keeps any existing .curlrc out of the version check.
+set "CURL_REVOKE=ssl-no-revoke"
+set "CURL_VER="
+set "CURL_MAJOR=0"
+set "CURL_MINOR=0"
+for /f "tokens=1,2" %%A in ('curl.exe -q --version 2^>nul') do if not defined CURL_VER if /i "%%A"=="curl" set "CURL_VER=%%B"
+if defined CURL_VER for /f "tokens=1,2 delims=." %%A in ("!CURL_VER!") do set /a "CURL_MAJOR=%%A, CURL_MINOR=%%B" >nul 2>&1
+if !CURL_MAJOR! GTR 7 set "CURL_REVOKE=ssl-revoke-best-effort"
+if !CURL_MAJOR! EQU 7 if !CURL_MINOR! GEQ 70 set "CURL_REVOKE=ssl-revoke-best-effort"
 set "CURL_HOME=%KIVUN_DIR%"
 > "%KIVUN_DIR%\.curlrc" (
     echo http1.1
     echo retry = 5
     echo retry-all-errors
     echo retry-delay = 2
-    echo ssl-no-revoke
+    echo !CURL_REVOKE!
     echo connect-timeout = 30
 )
 
@@ -176,6 +193,15 @@ if "!USE_CURL!"=="1" (
     call :say "[Node.js] Downloading the official installer v%NODE_VERSION% (~30 MB), please wait..."
     curl.exe -L -o "%TEMP_DIR%\node-setup.msi" "%NODE_URL%" >> "%KIVUN_LOG%" 2>&1
     if not errorlevel 1 (
+        set "KV_FILE=%TEMP_DIR%\node-setup.msi"
+        set "KV_SHA256=%NODE_SHA256%"
+        call :check_sha256
+        if errorlevel 1 (
+            call :say "[Node.js] ERROR: the downloaded installer is not the file Node.js published, so it was deleted without running it."
+            call :say "[Node.js] Check the internet connection and run this installer again, or install Node.js from https://nodejs.org/"
+            set "EXIT_CODE=11"
+            goto :eof
+        )
         call :say "[Node.js] Installing - a Windows admin prompt will appear, please approve it..."
         REM Node's MSI is per-machine and needs admin. This installer runs
         REM per-user, so a plain "msiexec /qn" returns 1603 (Error 1925).
@@ -221,6 +247,15 @@ if "!USE_CURL!"=="1" (
     call :say "[Git] Downloading the official installer v%GIT_VERSION% (~60 MB), please wait..."
     curl.exe -L -o "%TEMP_DIR%\git-setup.exe" "%GIT_URL%" >> "%KIVUN_LOG%" 2>&1
     if not errorlevel 1 (
+        set "KV_FILE=%TEMP_DIR%\git-setup.exe"
+        set "KV_SHA256=%GIT_SHA256%"
+        call :check_sha256
+        if errorlevel 1 (
+            call :say "[Git] ERROR: the downloaded installer is not the file Git for Windows published, so it was deleted without running it."
+            call :say "[Git] Check the internet connection and run this installer again, or install Git from https://git-scm.com/"
+            set "EXIT_CODE=11"
+            goto :eof
+        )
         call :say "[Git] Installing silently, please wait..."
         "%TEMP_DIR%\git-setup.exe" /VERYSILENT /NORESTART /NOCANCEL /SP- /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /COMPONENTS="icons,ext\reg\shellhere,assoc,assoc_sh" >> "%KIVUN_LOG%" 2>&1
         if errorlevel 1 (
@@ -356,6 +391,17 @@ if not defined ANTIGRAVITY_NODE (
 "!ANTIGRAVITY_NODE!" "%~dp0configure-antigravity.js" install-antigravity
 if errorlevel 1 set "EXIT_CODE=7"
 goto :eof
+
+REM --- :check_sha256 - errorlevel 0 when the file KV_FILE has the SHA-256 KV_SHA256.
+REM     Otherwise the file is deleted and errorlevel is 1; the caller then exits
+REM     with code 11, which the installer reports. The path and the hash reach
+REM     PowerShell as environment variables, never inside its quoted command, so
+REM     no character in a folder or user name can change that command. ---
+:check_sha256
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$h = (Get-FileHash -Algorithm SHA256 -LiteralPath $env:KV_FILE).Hash; if ($h -and $env:KV_SHA256 -and ($h -eq $env:KV_SHA256)) { exit 0 }; Write-Output ('SHA-256 of ' + $env:KV_FILE + ' is ' + $h + ', expected ' + $env:KV_SHA256); exit 1" >> "%KIVUN_LOG%" 2>&1
+if not errorlevel 1 goto :eof
+del /f /q "!KV_FILE!" >nul 2>&1
+exit /b 1
 
 :ensure_claude_path
 REM Append %USERPROFILE%\.local\bin to HKCU\Environment\Path when it is missing.

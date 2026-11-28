@@ -808,6 +808,8 @@ Section "!Install Node.js (Required)" SecNodeJS
 
   ${If} $0 == 10
     MessageBox MB_OK "Node.js could not be installed automatically: winget was missing or did not complete, and the official-installer download did not succeed.$\n$\nLog: $INSTDIR\install-log.txt$\n$\nPlease install Node.js manually from https://nodejs.org/"
+  ${ElseIf} $0 == 11
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Node.js was not installed: the downloaded installer is not the file Node.js published, so Launchpad deleted it without running it.$\n$\nCheck the internet connection and run this installer again, or install Node.js manually from https://nodejs.org/$\n$\nLog: $INSTDIR\install-log.txt" /SD IDOK
   ${ElseIf} $0 != 0
     MessageBox MB_OK "Node.js installation may have failed (exit code: $0).$\n$\nNode.js needs administrator rights to install. If a UAC prompt appeared, make sure to approve it.$\n$\nLogs were saved to:$\n  $INSTDIR\install-log.txt$\n  $INSTDIR\node-msi.log$\n$\nYou can also install Node.js manually from https://nodejs.org/"
   ${EndIf}
@@ -1307,6 +1309,8 @@ Section "Install Git (Optional)" SecGit
 
   ${If} $0 == 10
     MessageBox MB_OK "Git could not be installed automatically: winget was missing or did not complete, and the official-installer download did not succeed.$\n$\nLog: $INSTDIR\install-log.txt$\n$\nPlease install Git manually from https://git-scm.com/"
+  ${ElseIf} $0 == 11
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Git was not installed: the downloaded installer is not the file Git for Windows published, so Launchpad deleted it without running it.$\n$\nCheck the internet connection and run this installer again, or install Git manually from https://git-scm.com/$\n$\nLog: $INSTDIR\install-log.txt" /SD IDOK
   ${ElseIf} $0 != 0
     DetailPrint "Git installation issue (exit code: $0)"
   ${EndIf}
