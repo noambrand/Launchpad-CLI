@@ -16,6 +16,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   fast-updates:
     runs-on: ubuntu-latest

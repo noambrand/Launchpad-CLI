@@ -25,6 +25,10 @@ on:
       - '.github/workflows/build-and-test-mac.yml'
   workflow_dispatch:
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: macos-latest
