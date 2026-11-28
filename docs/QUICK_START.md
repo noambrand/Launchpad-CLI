@@ -21,13 +21,13 @@ ClaudeCode Launchpad CLI is a Claude Code installer for Windows and macOS. It se
 
 ### macOS
 
-> **Note:** An internet connection is required. The installer downloads all dependencies via Homebrew - no binaries are bundled in the .pkg.
+> **Note:** An internet connection is required. The installer downloads Node.js from nodejs.org (or installs it with Homebrew, if your Mac has Homebrew) and Claude Code from Anthropic; Git comes with Apple's Command Line Tools. No programs are bundled in the .pkg.
 
 1. Download `ClaudeCode_Launchpad_CLI_Setup_<version>.pkg` from the [latest release](https://github.com/noambrand/launchpad-cli/releases/latest)
 2. **Double-click** the `.pkg` - macOS will block it with *"cannot be opened because Apple cannot check it for malicious software"*. Close the alert.
 3. Go to  → **System Settings → Privacy & Security**, scroll to the bottom, and click **Allow Anyway** next to the blocked installer.
 4. **Double-click the `.pkg` again** to run it. Click **Open** in the confirmation dialog.
-5. Enter your Mac password when prompted (admin access is needed to install Homebrew, Node.js, Git, and Claude Code).
+5. Enter your Mac password when prompted (admin access is needed to install Apple's Command Line Tools and Node.js).
 6. Wait for the installer to finish, then open **Terminal** (Finder → Applications → Utilities → Terminal).
 7. Type `claude` and press Enter.
 
