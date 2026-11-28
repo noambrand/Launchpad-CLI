@@ -42,18 +42,23 @@ if not defined SIGNTOOL (
 echo Using signtool: %SIGNTOOL%
 echo(
 
-REM ---- find which release to sign (default: latest) ----
+REM ---- find which release to sign (default: the newest DRAFT) ----
+REM release.yml creates each release as a draft, which users can't see. This script signs its
+REM installer and then publishes it, so the public release only ever holds the signed file.
 set "TAG="
-for /f "delims=" %%t in ('gh release view -R %REPO% --json tagName -q ".tagName" 2^>nul') do set "TAG=%%t"
+for /f "delims=" %%t in ('gh release list -R %REPO% --limit 30 --json "tagName,isDraft" --jq "map(select(.isDraft))[0].tagName // empty" 2^>nul') do set "TAG=%%t"
 if "%TAG%"=="" (
-  echo ERROR: could not read the latest release. Is 'gh' logged in?
-  goto :fail
+  echo No draft release was found. Is 'gh' logged in, and did the release build finish?
+  set /p "TAG=Type the tag to sign, for example v3.8.3, or close this window: "
 )
-echo Latest release is: %TAG%
+if "%TAG%"=="" goto :fail
+echo Release to sign: %TAG%
 set "INPUT="
 set /p "INPUT=Press ENTER to sign this one, or type a different tag: "
 if not "%INPUT%"=="" set "TAG=%INPUT%"
-echo Signing release: %TAG%
+set "IS_DRAFT="
+for /f "delims=" %%d in ('gh release view "%TAG%" -R %REPO% --json isDraft --jq ".isDraft" 2^>nul') do set "IS_DRAFT=%%d"
+echo Signing release: %TAG%  (draft: %IS_DRAFT%)
 echo(
 
 REM ---- work in a clean temp folder (keeps the repo tidy) ----
@@ -94,6 +99,13 @@ if errorlevel 1 (
   goto :fail
 )
 
+REM ---- publish: only now does the draft become the public "latest" release ----
+if /i "%IS_DRAFT%"=="true" (
+  echo Publishing release %TAG% as the latest release...
+  gh release edit "%TAG%" -R %REPO% --draft=false --latest
+  if errorlevel 1 goto :publish_failed
+)
+
 REM ---- tidy up ----
 rmdir /s /q "%WORK%" 2>nul
 
@@ -108,6 +120,14 @@ exit /b 0
 :fail
 echo(
 echo *** Stopped. Nothing on GitHub was changed. See messages above. ***
+echo(
+pause
+exit /b 1
+
+:publish_failed
+echo(
+echo *** The SIGNED installer is on the draft release %TAG%, but publishing it failed. ***
+echo *** Run this file again, or publish the draft on GitHub: Releases, Edit, Publish release. ***
 echo(
 pause
 exit /b 1
