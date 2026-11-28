@@ -1,6 +1,6 @@
 # Requirements: Claude Code on the `latest` release channel
 
-*Feature files: `source/configure-fast-updates.js`, the `latest` argument in `source/install.cmd`, `source/post-install.bat`, `mac/scripts/postinstall`, `server-recovery/FIX-CLAUDE-ON-THIS-SERVER.cmd`, and the packaging in `ClaudeCode_Launchpad_CLI_Setup.nsi`. The CI guard derived from this file is `.github/workflows/validate-fast-updates.yml`.*
+*Feature files: `source/configure-fast-updates.js`, the `latest` argument in `source/install.cmd`, `source/post-install.bat`, `mac/scripts/postinstall`, and the packaging in `ClaudeCode_Launchpad_CLI_Setup.nsi`. The CI guard derived from this file is `.github/workflows/validate-fast-updates.yml`.*
 
 ## Business intent
 
@@ -8,7 +8,7 @@ A person who installed Claude Code through Launchpad should be running the same 
 
 ## Invariants
 
-- A fresh install of Claude Code through Launchpad always passes `latest` to Anthropic's installer, on Windows, macOS and the server recovery path.
+- A fresh install of Claude Code through Launchpad always passes `latest` to Anthropic's installer, on Windows and macOS.
 - An upgrade on a machine that already has Claude Code sets `"autoUpdatesChannel": "latest"` in `~/.claude/settings.json` without touching any other key in that file.
 - A `settings.json` that exists but cannot be parsed is never overwritten. The channel step fails (exit 1) and the install carries on.
 - The channel step never downloads anything and never blocks the installer: a failure is reported as a warning, the installer continues, and Claude Code still works.
