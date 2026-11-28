@@ -11,6 +11,13 @@ They are set apart with the same "|" as the rest of the bar: "Max 5x | v2.1.332"
 On a Mac, the installer writes its log to `/Library/Logs/ClaudeCodeLaunchpad/install.log`. Each
 install adds to the end of the file and starts with a line that has the date.
 
+### Added: the Node.js and Git installers are checked before they run
+
+On a PC without winget, the installer downloads the official Node.js or Git installer itself. It
+runs that file only when its SHA-256 matches the one Node.js or Git for Windows published for that
+version. When it doesn't match, the installer deletes the file, says so, and points to the manual
+download; the details show "install.cmd /node exit code: 11" (or /git).
+
 ## [3.8.2] - 2026-11-26
 
 ### Added: the plan and the Claude Code version on the status bar
