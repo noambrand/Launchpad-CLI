@@ -19,6 +19,10 @@ on:
     - cron: '41 5 * * 1'
   workflow_dispatch:
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   codex-addon:
     runs-on: ubuntu-latest

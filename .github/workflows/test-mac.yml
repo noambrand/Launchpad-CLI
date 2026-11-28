@@ -9,6 +9,10 @@ on:
       - 'mac/**'
   workflow_dispatch:
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   test-install:
     runs-on: macos-latest

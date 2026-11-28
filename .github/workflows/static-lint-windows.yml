@@ -28,6 +28,10 @@ on:
       - 'ClaudeCode_Launchpad_CLI_Setup.nsi'
       - '.github/workflows/static-lint-windows.yml'
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   static-lint:
     runs-on: ubuntu-latest

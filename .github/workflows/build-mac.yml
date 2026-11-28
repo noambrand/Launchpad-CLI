@@ -4,6 +4,10 @@ name: Build macOS Installer
 on:
   workflow_dispatch:
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   build-mac:
     runs-on: macos-latest

@@ -15,6 +15,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The jobs here only read the repository.
+permissions:
+  contents: read
+
 jobs:
   windows:
     runs-on: windows-latest
