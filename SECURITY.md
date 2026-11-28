@@ -2,10 +2,13 @@
 
 ## Supported Versions
 
+Only the latest 3.x release gets fixes. Before you report, check that the problem happens on it:
+[latest release](https://github.com/noambrand/Launchpad-CLI/releases/latest).
+
 | Version | Supported          |
 | ------- | ------------------ |
-| 2.0.x   | :white_check_mark: |
-| 1.0.x   | :x:                |
+| Latest 3.x release | :white_check_mark: |
+| Older releases | :x: |
 
 ## Reporting a Vulnerability
 
