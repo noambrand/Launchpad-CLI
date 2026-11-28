@@ -161,6 +161,9 @@ REM
 REM Phase 1 runs HIDDEN (the picker starts it with windowStyle=0), so an `echo`
 REM here would be invisible. The message is shown in a terminal tab - the same
 REM place the cryptic error appeared - and Claude is never started.
+REM folder-not-found.js prints the message there. The folder reaches it as an argument (";" escaped
+REM for Windows Terminal, see the tab launch below), never inside a command line, so every character of
+REM the folder's name is printed as it is.
 if defined WORK_DIR (
     if not exist "!WORK_DIR!" (
         where wt.exe >nul 2>&1
@@ -171,7 +174,7 @@ if defined WORK_DIR (
             echo.
             pause
         ) else (
-            start "" wt.exe -w "ClaudeCodeLaunchpad" new-tab --title "Folder not found" -p "ClaudeCode Launchpad CLI" -d "%USERPROFILE%" -- cmd /c "echo. & echo   This folder could not be opened: & echo     !WORK_DIR! & echo. & echo   Claude was NOT started, so nothing opened in the wrong place. & echo   If it is on a network drive, connect that drive and launch again. & echo. & pause"
+            start "" wt.exe -w "ClaudeCodeLaunchpad" new-tab --title "Folder not found" -p "ClaudeCode Launchpad CLI" -d "%USERPROFILE%" -- cscript.exe //nologo //U "!SCRIPT_DIR!folder-not-found.js" "!WORK_DIR:;=\;!"
         )
         exit /b 1
     )
@@ -258,7 +261,13 @@ REM first launch creates it, and every later launch adds a NEW TAB to that
 REM same window instead of opening a separate window — so you can work on
 REM several projects side by side. --maximized only applies when the window
 REM is first created; it's ignored when a tab is added to an existing window.
-start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "!WT_TAB!" -p "ClaudeCode Launchpad CLI" -d "!WORK_DIR!" -- "!SCRIPT_DIR!claudecode-launchpad.bat" --run
+REM Windows Terminal reads a ";" anywhere in its arguments as the start of another command, even
+REM inside quotes, and "\;" as a plain ";" (checked on Windows Terminal: tab title, -d folder and
+REM the arguments after "--"). ";" is legal in a folder name, so the title and the folder are
+REM passed escaped, inline, so no extra variable reaches Windows Terminal's environment. WT_TAB and
+REM WORK_DIR stay as they are for auto-continue.js and dedupe-launch-tab.js, which match the title
+REM Windows Terminal shows. Same for every agent below.
+start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "!WT_TAB:;=\;!" -p "ClaudeCode Launchpad CLI" -d "!WORK_DIR:;=\;!" -- "!SCRIPT_DIR!claudecode-launchpad.bat" --run
 exit /b 0
 
 :fallback_cmd
@@ -527,7 +536,8 @@ REM Codex auto-continue is always off; Claude's watcher is never started for Cod
 where node >nul 2>&1 && node "%~dp0apply-terminal-color.js" >nul 2>&1
 where node >nul 2>&1 && node "%~dp0dedupe-launch-tab.js" "%WT_TAB%" "%WORK_DIR%" >nul 2>&1
 where wt.exe >nul 2>&1 || goto :codex_fallback
-start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "%WT_TAB%" -p "ClaudeCode Launchpad CLI" -d "%WORK_DIR%" -- "%~dp0claudecode-launchpad.bat" --run-codex %KV_ID%
+REM ";" escaped for Windows Terminal, as for Claude above.
+start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "%WT_TAB:;=\;%" -p "ClaudeCode Launchpad CLI" -d "%WORK_DIR:;=\;%" -- "%~dp0claudecode-launchpad.bat" --run-codex %KV_ID%
 exit /b 0
 
 :codex_fallback
@@ -627,7 +637,8 @@ REM Auto-continue is always off for Copilot, as for Codex.
 where node >nul 2>&1 && node "%~dp0apply-terminal-color.js" >nul 2>&1
 where node >nul 2>&1 && node "%~dp0dedupe-launch-tab.js" "%WT_TAB%" "%WORK_DIR%" >nul 2>&1
 where wt.exe >nul 2>&1 || goto :copilot_fallback
-start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "%WT_TAB%" -p "ClaudeCode Launchpad CLI" -d "%WORK_DIR%" -- "%~dp0claudecode-launchpad.bat" --run-copilot %KV_ID%
+REM ";" escaped for Windows Terminal, as for Claude above.
+start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "%WT_TAB:;=\;%" -p "ClaudeCode Launchpad CLI" -d "%WORK_DIR:;=\;%" -- "%~dp0claudecode-launchpad.bat" --run-copilot %KV_ID%
 exit /b 0
 
 :copilot_fallback
@@ -709,7 +720,8 @@ REM Auto-continue is always off for Antigravity CLI, as for Codex.
 where node >nul 2>&1 && node "%~dp0apply-terminal-color.js" >nul 2>&1
 where node >nul 2>&1 && node "%~dp0dedupe-launch-tab.js" "%WT_TAB%" "%WORK_DIR%" >nul 2>&1
 where wt.exe >nul 2>&1 || goto :antigravity_fallback
-start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "%WT_TAB%" -p "ClaudeCode Launchpad CLI" -d "%WORK_DIR%" -- "%~dp0claudecode-launchpad.bat" --run-antigravity %KV_ID%
+REM ";" escaped for Windows Terminal, as for Claude above.
+start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "%WT_TAB:;=\;%" -p "ClaudeCode Launchpad CLI" -d "%WORK_DIR:;=\;%" -- "%~dp0claudecode-launchpad.bat" --run-antigravity %KV_ID%
 exit /b 0
 
 :antigravity_fallback
