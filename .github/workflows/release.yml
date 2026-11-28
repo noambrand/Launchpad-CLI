@@ -181,17 +181,24 @@ jobs:
           TAG="${{ github.ref_name }}"
           [ -z "$TAG" ] && TAG="${{ inputs.tag }}"
 
-          # Check if release already exists
+          # The release is created as a DRAFT: users see it only after sign-and-release.cmd has
+          # signed the Windows installer, verified it, uploaded it and published the release.
+          # A re-run may refresh a draft; it never replaces files on a published release.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG exists — refreshing notes and assets..."
+            IS_DRAFT=$(gh release view "$TAG" --json isDraft --jq '.isDraft')
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "::error::Release $TAG is already published, so its files are left as they are. To build again, use a new tag."
+              exit 1
+            fi
+            echo "Draft release $TAG exists — refreshing notes and assets..."
             gh release edit "$TAG" --notes-file release-notes.md
             gh release upload "$TAG" release-assets/* --clobber
           else
-            echo "Creating release $TAG..."
+            echo "Creating draft release $TAG..."
             gh release create "$TAG" release-assets/* \
               --title "ClaudeCode Launchpad CLI $TAG" \
               --notes-file release-notes.md \
-              --latest
+              --draft
           fi
 
       - name: Verify release assets
