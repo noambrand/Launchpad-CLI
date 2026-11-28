@@ -1,6 +1,12 @@
 @echo off
-chcp 65001 >nul 2>&1
 setlocal enabledelayedexpansion
+REM Programs named without a path (chcp, node, claude, cmd, where...) come from PATH only, never
+REM from the current folder, which is the project folder here. cmd and every program started
+REM below (they inherit it) honor this variable. It is set before the first program the script
+REM starts. The normal prompt left after an agent exits clears it again, once its doskey macro is
+REM set (cmd /k below), so that prompt behaves like any other.
+set "NoDefaultCurrentDirectoryInExePath=1"
+chcp 65001 >nul 2>&1
 
 REM ========================================
 REM   ClaudeCode Launchpad CLI v2.1 - Launcher
@@ -424,7 +430,7 @@ echo   Claude ended. You're now at a normal command prompt.
 echo   Type  claude  to return to Claude, or  exit  to close.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey claude=exit 42"
+cmd /k "doskey claude=exit 42& set NoDefaultCurrentDirectoryInExePath="
 if !ERRORLEVEL! EQU 42 (
     call :launch_claude "!FINAL_FLAGS!"
     goto :interactive_shell
@@ -582,7 +588,7 @@ echo   Codex ended. You're now at a normal command prompt.
 echo   Type  codex  to return to Codex, or  exit  to close.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey codex=exit 43"
+cmd /k "doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
 if %ERRORLEVEL% EQU 43 goto :codex_relaunch
 REM The session is over: remove this launch's folder (a closed tab is swept by later launches).
 rmdir /s /q "%~dp0launch\%KV_ID%" >nul 2>&1
@@ -664,7 +670,7 @@ echo   Copilot ended. You're now at a normal command prompt.
 echo   Type  copilot  to return to Copilot, or  exit  to close.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey copilot=exit 43"
+cmd /k "doskey copilot=exit 43& set NoDefaultCurrentDirectoryInExePath="
 if %ERRORLEVEL% EQU 43 goto :copilot_relaunch
 REM The session is over: remove this launch's folder (a closed tab is swept by later launches).
 rmdir /s /q "%~dp0launch\%KV_ID%" >nul 2>&1
@@ -746,7 +752,7 @@ echo   Antigravity CLI ended. You're now at a normal command prompt.
 echo   Type  agy  to return to Antigravity CLI, or  exit  to close.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey agy=exit 43"
+cmd /k "doskey agy=exit 43& set NoDefaultCurrentDirectoryInExePath="
 if %ERRORLEVEL% EQU 43 goto :antigravity_relaunch
 REM The session is over: remove this launch's folder (a closed tab is swept by later launches).
 rmdir /s /q "%~dp0launch\%KV_ID%" >nul 2>&1
