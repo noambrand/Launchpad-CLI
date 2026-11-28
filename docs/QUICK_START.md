@@ -35,7 +35,7 @@ On first launch, Claude Code will ask for your account details or Anthropic API 
 
 **Navigating to a folder in Terminal:** Drag any folder from Finder into the Terminal window - the path is inserted automatically (spaces escaped). Prefix it with `cd ` and press Enter to navigate there.
 
-**If something goes wrong:** Check the install log at `/tmp/kivun_install.log`.
+**If something goes wrong:** Check the install log at `/Library/Logs/ClaudeCodeLaunchpad/install.log`.
 
 ## Using ClaudeCode Launchpad CLI
 

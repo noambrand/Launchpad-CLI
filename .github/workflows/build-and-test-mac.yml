@@ -11,6 +11,7 @@ on:
       - 'source/sounds/**'
       - 'source/test/UT_Sounds.js'
       - 'source/test/UT_Voices.js'
+      - 'source/test/UT_Mac_Postinstall.js'
       - '.github/workflows/build-and-test-mac.yml'
   pull_request:
     paths:
@@ -20,6 +21,8 @@ on:
       - 'source/sounds/**'
       - 'source/test/UT_Sounds.js'
       - 'source/test/UT_Voices.js'
+      - 'source/test/UT_Mac_Postinstall.js'
+      - '.github/workflows/build-and-test-mac.yml'
   workflow_dispatch:
 
 jobs:
@@ -39,6 +42,9 @@ jobs:
 
       - name: Sound setup unchanged from v3.2.2 (the macOS package ships source/sounds too)
         run: node --test source/test/UT_Sounds.js source/test/UT_Voices.js
+
+      - name: Postinstall script checks (log folder, files written by the user, one cleanup)
+        run: node --test source/test/UT_Mac_Postinstall.js
 
       - name: Verify postinstall script
         run: |
@@ -95,6 +101,56 @@ jobs:
           grep -q "Quick Action" mac/scripts/postinstall && echo "✓ Finder Quick Action creation found" || echo "✗ Quick Action creation NOT found"
           grep -q "claude.ai/install.sh" mac/scripts/postinstall && echo "✓ Native installer migration found" || echo "✗ Still using npm install"
           grep -q "RESPONSE_LANGUAGE" mac/scripts/postinstall && echo "✓ Language configuration found" || echo "✗ Language configuration NOT found"
+
+      # Runs the real postinstall as root on this throwaway runner. Before the run, the normal
+      # user puts links at the /tmp names older versions wrote to, in place of the log folder
+      # (when /Library/Logs lets the user), and in the user's home, each aimed at a file that
+      # must not appear. After the run: none of those files exists, the log is root's own file
+      # in /Library/Logs/ClaudeCodeLaunchpad, and the files in the home belong to the user.
+      - name: Run postinstall (links at its file names are not followed)
+        run: |
+          set -u
+          ls -ld /Library/Logs
+          T=/tmp/lp-ci
+          rm -rf "$T" && mkdir "$T" "$T/logdir"
+          sudo mkdir "$T/rootonly"
+          ln -sfn "$T/from-log" /tmp/kivun_install.log
+          ln -sfn "$T/from-claude-sh" /tmp/claude-install.sh
+          ln -sfn "$T/from-clt-flag" /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+          L=/Library/Logs/ClaudeCodeLaunchpad
+          if ln -s "$T/logdir" "$L" 2>/dev/null; then echo "The user made a link at $L"; else echo "The user cannot add entries to /Library/Logs"; fi
+          CFG="$HOME/Library/Application Support/ClaudeCode-Launchpad"
+          mkdir -p "$CFG" "$HOME/Desktop"
+          rm -f "$CFG/config.txt"
+          ln -s "$T/rootonly/config.txt" "$CFG/config.txt"
+          SHORTCUT="$HOME/Desktop/ClaudeCode Launchpad CLI.command"
+          ln -sfn "$T/rootonly/shortcut" "$SHORTCUT"
+
+          root_owned() { find "$HOME/.local" "$HOME/.claude" "$HOME/Desktop" "$HOME/Library/Services" "$CFG" -user root -print 2>/dev/null | sort; }
+          root_owned > "$T/root-before.txt"
+
+          sudo bash mac/scripts/postinstall
+          echo "postinstall exit code: $?"
+
+          fail=0
+          for f in "$T/from-log" "$T/from-claude-sh" "$T/from-clt-flag" "$T/logdir/install.log" "$T/rootonly/config.txt" "$T/rootonly/shortcut"; do
+            if [ -e "$f" ]; then echo "FAIL: $f was written"; fail=1; else echo "ok: $f was not written"; fi
+          done
+          ls -ld "$L" "$L/install.log"
+          if [ -L "$L" ] || [ "$(stat -f '%u:%Lp' "$L")" != "0:755" ]; then echo "FAIL: $L is not root's folder with mode 755"; fail=1; fi
+          if [ -L "$L/install.log" ] || [ "$(stat -f '%u:%Lp' "$L/install.log")" != "0:644" ]; then echo "FAIL: install.log is not root's file with mode 644"; fail=1; fi
+          grep -q "=== Installation Complete ===" "$L/install.log" || { echo "FAIL: the log has no summary"; fail=1; }
+          if [ -L "$SHORTCUT" ] || [ ! -x "$SHORTCUT" ] || [ "$(stat -f '%Su' "$SHORTCUT")" != "$(id -un)" ]; then echo "FAIL: the shortcut is not the user's own program file"; fail=1; fi
+          W="$HOME/Library/Services/Open with ClaudeCode Launchpad.workflow/Contents/document.wflow"
+          if [ ! -f "$W" ] || [ "$(stat -f '%Su' "$W")" != "$(id -un)" ]; then echo "FAIL: the Quick Action is not the user's"; fail=1; fi
+          if [ "$(stat -f '%u:%Lp' /usr/local/share/kivun/statusline.mjs)" != "0:644" ]; then echo "FAIL: statusline.mjs is not root's file with mode 644"; fail=1; fi
+          grep -q "Installing Claude Code via Anthropic native installer" "$L/install.log" && echo "This run installed Claude Code"
+          root_owned > "$T/root-after.txt"
+          if ! diff "$T/root-before.txt" "$T/root-after.txt"; then echo "FAIL: the run left files owned by root in the user's home (lines with >)"; fail=1; fi
+          echo "--- end of $L/install.log"
+          tail -30 "$L/install.log"
+          rm -f /tmp/kivun_install.log /tmp/claude-install.sh /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress "$CFG/config.txt"
+          exit $fail
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5
