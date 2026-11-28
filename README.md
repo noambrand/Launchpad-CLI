@@ -78,28 +78,15 @@
 
 The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), tap chips for common options (Respond in Hebrew, High effort, Auto-accept file edits, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
 
-## Launchpad CLI vs Kivun Terminal — which one?
+## Launchpad or Kivun Terminal?
 
-There are **two** projects in this family. Pick whichever fits how you work:
+**Launchpad is the recommended choice.** [Kivun Terminal](https://github.com/noambrand/kivun-terminal-wsl), by the same author, runs Claude Code in a Konsole window inside Ubuntu (WSL2) on Windows, or on Linux. Choose it only when one of these is a must:
 
-|  | **Launchpad CLI** *(this repo)* | **[Kivun Terminal wsl](https://github.com/noambrand/kivun-terminal-wsl)** |
-|---|---|---|
-| **Live status bar** (model, context %, usage) | ✅ | ✅ |
-| **Light-blue theme** | ✅ Windows Terminal | ✅ Konsole |
-| **Right-click "Open with..." on a folder** | ✅ Windows Explorer | ✅ Windows Explorer + Linux file managers |
-| **Folder picker dialog with model + flag chips** | ✅ | ✅ |
-| **Named profiles per project** (folder + model + flags + env vars + startup slash-commands) | ✅ v2.6.0 | ✅ v1.4.0 |
-| **Hebrew / Arabic / Persian text right-aligned** | ✅ in Claude's replies, via the bundled [rtl-terminal](https://github.com/MohammedSaud404/rtl-terminal) plugin (Windows) | ✅ whole screen |
-| **English/code mixed inside a Hebrew sentence** | ✅ in Claude's replies (Windows) | ✅ |
-| **Supported RTL languages** | All RTL scripts in replies (Windows); macOS: LTR only | 11 (Hebrew, Arabic, Persian, Urdu, Pashto, Kurdish, Dari, Uyghur, Sindhi, Yiddish, Syriac) |
-| **Startup time** | ~2 s | ~6 s |
-| **Install size on Windows** | ~150 MB | ~2 GB *(includes Ubuntu + Konsole via WSL2)* |
-| **Windows support** | Native (Windows Terminal) | WSL2 + Ubuntu + Konsole |
-| **macOS support** | ✅ | ❌ Deprecated as of v1.2.4 *(no native Mac terminal handles mixed Hebrew + English)* |
-| **Linux support** | ❌ | ✅ apt / dnf / pacman / zypper |
+- **You work on a Linux desktop.** Launchpad has no Linux version.
+- **On Windows, Claude Code has to run inside Ubuntu (WSL2)**, with Linux tools and paths.
+- **Right to left has to cover the whole screen**, not only Claude's replies: tool output, question boxes, permission prompts and the input box. Right-to-left text copied with the mouse also pastes in the right order.
 
-> **Pick Launchpad CLI** if you want the lightest, fastest install. On Windows it now right-aligns Hebrew, Arabic and other RTL replies too.
-> **Pick [Kivun Terminal](https://github.com/noambrand/kivun-terminal-wsl)** if you're on Linux, or you need RTL across the whole screen (tool output, dialogs, the input box) and clean mouse copy of Hebrew text.
+For everything else, including Codex, GitHub Copilot, Antigravity and macOS, use Launchpad. The full comparison table is in [Kivun Terminal's README](https://github.com/noambrand/kivun-terminal-wsl#kivun-terminal-or-launchpad-cli).
 
 ## Hebrew and Arabic replies on Windows
 
