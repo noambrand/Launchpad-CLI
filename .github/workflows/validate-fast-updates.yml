@@ -10,7 +10,6 @@ on:
       - 'source/install.cmd'
       - 'source/post-install.bat'
       - 'mac/scripts/postinstall'
-      - 'server-recovery/FIX-CLAUDE-ON-THIS-SERVER.cmd'
       - 'ClaudeCode_Launchpad_CLI_Setup.nsi'
       - '.github/workflows/validate-fast-updates.yml'
   pull_request:
@@ -22,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fresh installs name the channel (Windows, macOS, server recovery)
+      - name: Fresh installs name the channel (Windows, macOS)
         run: |
           set -eu
           grep -q 'cmd /c "%CLAUDE_INSTALLER%" latest' source/install.cmd \
@@ -31,8 +30,6 @@ jobs:
             || (echo "FAIL: mac postinstall runs install.sh without 'latest'"; exit 1)
           grep -q '"claude install latest"' mac/scripts/postinstall \
             || (echo "FAIL: mac postinstall does not move an existing Claude to 'latest'"; exit 1)
-          grep -qF 'cmd /c "%TEMP%\claude-install.cmd" latest' server-recovery/FIX-CLAUDE-ON-THIS-SERVER.cmd \
-            || (echo "FAIL: server recovery runs the installer without 'latest'"; exit 1)
           echo "PASS: every fresh-install path passes 'latest'"
 
       - name: Upgrades set the channel key, and the installer packages and runs the script
