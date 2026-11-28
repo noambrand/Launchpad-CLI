@@ -3,19 +3,74 @@
 # Runs as root after .pkg installation
 
 # Do NOT use set -e — we handle errors per-step so one failure doesn't kill the whole install
-LOG_FILE="/tmp/kivun_install.log"
+umask 022
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd -P)"
+LOG_DIR="/Library/Logs/ClaudeCodeLaunchpad"
+LOG_FILE="$LOG_DIR/install.log"
+CLT_FLAG="/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress"
+CLT_FLAG_MADE=""
+SUDOERS_TMP=""
 REAL_USER="${SUDO_USER:-$(stat -f '%Su' /dev/console)}"
 REAL_HOME=$(dscl . -read "/Users/$REAL_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}')
 REAL_HOME="${REAL_HOME:-/Users/$REAL_USER}"
 
-log() { echo "[$(date '+%H:%M:%S')] $1" | tee -a "$LOG_FILE"; }
+# Makes $1 a folder that belongs to root with mode 755, and makes it the current folder.
+# Anything else at that path (a link, a file, a folder with another owner or mode) is
+# removed first; a new folder gets 755 from the umask. The current folder is checked to
+# be that path itself, root's, mode 755. Files are then written by name inside the
+# current folder, so they stay in this folder. The caller goes back with `cd /`.
+enter_root_dir() {
+    local dir="$1" parent
+    if [ -L "$dir" ] || { [ -e "$dir" ] && [ "$(stat -f '%u:%Lp' "$dir")" != "0:755" ]; }; then
+        rm -rf "$dir" || return 1
+    fi
+    mkdir -p "$(dirname "$dir")" || return 1
+    [ -d "$dir" ] || mkdir "$dir" || return 1
+    parent="$(cd "$(dirname "$dir")" && pwd -P)" || return 1
+    cd "$dir" && [ "$(pwd -P)" = "$parent/$(basename "$dir")" ] && [ "$(stat -f '%u:%Lp' .)" = "0:755" ]
+}
+
+# The install log is open on file descriptor 3 for the whole run.
+if enter_root_dir "$LOG_DIR" && { exec 3>>install.log; } 2>/dev/null; then
+    LOG_OPEN=1
+else
+    exec 3>/dev/null
+    LOG_OPEN=""
+fi
+cd /
+
+log() { local line="[$(date '+%H:%M:%S')] $1"; printf '%s\n' "$line"; printf '%s\n' "$line" >&3; }
+# Copies standard input to the console and the log.
+tee_log() { local line; while IFS= read -r line || [ -n "$line" ]; do printf '%s\n' "$line"; printf '%s\n' "$line" >&3; done; }
+
+# Every temporary file this script makes is removed here, however the script ends.
+cleanup() {
+    if [ -n "$SUDOERS_TMP" ]; then
+        rm -f "$SUDOERS_TMP"
+        log "  Removed $SUDOERS_TMP"
+        SUDOERS_TMP=""
+    fi
+    if [ -n "$CLT_FLAG_MADE" ]; then
+        rm -f "$CLT_FLAG"
+        CLT_FLAG_MADE=""
+    fi
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
 
 # Run command as the real user with proper PATH including Homebrew
 run_as_user() {
     sudo -u "$REAL_USER" bash -l -c "$1"
 }
 
-log "=== ClaudeCode Launchpad CLI macOS Installer ==="
+# Run one program as the real user, its arguments passed as they are.
+# Every file in the user's home is written this way, so it belongs to the user.
+as_user() {
+    sudo -u "$REAL_USER" "$@"
+}
+
+log "=== ClaudeCode Launchpad CLI macOS Installer ($(date '+%Y-%m-%d')) ==="
+[ -n "$LOG_OPEN" ] || log "WARNING: could not open $LOG_FILE; this run is not logged to a file"
 log "User: $REAL_USER | Home: $REAL_HOME"
 log "Arch: $(uname -m) | macOS: $(sw_vers -productVersion)"
 
@@ -26,28 +81,36 @@ log "xcode-select -p: '$CLT_PATH' (exit: $?)"
 
 if ! xcode-select -p &>/dev/null; then
     log "CLT not installed — attempting non-interactive install via softwareupdate"
-    touch /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+    # softwareupdate lists the Command Line Tools while this flag file exists. Whatever is
+    # at that name already (a link or an old file) is removed, and the flag is created new:
+    # with noclobber the shell creates it only if nothing is there.
+    rm -f "$CLT_FLAG"
+    if ( set -C; : > "$CLT_FLAG" ) 2>/dev/null; then
+        CLT_FLAG_MADE=1
+    else
+        log "WARNING: could not create $CLT_FLAG"
+    fi
 
     log "Running: softwareupdate -l (listing available updates)..."
     SWUPDATE_OUTPUT=$(softwareupdate -l 2>&1) || true
     log "softwareupdate -l output:"
-    echo "$SWUPDATE_OUTPUT" >> "$LOG_FILE"
+    printf '%s\n' "$SWUPDATE_OUTPUT" >&3
 
     CLT_LABEL=$(echo "$SWUPDATE_OUTPUT" | grep 'Label:.*Command Line Tools' | sed 's/.*Label: //' | sed 's/[[:space:]]*$//' | head -1)
     log "Parsed CLT label: '$CLT_LABEL'"
 
     if [ -n "$CLT_LABEL" ]; then
         log "Installing: $CLT_LABEL (this may take 5-10 minutes)..."
-        softwareupdate -i "$CLT_LABEL" 2>&1 | tee -a "$LOG_FILE"
-        SW_EXIT=$?
+        softwareupdate -i "$CLT_LABEL" 2>&1 | tee_log
+        SW_EXIT=${PIPESTATUS[0]}
         log "softwareupdate -i exit code: $SW_EXIT"
     else
         log "WARNING: No CLT package found in Software Update catalog"
         log "Attempting xcode-select --install as fallback..."
-        xcode-select --install 2>&1 | tee -a "$LOG_FILE" || true
+        xcode-select --install 2>&1 | tee_log
     fi
 
-    rm -f /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+    cleanup
 
     if xcode-select -p &>/dev/null; then
         log "Xcode CLT installed at: $(xcode-select -p)"
@@ -79,11 +142,8 @@ if ! run_as_user "command -v brew" &>/dev/null; then
     # In a .pkg postinstall context there is no TTY, so sudo -n always fails
     # ("Need sudo access on macOS"). Fix: temporarily grant passwordless sudo.
     log "Granting temporary passwordless sudo for Homebrew install..."
+    # Set before the file exists, so cleanup removes it however the script ends.
     SUDOERS_TMP="/etc/sudoers.d/kivun-brew-temp"
-
-    # SECURITY FIX: Ensure cleanup happens even if script is interrupted
-    trap 'rm -f "$SUDOERS_TMP"; log "Cleaned up temporary sudo file"' EXIT ERR INT TERM
-
     echo "$REAL_USER ALL=(ALL) NOPASSWD:ALL" > "$SUDOERS_TMP"
     chmod 0440 "$SUDOERS_TMP"
     log "  Created $SUDOERS_TMP"
@@ -103,13 +163,11 @@ if ! run_as_user "command -v brew" &>/dev/null; then
     BREW_EXIT=$?
 
     # Remove temporary sudo access immediately
-    rm -f "$SUDOERS_TMP"
-    trap - EXIT ERR INT TERM
-    log "  Removed $SUDOERS_TMP"
+    cleanup
 
     log "Homebrew installer exit code: $BREW_EXIT"
     log "Homebrew installer output:"
-    echo "$BREW_OUTPUT" >> "$LOG_FILE"
+    printf '%s\n' "$BREW_OUTPUT" >&3
 
     # Log last 20 lines to console too
     echo "$BREW_OUTPUT" | tail -20 | while IFS= read -r line; do log "  brew: $line"; done
@@ -164,23 +222,27 @@ fi
 # dozens of releases behind while the updater reports itself healthy. Passing
 # `latest` also persists "autoUpdatesChannel": "latest" in ~/.claude/settings.json,
 # which every later auto-update reads.
+#
+# The user downloads and runs Anthropic's installer, from a new temp folder of the
+# user's own (mktemp -d, mode 700) that is removed when that shell ends.
+read -r -d '' CLAUDE_INSTALL_CMD << 'CLAUDE_INSTALL'
+t=$(mktemp -d) || exit 1
+trap 'rm -rf "$t"' EXIT
+curl -fsSL -o "$t/install.sh" https://claude.ai/install.sh || { echo "Could not download https://claude.ai/install.sh"; exit 1; }
+bash "$t/install.sh" latest
+CLAUDE_INSTALL
 if ! run_as_user "command -v claude" &>/dev/null; then
     log "Installing Claude Code via Anthropic native installer..."
-    CLAUDE_INSTALL_SCRIPT="/tmp/claude-install.sh"
-    if curl -fsSL -o "$CLAUDE_INSTALL_SCRIPT" "https://claude.ai/install.sh" 2>&1 | tee -a "$LOG_FILE"; then
-        chmod +x "$CLAUDE_INSTALL_SCRIPT"
-        if run_as_user "bash '$CLAUDE_INSTALL_SCRIPT' latest"; then
-            log "Claude Code installed"
-        else
-            log "ERROR: Claude Code installation failed"
-        fi
-        rm -f "$CLAUDE_INSTALL_SCRIPT"
+    run_as_user "$CLAUDE_INSTALL_CMD" 2>&1 | tee_log
+    if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+        log "Claude Code installed"
     else
-        log "ERROR: Failed to download Claude Code installer"
+        log "ERROR: Claude Code installation failed"
     fi
 else
     log "Claude Code already installed — putting it on the current release channel"
-    if run_as_user "claude install latest" 2>&1 | tee -a "$LOG_FILE"; then
+    run_as_user "claude install latest" 2>&1 | tee_log
+    if [ "${PIPESTATUS[0]}" -eq 0 ]; then
         log "Claude Code set to the current release channel"
     else
         log "WARNING: Could not set the release channel — Claude still works, but may update slowly"
@@ -189,16 +251,16 @@ fi
 
 # --- Statusline ---
 STATUSLINE_DIR="/usr/local/share/kivun"
-STATUSLINE_SRC="$(dirname "$0")/statusline.mjs"
+STATUSLINE_SRC="$SCRIPT_DIR/statusline.mjs"
 log "Installing statusline..."
-mkdir -p "$STATUSLINE_DIR" 2>/dev/null || true
-if [ -f "$STATUSLINE_SRC" ]; then
-    cp "$STATUSLINE_SRC" "$STATUSLINE_DIR/statusline.mjs"
-    chmod 644 "$STATUSLINE_DIR/statusline.mjs"
+if [ ! -f "$STATUSLINE_SRC" ]; then
+    log "WARNING: statusline.mjs not found in package — skipping"
+elif enter_root_dir "$STATUSLINE_DIR" && rm -f statusline.mjs && cp "$STATUSLINE_SRC" statusline.mjs && chmod 644 statusline.mjs; then
     log "Statusline copied to $STATUSLINE_DIR/statusline.mjs"
 else
-    log "WARNING: statusline.mjs not found in package — skipping"
+    log "WARNING: could not copy statusline.mjs to $STATUSLINE_DIR"
 fi
+cd /
 
 # Set CLAUDE_CODE_STATUSLINE in user's shell profile
 SHELL_RC="$REAL_HOME/.zshrc"
@@ -208,7 +270,7 @@ fi
 # Create shell rc if it doesn't exist
 run_as_user "touch '$SHELL_RC'" 2>/dev/null || true
 EXPORT_LINE="export CLAUDE_CODE_STATUSLINE=\"$STATUSLINE_DIR/statusline.mjs\""
-if ! grep -q "CLAUDE_CODE_STATUSLINE" "$SHELL_RC" 2>/dev/null; then
+if ! as_user grep -q "CLAUDE_CODE_STATUSLINE" "$SHELL_RC" 2>/dev/null; then
     run_as_user "echo '' >> '$SHELL_RC' && echo '# ClaudeCode Launchpad CLI statusline' >> '$SHELL_RC' && echo '$EXPORT_LINE' >> '$SHELL_RC'"
     log "CLAUDE_CODE_STATUSLINE added to $SHELL_RC"
 else
@@ -216,7 +278,7 @@ else
 fi
 
 # Configure statusline in Claude Code settings.json
-CONFIGURE_SCRIPT="$(dirname "$0")/configure-statusline.js"
+CONFIGURE_SCRIPT="$SCRIPT_DIR/configure-statusline.js"
 if [ -f "$CONFIGURE_SCRIPT" ]; then
     log "Configuring statusline in Claude Code settings..."
     run_as_user "node '$CONFIGURE_SCRIPT' '$STATUSLINE_DIR/statusline.mjs'" 2>/dev/null
@@ -230,7 +292,7 @@ else
 fi
 
 # Configure voice alerts (deploys to ~/.claude/sounds and wires the hooks)
-SOUNDS_CONFIGURE="$(dirname "$0")/sounds/configure-sound-hooks.js"
+SOUNDS_CONFIGURE="$SCRIPT_DIR/sounds/configure-sound-hooks.js"
 if [ -f "$SOUNDS_CONFIGURE" ]; then
     log "Configuring Claude Code voice alerts..."
     run_as_user "node '$SOUNDS_CONFIGURE'" 2>/dev/null
@@ -249,7 +311,7 @@ CONFIG_DIR="$REAL_HOME/Library/Application Support/ClaudeCode-Launchpad"
 CONFIG_FILE="$CONFIG_DIR/config.txt"
 run_as_user "mkdir -p '$CONFIG_DIR'" 2>/dev/null || true
 if [ ! -f "$CONFIG_FILE" ]; then
-    cat > "$CONFIG_FILE" << 'CONFIG'
+    as_user tee "$CONFIG_FILE" > /dev/null << 'CONFIG'
 # ClaudeCode Launchpad CLI Configuration
 
 # Claude Code response language
@@ -265,8 +327,11 @@ TERMINAL_COLOR=kivun
 # Example: CLAUDE_FLAGS=--continue
 CLAUDE_FLAGS=
 CONFIG
-    chown "$REAL_USER" "$CONFIG_FILE"
-    log "Configuration file created at $CONFIG_FILE"
+    if [ $? -eq 0 ]; then
+        log "Configuration file created at $CONFIG_FILE"
+    else
+        log "WARNING: could not create $CONFIG_FILE"
+    fi
 else
     log "Configuration file already exists — skipping"
 fi
@@ -274,9 +339,10 @@ fi
 # --- Desktop Shortcut with Folder Picker ---
 log "Creating desktop shortcut..."
 # Remove old-name shortcut from previous installs
-rm -f "$REAL_HOME/Desktop/Kivun Terminal.command"
+as_user rm -f "$REAL_HOME/Desktop/Kivun Terminal.command"
 SHORTCUT_PATH="$REAL_HOME/Desktop/ClaudeCode Launchpad CLI.command"
-cat > "$SHORTCUT_PATH" << 'SCRIPT'
+as_user rm -f "$SHORTCUT_PATH"
+as_user tee "$SHORTCUT_PATH" > /dev/null << 'SCRIPT'
 #!/bin/bash
 # ClaudeCode Launchpad CLI — launches Claude Code with folder picker
 
@@ -390,9 +456,11 @@ else
     fi
 fi
 SCRIPT
-chmod +x "$SHORTCUT_PATH"
-chown "$REAL_USER" "$SHORTCUT_PATH"
-log "Desktop shortcut created at $SHORTCUT_PATH"
+if [ $? -eq 0 ] && as_user chmod +x "$SHORTCUT_PATH"; then
+    log "Desktop shortcut created at $SHORTCUT_PATH"
+else
+    log "WARNING: could not create the desktop shortcut at $SHORTCUT_PATH"
+fi
 
 # --- Finder Quick Action (Right-Click Context Menu) ---
 log "Creating Finder Quick Action..."
@@ -401,11 +469,11 @@ WORKFLOW_PATH="$WORKFLOW_DIR/Open with ClaudeCode Launchpad.workflow"
 run_as_user "mkdir -p '$WORKFLOW_DIR'" 2>/dev/null || true
 
 # Remove old workflow if it exists
-rm -rf "$WORKFLOW_PATH" 2>/dev/null || true
+as_user rm -rf "$WORKFLOW_PATH" 2>/dev/null || true
 
 # Create Automator workflow directory structure
-mkdir -p "$WORKFLOW_PATH/Contents"
-cat > "$WORKFLOW_PATH/Contents/Info.plist" << 'PLIST'
+as_user mkdir -p "$WORKFLOW_PATH/Contents/QuickLook"
+as_user tee "$WORKFLOW_PATH/Contents/Info.plist" > /dev/null << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -440,9 +508,9 @@ cat > "$WORKFLOW_PATH/Contents/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
+WORKFLOW_OK=$?
 
-mkdir -p "$WORKFLOW_PATH/Contents/QuickLook"
-cat > "$WORKFLOW_PATH/Contents/document.wflow" << 'WFLOW'
+as_user tee "$WORKFLOW_PATH/Contents/document.wflow" > /dev/null << 'WFLOW'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -722,10 +790,12 @@ end tell"
 </dict>
 </plist>
 WFLOW
-
-chown -R "$REAL_USER" "$WORKFLOW_PATH"
-log "Finder Quick Action created at $WORKFLOW_PATH"
-log "Note: Right-click context menu will appear after restarting Finder or logging out/in"
+if [ $? -eq 0 ] && [ "$WORKFLOW_OK" -eq 0 ]; then
+    log "Finder Quick Action created at $WORKFLOW_PATH"
+    log "Note: Right-click context menu will appear after restarting Finder or logging out/in"
+else
+    log "WARNING: could not create the Finder Quick Action at $WORKFLOW_PATH"
+fi
 
 # --- Summary ---
 log ""

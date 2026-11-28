@@ -27,7 +27,7 @@ jobs:
           set -eu
           grep -q 'cmd /c "%CLAUDE_INSTALLER%" latest' source/install.cmd \
             || (echo "FAIL: install.cmd runs Anthropic's installer without 'latest'"; exit 1)
-          grep -q "bash '\$CLAUDE_INSTALL_SCRIPT' latest" mac/scripts/postinstall \
+          grep -qF 'bash "$t/install.sh" latest' mac/scripts/postinstall \
             || (echo "FAIL: mac postinstall runs install.sh without 'latest'"; exit 1)
           grep -q '"claude install latest"' mac/scripts/postinstall \
             || (echo "FAIL: mac postinstall does not move an existing Claude to 'latest'"; exit 1)

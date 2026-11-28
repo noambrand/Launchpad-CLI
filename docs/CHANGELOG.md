@@ -6,6 +6,11 @@
 
 They are set apart with the same "|" as the rest of the bar: "Max 5x | v2.1.332".
 
+### Changed: the Mac install log is in /Library/Logs
+
+On a Mac, the installer writes its log to `/Library/Logs/ClaudeCodeLaunchpad/install.log`. Each
+install adds to the end of the file and starts with a line that has the date.
+
 ## [3.8.2] - 2026-11-26
 
 ### Added: the plan and the Claude Code version on the status bar

@@ -634,6 +634,15 @@ after every reply.
 
 ## macOS
 
+### Install log
+
+The installer writes its log to `/Library/Logs/ClaudeCodeLaunchpad/install.log`. Each install adds
+to the end of the file and starts with a line that has the date. To read it, run in Terminal:
+
+```bash
+cat /Library/Logs/ClaudeCodeLaunchpad/install.log
+```
+
 ### Installer blocked by Gatekeeper
 
 This is expected for non-notarized packages:
