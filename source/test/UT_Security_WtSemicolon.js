@@ -16,6 +16,7 @@ const cph = require('./launcher/copilot-harness');
 const LAUNCHER = path.join(h.SOURCE, 'claudecode-launchpad.bat');
 const launcher = fs.readFileSync(LAUNCHER, 'utf8');
 const esc = s => s.split(';').join('\\;');
+const Z = "\u200B";   // the invisible mark around the Claude tab title (see the launcher)
 const folder = (d, name) => { const p = path.join(d.work, name); fs.mkdirSync(p, { recursive: true }); return p; };
 const argAfter = (args, flag) => args[args.indexOf(flag) + 1];
 
@@ -42,18 +43,18 @@ test('UT_Security_WtSemicolon_Claude: a folder named a;b gives one tab, title a\
   assert.strictEqual(r.wt.length, 1);
   const a = r.wt[0].args;
   assert.strictEqual(a.filter(x => x === 'new-tab').length, 1);
-  assert.strictEqual(argAfter(a, '--title'), 'a\\;b');
+  assert.strictEqual(argAfter(a, '--title'), Z + 'a\\;b' + Z);
   assert.strictEqual(argAfter(a, '-d'), esc(r.ctx.p));
   assert.deepStrictEqual(a.slice(a.indexOf('--') + 1), [LAUNCHER_IN(r.d), '--run']);
   const call = n => r.stubs.find(s => s.stub === n);
-  assert.deepStrictEqual(call('auto-continue.js').args, ['a;b', r.ctx.p]);
-  assert.deepStrictEqual(call('dedupe-launch-tab.js').args, ['a;b', r.ctx.p]);
+  assert.deepStrictEqual(call('auto-continue.js').args, [Z + 'a;b' + Z, r.ctx.p]);
+  assert.deepStrictEqual(call('dedupe-launch-tab.js').args, [Z + 'a;b' + Z, r.ctx.p]);
 });
 
 test('UT_Security_WtSemicolon_LeadingSemicolon: a folder whose name starts with ; is escaped too (\\\\; reads back as \\;)', () => {
   const r = claudeLaunch('WS02-lead', d => ({ p: folder(d, ';lead') }), (d, c) => [c.p]);
   assert.strictEqual(argAfter(r.wt[0].args, '-d'), r.ctx.p.slice(0, -';lead'.length) + '\\;lead');
-  assert.strictEqual(argAfter(r.wt[0].args, '--title'), '\\;lead');
+  assert.strictEqual(argAfter(r.wt[0].args, '--title'), Z + '\\;lead' + Z);
 });
 
 test('UT_Security_WtSemicolon_Codex: OPEN-CODEX on a folder named c;d gives one tab with the escaped title and folder', () => {
@@ -119,7 +120,7 @@ test('UT_Security_WtSemicolon_Static: every tab launch uses the escaped title an
   const tabs = lines.filter(l => /^start "" wt\.exe .*--maximized new-tab/.test(l));
   assert.strictEqual(tabs.length, 4, 'claude, codex, copilot, agy');
   for (const t of tabs) {
-    assert.match(t, /--title "([!%])WT_TAB:;=\\;\1"/);
+    assert.match(t, /--title "\u200B?([!%])WT_TAB:;=\\;\1\u200B?"/);   // Claude's has the invisible marks
     assert.match(t, /-d "([!%])WORK_DIR:;=\\;\1"/);
   }
   assert.match(launcher, /-- cscript\.exe \/\/nologo \/\/U "!SCRIPT_DIR!folder-not-found\.js" "!WORK_DIR:;=\\;!"/);

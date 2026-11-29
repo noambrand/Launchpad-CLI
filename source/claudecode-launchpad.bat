@@ -199,6 +199,12 @@ if /i not "%~1"=="READFILE" del "%~dp0kivun-claude-flags.txt" >nul 2>&1
 REM --- Tab title = the project folder name, so multiple tabs are
 REM     distinguishable. The WT profile sets suppressApplicationTitle:true,
 REM     so Claude can't overwrite this with its own "Claude Code" title.
+REM     The title Windows Terminal gets is the name between two invisible
+REM     U+200B characters (in the lines below that use "​!WT_TAB!​"):
+REM     the tab looks the same, and auto-continue.js, which finds the window
+REM     by its title, matches this window only, never another window whose
+REM     title starts or ends with the folder name (File Explorer's does).
+REM     dedupe-launch-tab.js gets the same title, as Windows Terminal saves it.
 set "WT_TAB=!WORK_DIR!"
 if "!WT_TAB:~-1!"=="\" set "WT_TAB=!WT_TAB:~0,-1!"
 REM The last part of the path, taken with delayed expansion off so a "!" in it stays.
@@ -243,7 +249,7 @@ REM does, since cmd can't compute that hash). See auto-continue.js for caveats.
 REM arg#1 = the per-tab title (folder name) = the real WT window title the watcher
 REM AppActivates; arg#2 = the working folder (used to derive the state-file name).
 if /i "!AUTO_CONTINUE!"=="true" (
-    where wscript >nul 2>&1 && start "" /b wscript.exe //nologo "!SCRIPT_DIR!auto-continue.js" "!WT_TAB!" "!WORK_DIR!"
+    where wscript >nul 2>&1 && start "" /b wscript.exe //nologo "!SCRIPT_DIR!auto-continue.js" "​!WT_TAB!​" "!WORK_DIR!"
 )
 
 REM --- Sync the terminal color from config.txt into the Windows Terminal
@@ -259,7 +265,7 @@ REM     saved Launchpad tab AND we would add another below -> two tabs, same
 REM     name. This prunes only this project's tab from WT's saved layout so
 REM     restore brings back everything else and we supply this one exactly once.
 REM     Best-effort and must never block the launch (hence && + swallowed output).
-where node >nul 2>&1 && node "!SCRIPT_DIR!dedupe-launch-tab.js" "!WT_TAB!" "!WORK_DIR!" >nul 2>&1
+where node >nul 2>&1 && node "!SCRIPT_DIR!dedupe-launch-tab.js" "​!WT_TAB!​" "!WORK_DIR!" >nul 2>&1
 
 REM --- Try Windows Terminal first ---
 where wt.exe >nul 2>&1
@@ -277,7 +283,7 @@ REM the arguments after "--"). ";" is legal in a folder name, so the title and t
 REM passed escaped, inline, so no extra variable reaches Windows Terminal's environment. WT_TAB and
 REM WORK_DIR stay as they are for auto-continue.js and dedupe-launch-tab.js, which match the title
 REM Windows Terminal shows. Same for every agent below.
-start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "!WT_TAB:;=\;!" -p "ClaudeCode Launchpad CLI" -d "!WORK_DIR:;=\;!" -- "!SCRIPT_DIR!claudecode-launchpad.bat" --run
+start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "​!WT_TAB:;=\;!​" -p "ClaudeCode Launchpad CLI" -d "!WORK_DIR:;=\;!" -- "!SCRIPT_DIR!claudecode-launchpad.bat" --run
 exit /b 0
 
 :fallback_cmd

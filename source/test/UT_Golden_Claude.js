@@ -17,8 +17,19 @@ const current = fs.readFileSync(process.env.KIVUN_LAUNCHER_UNDER_TEST || path.jo
 // Intended differences from v3.2.2, applied to what v3.2.2 did, each with the version that made it.
 // 3.8.3: the launcher sets NoDefaultCurrentDirectoryInExePath=1 (programs come from PATH only), so
 // every program it starts has it in its environment.
+// 3.8.3: the Claude tab title has an invisible U+200B at each end, and auto-continue.js and
+// dedupe-launch-tab.js get that same title.
+const Z = "\u200B";
 function withIntendedChanges(r) {
   for (const s of r.standIns) if (s.env) s.env.NoDefaultCurrentDirectoryInExePath = '1';
+  for (const s of r.standIns.filter(x => x.name === 'wt')) {
+    const i = s.args.indexOf('--title');
+    if (i < 0) continue;
+    const t = s.args[i + 1];
+    s.args[i + 1] = Z + t + Z;
+    s.commandLine = s.commandLine.replace('--title "' + t + '"', '--title "' + Z + t + Z + '"');
+  }
+  for (const s of r.stubs) if (s.stub === 'auto-continue.js' || s.stub === 'dedupe-launch-tab.js') s.args[0] = Z + s.args[0] + Z;
   return r;
 }
 
