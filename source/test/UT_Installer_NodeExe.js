@@ -100,6 +100,9 @@ function testScript(out) {
     '  StrCpy $0 "r0"', '  StrCpy $1 "r1"', '  StrCpy $2 "r2"', '  StrCpy $3 "r3"',
     '  Call ResolveNodeExe',
     '  FileOpen $8 "$INSTDIR\\result.txt" w', '  FileWriteUTF16LE $8 "$NodeExe$\\r$\\n$0|$1|$2|$3"', '  FileClose $8',
+    // What this process sees, for a failure message: its PATH, and where.exe's answer to it.
+    '  ReadEnvStr $5 PATH', '  nsExec::ExecToStack /OEM \'"$SYSDIR\\where.exe" $$PATH:node.exe\'', '  Pop $6', '  Pop $7',
+    '  FileOpen $8 "$INSTDIR\\seen.txt" w', '  FileWriteUTF16LE $8 "PATH=$5$\\nwhere=$6$\\noutput=$7"', '  FileClose $8',
     'SectionEnd',
   ].join('\r\n') + '\r\n';
 }
@@ -140,7 +143,8 @@ function run(name, opts) {
   const r = cp.spawnSync(exe, [], { cwd: d.here, env, windowsHide: true, timeout: 60000 });
   assert.strictEqual(r.status, 0, 'test installer ran: ' + (r.error && r.error.message));
   const [node, regs] = fs.readFileSync(path.join(d.out, 'result.txt'), 'utf16le').replace(/^\uFEFF/, '').split('\r\n');
-  return { node, regs, d, pathDirs, besideSetup: path.join(path.dirname(exe), 'node.exe') };
+  const seen = JSON.stringify(fs.readFileSync(path.join(d.out, 'seen.txt'), 'utf16le').replace(/^\uFEFF/, ''));
+  return { node, regs, d, pathDirs, seen, besideSetup: path.join(path.dirname(exe), 'node.exe') };
 }
 
 test('UT_InstallerNodeExe_RunProgramFiles: Program Files\\nodejs comes first', { skip: SKIP }, () => {
@@ -156,7 +160,7 @@ test('UT_InstallerNodeExe_RunLocalAppData: then %LOCALAPPDATA%\\Programs\\nodejs
 
 test('UT_InstallerNodeExe_RunPath: then the first node.exe on PATH, by full path (folders with spaces)', { skip: SKIP }, () => {
   const r = run('path', { path: ['first on path', 'second on path'] });
-  assert.strictEqual(r.node.toLowerCase(), path.join(r.pathDirs[0], 'node.exe').toLowerCase());
+  assert.strictEqual(r.node.toLowerCase(), path.join(r.pathDirs[0], 'node.exe').toLowerCase(), r.seen);
   assert.strictEqual(r.regs, 'r0|r1|r2|r3', '$0-$3 kept on the where.exe path too');
 });
 
