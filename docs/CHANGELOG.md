@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.8.3] - 2026-11-29
 
 ### Changed: the plan and the version are separate parts of the status bar
 
