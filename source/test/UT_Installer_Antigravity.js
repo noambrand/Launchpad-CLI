@@ -58,6 +58,7 @@ function testScript(out) {
   const secAgy = cut(NSI, SEC_AGY + '\n', '\nSectionEnd\n', true);
   const apply = ['ApplyAgentChoice', 'ApplyCopilotChoice', 'ApplyAntigravityChoice'].map(n => cut(NSI, 'Function ' + n + '\n', '\nFunctionEnd\n', true));
   const uninst = cut(NSI, UNINSTALL_MARK, 'launchpad"\n', true);
+  const resolveNode = cut(NSI, '!macro RESOLVE_NODE_EXE un\n', '!macroend\n', true) + '!insertmacro RESOLVE_NODE_EXE ""';
   return [
     'Unicode True',
     '!include "LogicLib.nsh"', '!include "FileFunc.nsh"', '!include "Sections.nsh"', '!include "TextFunc.nsh"',
@@ -90,7 +91,7 @@ function testScript(out) {
     'SectionEnd',
     // (A section named "Uninstall" would become the uninstaller itself, hence this name.)
     'Section /o "-test of the Antigravity uninstall step" SecUninstall', seams(uninst), '  !insertmacro NOTE "uninstall-continued"', 'SectionEnd',
-    ...apply,
+    ...apply, seams(resolveNode),
     'Function TestSelectUninstall',
     '  ReadEnvStr $R8 TEST_UNINSTALL',
     '  ${If} $R8 == "1"',

@@ -31,6 +31,7 @@ function testScript(out) {
   const agentClaude = cut(NSI, 'Section "-Use Claude Code" SecAgentClaude\n', '\nSectionEnd\n', true);
   const applyCopilot = cut(NSI, 'Function ApplyCopilotChoice\n', '\nFunctionEnd\n', true);
   const preselect = cut(NSI, '  ; v3.3.0: start from the agent this PC already uses', '  Call ApplyAgentChoice\n', false);
+  const resolveNode = cut(NSI, '!macro RESOLVE_NODE_EXE un\n', '!macroend\n', true) + '!insertmacro RESOLVE_NODE_EXE ""';
   return [
     'Unicode True',
     '!include "LogicLib.nsh"', '!include "FileFunc.nsh"', '!include "Sections.nsh"', '!include "TextFunc.nsh"',
@@ -56,7 +57,7 @@ function testScript(out) {
     '  SectionGetText ${SecCopilot} $0', '  !insertmacro NOTE "copilot-text=$0"',
     '  FileOpen $8 "$INSTDIR\\finish.txt" w', '  FileWriteUTF16LE $8 $FinishText', '  FileClose $8',
     'SectionEnd',
-    applyCopilot,
+    applyCopilot, seams(resolveNode),
   ].join('\r\n') + '\r\n';
 }
 

@@ -27,7 +27,8 @@ function cut(text, start, end, includeEnd) {
 function seams(s) {
   return s.replace(/ExecWait ('[^\n]*') (\$\d)/g, 'nsExec::Exec $1\n  Pop $2')
     .replace(/\$PROFILE\b/g, '$TestProfile').replace(/\$LOCALAPPDATA\b/g, '$TestLocal')
-    .replace(/\$PROGRAMFILES(64)?\b/g, '$TestProgramFiles');
+    .replace(/\$PROGRAMFILES(64)?\b/g, '$TestProgramFiles')
+    .replace(/Call un\.ResolveNodeExe\b/g, 'Call ResolveNodeExe');   // the uninstall step runs as an install section here
 }
 
 function testScript(out) {
@@ -38,6 +39,7 @@ function testScript(out) {
   const agentClaude = cut(t, 'Section "-Use Claude Code" SecAgentClaude\n', '\nSectionEnd\n', true);
   const secCodex = cut(t, 'Section /o "!Install Codex (Required)" SecCodex\n', '\nSectionEnd\n', true);
   const uninst = cut(t, '  ; v3.3.0: take out only what Launchpad added', '  ; Unregister the bundled plugins BEFORE', false);
+  const resolveNode = cut(t, '!macro RESOLVE_NODE_EXE un\n', '!macroend\n', true) + '!insertmacro RESOLVE_NODE_EXE ""';
   return [
     'Unicode True',
     '!include "LogicLib.nsh"', '!include "FileFunc.nsh"', '!include "Sections.nsh"', '!include "TextFunc.nsh"',
@@ -66,7 +68,7 @@ function testScript(out) {
     'SectionEnd',
     // (A section named "Uninstall" would become the uninstaller itself, hence this name.)
     'Section /o "-test of the uninstall step" SecUninstall', seams(uninst), '  !insertmacro NOTE "uninstall-continued"', 'SectionEnd',
-    apply,
+    apply, seams(resolveNode),
     'Function TestSelectUninstall',
     '  ReadEnvStr $R8 TEST_UNINSTALL',
     '  ${If} $R8 == "1"',

@@ -43,7 +43,7 @@ function testScript(out) {
     '  ReadEnvStr $R8 TEST_STOP_AFTER_COPY', '  ${If} $R8 == "1"', '    Quit', '  ${EndIf}',
     '  ReadEnvStr $R8 TEST_FINAL_INSTDIR', '  ${If} $R8 != ""', '    StrCpy $INSTDIR $R8', '  ${EndIf}',
     'FunctionEnd',
-    'Function FindNodeExe', '  ReadEnvStr $NodeExe TEST_NODE', 'FunctionEnd',
+    'Function ResolveNodeExe', '  ReadEnvStr $NodeExe TEST_NODE', 'FunctionEnd',
     seams(funcs),
     'Section "-core" SecCore', '  Call CopyAgainIntoFinalFolder', 'SectionEnd',
     // The real install copies the program files between the two steps; the launcher is the one the
