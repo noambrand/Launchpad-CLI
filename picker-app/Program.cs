@@ -66,6 +66,24 @@ namespace LaunchpadPicker
 
         private const string VirtualHost = "appassets.local";
 
+        // True for an address on the picker's own virtual host (its pages and files).
+        internal static bool IsOwnPage(string uri)
+        {
+            Uri u;
+            return Uri.TryCreate(uri, UriKind.Absolute, out u)
+                && u.Scheme == Uri.UriSchemeHttps
+                && string.Equals(u.Host, VirtualHost, StringComparison.OrdinalIgnoreCase)
+                && u.IsDefaultPort
+                && string.IsNullOrEmpty(u.UserInfo);
+        }
+
+        // True for an https address, the only kind handed to the default browser.
+        internal static bool IsHttps(string uri)
+        {
+            Uri u;
+            return Uri.TryCreate(uri, UriKind.Absolute, out u) && u.Scheme == Uri.UriSchemeHttps;
+        }
+
         private readonly WebView2 _web = new WebView2();
         private readonly HostBridge _bridge;
         private readonly string _startPage;
@@ -155,12 +173,26 @@ namespace LaunchpadPicker
                     try { BeginInvoke((Action)Close); } catch { Close(); }
                 };
 
+                // Only the picker's own pages load in this window and its frames;
+                // any other address is cancelled. The page has the host bridge,
+                // so nothing else may ever run in it.
+                c.NavigationStarting += (s2, e2) =>
+                {
+                    if (!IsOwnPage(e2.Uri)) e2.Cancel = true;
+                };
+                c.FrameNavigationStarting += (s2, e2) =>
+                {
+                    if (!IsOwnPage(e2.Uri)) e2.Cancel = true;
+                };
+
                 // Any real navigation to an external URL (update Download button
                 // routes through wshShell.Run, but guard target=_blank too) opens
-                // in the default browser rather than inside the dialog.
+                // in the default browser rather than inside the dialog. Only an
+                // https address is handed to the browser.
                 c.NewWindowRequested += (s2, e2) =>
                 {
                     e2.Handled = true;
+                    if (!IsHttps(e2.Uri)) return;
                     try { Process.Start(new ProcessStartInfo(e2.Uri) { UseShellExecute = true }); } catch { }
                 };
 

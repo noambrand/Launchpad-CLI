@@ -614,7 +614,8 @@
   }
 
   function openUpdateUrl(url) {
-    if (!isTrustedUpdateUrl(url)) return;
+    // A quote or white space would end the quoted Run argument early, so such a URL is not opened.
+    if (!isTrustedUpdateUrl(url) || /["\s]/.test(url)) return;
     try { wshShell.Run('"' + url + '"', 1, false); } catch (e) {}
   }
 
@@ -845,7 +846,7 @@
 
   function escapeHtml(s) {
     if (s === null || s === undefined) return "";
-    return ("" + s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    return ("" + s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   function updateFlagPreview() {
