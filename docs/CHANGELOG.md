@@ -30,6 +30,11 @@ A folder whose name contains ";" opens in one Windows Terminal tab named after t
 Claude, Codex, Copilot and Antigravity. When a folder can't be reached, the "Folder not found" tab
 shows its full name, whatever characters it has; press Enter to close that tab.
 
+### Fixed: folders with "!" in the name
+
+A folder whose name contains "!" opens with Claude in that folder, from a right-click and from
+the picker, and its Windows Terminal tab shows the full name.
+
 ## [3.8.2] - 2026-11-26
 
 ### Added: the plan and the Claude Code version on the status bar
