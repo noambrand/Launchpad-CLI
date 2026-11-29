@@ -24,6 +24,12 @@ On a Mac without Node.js, the installer installs Node.js 22.15.0 from nodejs.org
 package, the version the Windows installer uses. On a Mac with Homebrew, Homebrew installs it.
 Git comes with Apple's Command Line Tools, which the installer sets up when they are missing.
 
+### Fixed: folders with ";" in the name
+
+A folder whose name contains ";" opens in one Windows Terminal tab named after the folder, for
+Claude, Codex, Copilot and Antigravity. When a folder can't be reached, the "Folder not found" tab
+shows its full name, whatever characters it has; press Enter to close that tab.
+
 ## [3.8.2] - 2026-11-26
 
 ### Added: the plan and the Claude Code version on the status bar

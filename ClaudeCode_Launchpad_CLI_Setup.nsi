@@ -505,6 +505,7 @@ Section "!Core Components (Required)" SecCore
   File "source\apply-terminal-color.js"
   File "source\move-from-old-folder.js"
   File "source\dedupe-launch-tab.js"
+  File "source\folder-not-found.js"
   File "source\statusline.mjs"
   File "source\configure-statusline.js"
   File "source\configure-fast-updates.js"
