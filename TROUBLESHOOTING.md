@@ -654,21 +654,27 @@ This is expected for non-notarized packages:
 
 ### `claude: command not found`
 
-The installer adds Claude Code via npm. If the command isn't found:
+The installer installs Claude Code with Anthropic's installer, into `~/.local/bin`. Open a new
+Terminal window first. If the command is still not found, run Anthropic's installer again:
 
 ```bash
-# Check if npm is available
-which npm
-
-# Reinstall Claude Code
-npm install -g @anthropic-ai/claude-code
-
-# If npm is missing, reinstall via Homebrew
-brew install node
-npm install -g @anthropic-ai/claude-code
+curl -fsSL https://claude.ai/install.sh | bash -s latest
 ```
 
-Make sure your shell profile (`.zshrc` or `.bash_profile`) includes the npm global bin in PATH.
+Then check that `~/.local/bin` is in your PATH: `echo $PATH`.
+
+### Status bar or voice alerts missing: Node.js
+
+The status bar and the voice alerts run on Node.js. On a Mac with Homebrew, the installer installs
+Node.js with Homebrew; otherwise it installs Node.js from nodejs.org's installer package, into
+`/usr/local/bin`. Check it in Terminal:
+
+```bash
+node --version
+```
+
+If Node.js is missing, install it from <https://nodejs.org> (or with `brew install node`), then run
+the Launchpad installer again so it sets up the status bar and the voice alerts.
 
 ---
 

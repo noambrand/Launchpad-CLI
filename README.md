@@ -296,7 +296,7 @@ to **On** the same way. Nothing is removed or uninstalled — it's a reversible 
 | Component | Technology | Purpose |
 |-----------|-----------|---------|
 | Windows installer | NSIS | Silent/wizard install with dependency detection |
-| macOS installer | pkgbuild | .pkg with postinstall script via Homebrew |
+| macOS installer | pkgbuild | .pkg with a postinstall script: Node.js from nodejs.org (Homebrew when present), Git from the Command Line Tools |
 | Launcher | Batch / Shell | Folder picker, flag passing, WT/CMD fallback |
 | Terminal profile | Windows Terminal JSON Fragment | Custom "Noam" color scheme (#C8E6FF) |
 | Status bar | Node.js (`statusline.mjs`) | Live model, context, and usage display |

@@ -9,7 +9,7 @@ LOG_DIR="/Library/Logs/ClaudeCodeLaunchpad"
 LOG_FILE="$LOG_DIR/install.log"
 CLT_FLAG="/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress"
 CLT_FLAG_MADE=""
-SUDOERS_TMP=""
+NODE_TMP=""
 REAL_USER="${SUDO_USER:-$(stat -f '%Su' /dev/console)}"
 REAL_HOME=$(dscl . -read "/Users/$REAL_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}')
 REAL_HOME="${REAL_HOME:-/Users/$REAL_USER}"
@@ -45,10 +45,9 @@ tee_log() { local line; while IFS= read -r line || [ -n "$line" ]; do printf '%s
 
 # Every temporary file this script makes is removed here, however the script ends.
 cleanup() {
-    if [ -n "$SUDOERS_TMP" ]; then
-        rm -f "$SUDOERS_TMP"
-        log "  Removed $SUDOERS_TMP"
-        SUDOERS_TMP=""
+    if [ -n "$NODE_TMP" ]; then
+        rm -rf "$NODE_TMP"
+        NODE_TMP=""
     fi
     if [ -n "$CLT_FLAG_MADE" ]; then
         rm -f "$CLT_FLAG"
@@ -58,7 +57,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-# Run command as the real user with proper PATH including Homebrew
+# Run command as the real user, in a login shell, so PATH has what the user's profile adds
 run_as_user() {
     sudo -u "$REAL_USER" bash -l -c "$1"
 }
@@ -74,7 +73,7 @@ log "=== ClaudeCode Launchpad CLI macOS Installer ($(date '+%Y-%m-%d')) ==="
 log "User: $REAL_USER | Home: $REAL_HOME"
 log "Arch: $(uname -m) | macOS: $(sw_vers -productVersion)"
 
-# --- Xcode Command Line Tools (required for Homebrew & Git) ---
+# --- Xcode Command Line Tools (Git comes with them) ---
 log "Checking Xcode CLT..."
 CLT_PATH=$(xcode-select -p 2>&1) || true
 log "xcode-select -p: '$CLT_PATH' (exit: $?)"
@@ -121,97 +120,89 @@ else
     log "Xcode CLT already installed at: $CLT_PATH"
 fi
 
-# --- Homebrew ---
-log "Checking Homebrew..."
-BREW_PATH=$(run_as_user "command -v brew" 2>&1) || true
-log "brew path: '$BREW_PATH'"
-
-if ! run_as_user "command -v brew" &>/dev/null; then
-    log "Homebrew not found — installing..."
-
-    # Pre-checks
-    log "Pre-checks before Homebrew install:"
-    log "  curl: $(which curl 2>&1)"
-    log "  git: $(run_as_user 'command -v git' 2>&1 || echo 'not found')"
-    log "  xcode-select -p: $(xcode-select -p 2>&1 || echo 'not installed')"
-    log "  Running as user: $REAL_USER"
-    log "  User HOME: $REAL_HOME"
-    log "  User shell: $(dscl . -read /Users/$REAL_USER UserShell 2>/dev/null | awk '{print $2}' || echo 'unknown')"
-
-    # The Homebrew installer checks `sudo -n` BEFORE doing anything else.
-    # In a .pkg postinstall context there is no TTY, so sudo -n always fails
-    # ("Need sudo access on macOS"). Fix: temporarily grant passwordless sudo.
-    log "Granting temporary passwordless sudo for Homebrew install..."
-    # Set before the file exists, so cleanup removes it however the script ends.
-    SUDOERS_TMP="/etc/sudoers.d/kivun-brew-temp"
-    echo "$REAL_USER ALL=(ALL) NOPASSWD:ALL" > "$SUDOERS_TMP"
-    chmod 0440 "$SUDOERS_TMP"
-    log "  Created $SUDOERS_TMP"
-
-    # Also pre-create Homebrew prefix directory
-    if [[ $(uname -m) == "arm64" ]]; then
-        BREW_PREFIX="/opt/homebrew"
-    else
-        BREW_PREFIX="/usr/local/Homebrew"
-    fi
-    mkdir -p "$BREW_PREFIX" 2>/dev/null || true
-    chown -R "$REAL_USER:admin" "$BREW_PREFIX" 2>/dev/null || true
-    log "  $BREW_PREFIX owner: $(ls -ld "$BREW_PREFIX" 2>&1)"
-
-    log "Running Homebrew installer (NONINTERACTIVE=1)..."
-    BREW_OUTPUT=$(run_as_user 'NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"' 2>&1)
-    BREW_EXIT=$?
-
-    # Remove temporary sudo access immediately
-    cleanup
-
-    log "Homebrew installer exit code: $BREW_EXIT"
-    log "Homebrew installer output:"
-    printf '%s\n' "$BREW_OUTPUT" >&3
-
-    # Log last 20 lines to console too
-    echo "$BREW_OUTPUT" | tail -20 | while IFS= read -r line; do log "  brew: $line"; done
-
-    if [ $BREW_EXIT -eq 0 ]; then
-        # Add brew to shell profile for Apple Silicon
-        if [[ $(uname -m) == "arm64" ]]; then
-            if ! grep -q "brew shellenv" "$REAL_HOME/.zprofile" 2>/dev/null; then
-                run_as_user 'echo "eval \"\$(/opt/homebrew/bin/brew shellenv)\"" >> ~/.zprofile'
-                log "Added brew shellenv to .zprofile"
-            fi
-        fi
-        log "Homebrew installed successfully"
-    else
-        log "ERROR: Homebrew installation failed (exit code: $BREW_EXIT)"
-        log "Check full output in $LOG_FILE for details"
-    fi
-else
-    BREW_VER=$(run_as_user 'brew --version' 2>/dev/null | head -1)
-    log "Homebrew already installed: $BREW_VER"
-fi
-
 # --- Node.js ---
-if ! run_as_user "command -v node" &>/dev/null; then
-    log "Installing Node.js..."
-    if run_as_user "brew install node"; then
+# The status line and the voice alerts run on Node.js. When the user has Homebrew, Homebrew
+# installs it, as the user. Otherwise root installs nodejs.org's own installer package, the
+# same Node.js version the Windows installer uses, after checking it against the SHA-256
+# that nodejs.org publishes in https://nodejs.org/dist/v22.15.0/SHASUMS256.txt.
+NODE_VERSION="22.15.0"
+NODE_PKG_SHA256="0bc096a279cd7cbc57bf3a6c6570f3ca03b3ab684d1878a1425919e9b6b76317"
+NODE_PKG_URL="https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION.pkg"
+
+sha256_of() {
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | awk '{print $1}'
+    else
+        openssl dgst -sha256 -r "$1" | awk '{print $1}'
+    fi
+}
+
+# Downloads the package into a new folder of root's own (mktemp -d), checks its SHA-256 and
+# installs it. cleanup removes the folder.
+install_node_pkg() {
+    local pkg sum
+    NODE_TMP=$(mktemp -d) || return 1
+    pkg="$NODE_TMP/node-v$NODE_VERSION.pkg"
+    log "Downloading $NODE_PKG_URL"
+    curl -fsSL --retry 2 -o "$pkg" "$NODE_PKG_URL" 2>&1 | tee_log
+    if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+        log "ERROR: could not download $NODE_PKG_URL"
+        return 1
+    fi
+    sum=$(sha256_of "$pkg")
+    if [ "$sum" != "$NODE_PKG_SHA256" ]; then
+        log "ERROR: node-v$NODE_VERSION.pkg has SHA-256 $sum, expected $NODE_PKG_SHA256; not installed"
+        return 1
+    fi
+    log "SHA-256 matches nodejs.org ($sum)"
+    installer -pkg "$pkg" -target / 2>&1 | tee_log
+    [ "${PIPESTATUS[0]}" -eq 0 ]
+}
+
+# Homebrew, when the user has it: in the user's login PATH or in one of its standard places.
+# It always runs as the user.
+BREW=$(run_as_user "command -v brew" 2>/dev/null)
+for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [ -z "$BREW" ] && [ -x "$b" ] && BREW="$b"
+done
+log "Homebrew: ${BREW:-not installed (not needed)}"
+
+if run_as_user "command -v node" &>/dev/null; then
+    log "Node.js $(run_as_user 'node --version' 2>/dev/null) already installed — skipping"
+else
+    if [ -n "$BREW" ]; then
+        log "Installing Node.js with Homebrew..."
+        run_as_user "'$BREW' install node" 2>&1 | tee_log
+        NODE_RC=${PIPESTATUS[0]}
+    else
+        log "Installing Node.js $NODE_VERSION from nodejs.org..."
+        install_node_pkg
+        NODE_RC=$?
+        cleanup
+    fi
+    if [ "$NODE_RC" -eq 0 ] && run_as_user "command -v node" &>/dev/null; then
         log "Node.js $(run_as_user 'node --version' 2>/dev/null) installed"
     else
         log "ERROR: Node.js installation failed"
     fi
-else
-    log "Node.js $(run_as_user 'node --version' 2>/dev/null) already installed — skipping"
 fi
 
 # --- Git ---
-if ! run_as_user "command -v git" &>/dev/null; then
-    log "Installing Git..."
-    if run_as_user "brew install git"; then
+# Git comes with the Xcode Command Line Tools above. /usr/bin/git is on every Mac, but it
+# works only once the tools are installed.
+GIT_PATH=$(run_as_user "command -v git" 2>/dev/null)
+if [ -n "$GIT_PATH" ] && { [ "$GIT_PATH" != "/usr/bin/git" ] || xcode-select -p &>/dev/null; }; then
+    log "Git already installed ($GIT_PATH) — skipping"
+elif [ -n "$BREW" ]; then
+    log "Installing Git with Homebrew..."
+    run_as_user "'$BREW' install git" 2>&1 | tee_log
+    if [ "${PIPESTATUS[0]}" -eq 0 ]; then
         log "Git installed"
     else
         log "ERROR: Git installation failed"
     fi
 else
-    log "Git already installed — skipping"
+    log "WARNING: Git is not available. It comes with the Xcode Command Line Tools: run xcode-select --install in Terminal"
 fi
 
 # --- Claude Code ---

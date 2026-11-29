@@ -2,7 +2,9 @@
 // the log to /Library/Logs/ClaudeCodeLaunchpad/install.log, the status line to /usr/local/share/kivun.
 // Files in the user's home are written by the user (as_user / run_as_user), and Anthropic's
 // installer is downloaded and run by the user from a mktemp -d folder. The one file in /tmp is the
-// flag that softwareupdate needs, created new. One cleanup function runs on every exit.
+// flag that softwareupdate needs, created new. One cleanup function runs on every exit. Node.js
+// comes from nodejs.org's package, the version install.cmd pins, checked by SHA-256 before root
+// installs it; Homebrew installs Node.js and Git only when the user has Homebrew.
 // Checked in the script, not by running it: a real run installs software on the machine. The
 // macOS CI job (build-and-test-mac.yml) runs the script on a runner.
 'use strict';
@@ -64,7 +66,7 @@ test('UT_MacPostinstall_RootDir: a root folder is checked by owner, mode and rea
 });
 
 test('UT_MacPostinstall_RootWrites: root redirects output only to the log, /dev/null and its own temporary files', () => {
-  const allowed = new Set(['&3', '&1', '&2', '/dev/null', 'install.log', '"$CLT_FLAG"', '"$SUDOERS_TMP"']);
+  const allowed = new Set(['&3', '&1', '&2', '/dev/null', 'install.log', '"$CLT_FLAG"']);
   const bad = [];
   for (const { n, t } of OWN) {
     const s = rootPart(t);
@@ -104,9 +106,47 @@ test('UT_MacPostinstall_ClaudeInstaller: the user downloads and runs install.sh 
   ]);
   assert.match(SCRIPT, /^ {4}run_as_user "\$CLAUDE_INSTALL_CMD" 2>&1 \| tee_log$/m);
   assert.doesNotMatch(SCRIPT, /claude-install\.sh/);
-  // curl as root is never used; each download runs in a shell of the user.
-  const rootCurl = OWN.filter(({ t }) => /\bcurl\b/.test(rootPart(t)) && !/^log /.test(t));
-  assert.deepStrictEqual(rootCurl, []);
+  // Root's one download is the Node.js package, into root's own mktemp -d folder.
+  const rootCurl = OWN.filter(({ t }) => /\bcurl\b/.test(rootPart(t)) && !/^log /.test(t)).map(({ t }) => t);
+  assert.deepStrictEqual(rootCurl, ['curl -fsSL --retry 2 -o "$pkg" "$NODE_PKG_URL" 2>&1 | tee_log']);
+});
+
+test('UT_MacPostinstall_NodePkg: Node.js comes from nodejs.org\'s package, pinned like the Windows installer, hash checked before install', () => {
+  const version = /^NODE_VERSION="([0-9.]+)"$/m.exec(SCRIPT);
+  assert.ok(version, 'NODE_VERSION is missing');
+  const windows = /^set "NODE_VERSION=([0-9.]+)"\r?$/m.exec(fs.readFileSync(path.resolve(__dirname, '..', 'install.cmd'), 'utf8'));
+  assert.ok(windows, 'install.cmd has no NODE_VERSION');
+  assert.strictEqual(version[1], windows[1], 'the Mac and Windows installers pin the same Node.js version');
+  assert.match(SCRIPT, /^NODE_PKG_SHA256="[0-9a-f]{64}"$/m);
+  assert.match(SCRIPT, /^NODE_PKG_URL="https:\/\/nodejs\.org\/dist\/v\$NODE_VERSION\/node-v\$NODE_VERSION\.pkg"$/m);
+  // The comment names the page the hash is copied from, for this version.
+  assert.ok(SCRIPT.includes(`https://nodejs.org/dist/v${version[1]}/SHASUMS256.txt`), 'the SHASUMS256.txt link must name v' + version[1]);
+  const start = SCRIPT.indexOf('install_node_pkg() {');
+  const fn = SCRIPT.slice(start, SCRIPT.indexOf('\n}\n', start));
+  assert.ok(start > 0, 'install_node_pkg is missing');
+  const steps = ['NODE_TMP=$(mktemp -d) || return 1', 'pkg="$NODE_TMP/node-v$NODE_VERSION.pkg"', 'curl -fsSL --retry 2 -o "$pkg" "$NODE_PKG_URL"',
+    'sum=$(sha256_of "$pkg")', 'if [ "$sum" != "$NODE_PKG_SHA256" ]; then', 'return 1', 'installer -pkg "$pkg" -target / 2>&1 | tee_log'];
+  let at = -1;
+  for (const s of steps) {
+    const i = fn.indexOf(s, at + 1);
+    assert.ok(i > at, 'install_node_pkg: missing or out of order: ' + s);
+    at = i;
+  }
+  const clean = SCRIPT.slice(SCRIPT.indexOf('cleanup() {'), SCRIPT.indexOf('\n}\n', SCRIPT.indexOf('cleanup() {')));
+  assert.match(clean, /rm -rf "\$NODE_TMP"/);
+});
+
+test('UT_MacPostinstall_NoHomebrewInstall: no Homebrew install, no sudoers file; Homebrew is used only when the user has it', () => {
+  for (const gone of [/Homebrew\/install/, /sudoers/, /NOPASSWD/, /\bchown\b/, /brew shellenv/]) assert.doesNotMatch(SCRIPT, gone);
+  assert.deepStrictEqual(OWN.filter(({ t }) => /\bbrew install\b/.test(t)), []);
+  const brew = OWN.filter(({ t }) => /\binstall (node|git)\b/.test(t)).map(({ t }) => t);
+  assert.deepStrictEqual(brew, [`run_as_user "'$BREW' install node" 2>&1 | tee_log`, `run_as_user "'$BREW' install git" 2>&1 | tee_log`]);
+  // Each one sits right under the check that the user has Homebrew.
+  for (const b of brew) {
+    const i = OWN.findIndex(({ t }) => t === b);
+    assert.match(OWN[i - 2].t, /^(if|elif) \[ -n "\$BREW" \]; then$/, 'not under a Homebrew check: ' + b);
+  }
+  assert.ok(OWN.some(({ t }) => t === 'BREW=$(run_as_user "command -v brew" 2>/dev/null)'), "BREW is found in the user's login PATH");
 });
 
 test('UT_MacPostinstall_CltFlag: the softwareupdate flag is removed first, then created only if nothing is there', () => {

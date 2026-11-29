@@ -93,7 +93,7 @@ jobs:
           echo ""
 
           # Check for required tools
-          command -v brew >/dev/null 2>&1 && echo "✓ Homebrew available" || echo "✗ Homebrew not available (will be installed by script)"
+          command -v brew >/dev/null 2>&1 && echo "✓ Homebrew available (used for Node.js and Git when present)" || echo "✓ Homebrew not available (not needed)"
           command -v node >/dev/null 2>&1 && echo "✓ Node.js available" || echo "✗ Node.js not available (will be installed by script)"
           command -v git >/dev/null 2>&1 && echo "✓ Git available" || echo "✓ Git available (Xcode CLT)" || echo "✗ Git not available"
           command -v curl >/dev/null 2>&1 && echo "✓ curl available" || echo "✗ curl not available"
@@ -154,6 +154,36 @@ jobs:
           echo "--- end of $L/install.log"
           tail -30 "$L/install.log"
           rm -f /tmp/kivun_install.log /tmp/claude-install.sh /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress "$CFG/config.txt"
+          exit $fail
+
+      # The runner has Node.js already, so the run above skips the Node.js step. This step runs
+      # the script's own install_node_pkg (taken out of the script with its pinned version, URL
+      # and SHA-256) as root: first with a wrong SHA-256 given as $1, which must stop before installing,
+      # then as written, which must install that Node.js version from nodejs.org.
+      - name: Node.js package from nodejs.org (pinned SHA-256, then installer -pkg)
+        run: |
+          set -u
+          H=/tmp/lp-node-test.sh
+          {
+            echo 'log() { echo "[log] $1"; }'
+            echo 'tee_log() { cat; }'
+            grep -E '^NODE_(VERSION|PKG_SHA256|PKG_URL)=' mac/scripts/postinstall
+            sed -n '/^sha256_of() {/,/^}/p; /^install_node_pkg() {/,/^}/p' mac/scripts/postinstall
+            echo '[ -n "${1:-}" ] && NODE_PKG_SHA256=$1'
+            echo 'install_node_pkg; rc=$?; [ -n "$NODE_TMP" ] && rm -rf "$NODE_TMP"; exit $rc'
+          } > "$H"
+          V=$(sed -n 's/^NODE_VERSION="\(.*\)"$/\1/p' mac/scripts/postinstall)
+          echo "Pinned Node.js: v$V"
+          fail=0
+          if sudo bash "$H" 0000000000000000000000000000000000000000000000000000000000000000 > /tmp/lp-node-wrong.txt 2>&1; then
+            echo "FAIL: a wrong SHA-256 was accepted"; fail=1
+          fi
+          cat /tmp/lp-node-wrong.txt
+          grep -q "not installed" /tmp/lp-node-wrong.txt || { echo "FAIL: no 'not installed' message for a wrong SHA-256"; fail=1; }
+          grep -q "installer:" /tmp/lp-node-wrong.txt && { echo "FAIL: installer ran after a wrong SHA-256"; fail=1; }
+          if sudo bash "$H"; then echo "install_node_pkg exit code: 0"; else echo "FAIL: install_node_pkg failed"; fail=1; fi
+          if [ "$(/usr/local/bin/node --version 2>&1)" != "v$V" ]; then echo "FAIL: /usr/local/bin/node is not v$V: $(/usr/local/bin/node --version 2>&1)"; fail=1; else echo "ok: /usr/local/bin/node is v$V"; fi
+          pkgutil --pkgs | grep -i nodejs || true
           exit $fail
 
       - name: Upload artifact

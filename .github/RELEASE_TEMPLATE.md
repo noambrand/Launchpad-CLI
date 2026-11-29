@@ -20,7 +20,7 @@
    - **Right-click menu** on any folder in Finder
    - **Language configuration** (24+ languages)
 
-> The .pkg is small (~3 KB) because it's a script-only installer - all dependencies are downloaded via [Homebrew](https://brew.sh) during installation.
+> The .pkg is small (~3 KB) because it's a script-only installer: during installation it downloads Node.js from nodejs.org (or installs it with Homebrew when the Mac has Homebrew) and Claude Code from Anthropic. Git comes with Apple's Command Line Tools.
 
 ---
 

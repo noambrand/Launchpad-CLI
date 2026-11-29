@@ -18,6 +18,12 @@ runs that file only when its SHA-256 matches the one Node.js or Git for Windows 
 version. When it doesn't match, the installer deletes the file, says so, and points to the manual
 download; the details show "install.cmd /node exit code: 11" (or /git).
 
+### Changed: the Mac installer needs no Homebrew
+
+On a Mac without Node.js, the installer installs Node.js 22.15.0 from nodejs.org's installer
+package, the version the Windows installer uses. On a Mac with Homebrew, Homebrew installs it.
+Git comes with Apple's Command Line Tools, which the installer sets up when they are missing.
+
 ## [3.8.2] - 2026-11-26
 
 ### Added: the plan and the Claude Code version on the status bar

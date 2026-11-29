@@ -17,7 +17,7 @@ INSTALLATION:
 
   macOS:
     1. Double-click ClaudeCode_Launchpad_CLI_Setup.pkg
-    2. Follow the prompts - Homebrew, Node.js, Git, and Claude Code
+    2. Follow the prompts - Node.js, Git, and Claude Code
        are installed automatically
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
