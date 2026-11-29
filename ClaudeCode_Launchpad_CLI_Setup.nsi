@@ -1469,10 +1469,12 @@ FunctionEnd
 
 ; Sets $NodeExe to node.exe by full path. This process's PATH is stale right after Node is installed,
 ; and Windows looks for a bare program name in this installer's own folder first. So, in order: the
-; three folders Node's installers use; then the first node.exe on PATH, as where.exe finds it
-; ($PATH:node.exe searches PATH only, not the current folder); and only then a bare "node".
-; One body for the installer (Call ResolveNodeExe) and the uninstaller (Call un.ResolveNodeExe).
-; $0-$3 are kept.
+; three folders Node's installers use; then the first folder on PATH that holds a node.exe file,
+; read from PATH here without starting any program; and only then a bare "node". A PATH entry may be
+; quoted, hold %VARS% or end in "\"; an entry that is not a full path ("X:\..." or "\\server\...")
+; is skipped, so an empty, "." or relative entry never points at this installer's or the current
+; folder. One body for the installer (Call ResolveNodeExe) and the uninstaller (Call
+; un.ResolveNodeExe). $0-$3 are kept.
 !macro RESOLVE_NODE_EXE un
 Function ${un}ResolveNodeExe
   ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
@@ -1487,27 +1489,45 @@ Function ${un}ResolveNodeExe
     Push $1
     Push $2
     Push $3
-    nsExec::ExecToStack /OEM '"$SYSDIR\where.exe" $$PATH:node.exe'
-    Pop $0
-    Pop $1
-    ${If} $0 S== "0"
-      ; The first line of where.exe's output.
+    ReadEnvStr $0 PATH
+    ${DoWhile} $0 != ""
+      ; $1 = the entry up to the next ";", $0 = what follows it.
       StrCpy $2 0
       ${Do}
-        StrCpy $3 $1 1 $2
+        StrCpy $3 $0 1 $2
         ${If} $3 == ""
-        ${OrIf} $3 == "$\r"
-        ${OrIf} $3 == "$\n"
+        ${OrIf} $3 == ";"
           ${ExitDo}
         ${EndIf}
         IntOp $2 $2 + 1
       ${Loop}
-      StrCpy $1 $1 $2
-      ${If} $1 != ""
-      ${AndIf} ${FileExists} "$1"
-        StrCpy $NodeExe "$1"
+      StrCpy $1 $0 $2
+      IntOp $2 $2 + 1
+      StrCpy $0 $0 "" $2
+      StrCpy $3 $1 1
+      ${If} $3 == '"'
+        StrCpy $1 $1 "" 1
       ${EndIf}
-    ${EndIf}
+      StrCpy $3 $1 "" -1
+      ${If} $3 == '"'
+        StrCpy $1 $1 -1
+      ${EndIf}
+      ExpandEnvStrings $1 $1
+      StrCpy $2 $1 2 1
+      StrCpy $3 $1 2
+      ${If} $2 == ":\"
+      ${OrIf} $3 == "\\"
+        StrCpy $3 $1 "" -1
+        ${If} $3 == "\"
+          StrCpy $1 $1 -1
+        ${EndIf}
+        ${If} ${FileExists} "$1\node.exe"
+        ${AndIfNot} ${FileExists} "$1\node.exe\*.*"
+          StrCpy $NodeExe "$1\node.exe"
+          ${ExitDo}
+        ${EndIf}
+      ${EndIf}
+    ${Loop}
     Pop $3
     Pop $2
     Pop $1
