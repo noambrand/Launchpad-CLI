@@ -33,7 +33,9 @@
 // project folder name), which IS the real Windows Terminal window title — WT's
 // suppressApplicationTitle only stops Claude from overwriting it; the launcher's
 // --title <folder> is what actually shows. So AppActivate(folderTitle) is what
-// matches in the WT path. For the no-WT cmd.exe fallback (whose console title
+// matches in the WT path. The launcher puts an invisible U+200B at each end of
+// that title (in the tab and in the argument), so the exact, starts-with and
+// ends-with matches of AppActivate find only the Launchpad tab's window. For the no-WT cmd.exe fallback (whose console title
 // the .bat sets to the static "ClaudeCode Launchpad CLI") we also try that
 // static title. We focus the WINDOW but cannot disambiguate multiple tabs in it.
 //
