@@ -114,21 +114,28 @@ set "KV_AGENT="
 :agent_done
 
 REM --- Determine work directory ---
+REM Read with delayed expansion OFF: with it on, a "!" in the folder name (from the argument or from
+REM the picker's file) is dropped, and the launch would miss the folder. Once the name is in
+REM WORK_DIR, !WORK_DIR! reads it safely. The inner setlocal scopes stay open to the end of the
+REM script, so the values set here stay visible below.
+setlocal disabledelayedexpansion
 set "WORK_DIR=%USERPROFILE%"
 
-if "%~1"=="" goto :work_dir_done
+if "%~1"=="" goto :work_dir_read
 if /i "%~1"=="READFILE" (
     set "PATHFILE=%~dp0kivun-workdir.txt"
-    if exist "!PATHFILE!" (
-        for /f "usebackq delims=" %%P in ("!PATHFILE!") do set "WORK_DIR=%%P"
+    if exist "%~dp0kivun-workdir.txt" (
+        for /f "usebackq delims=" %%P in ("%~dp0kivun-workdir.txt") do set "WORK_DIR=%%P"
     )
-    goto :work_dir_done
+    goto :work_dir_read
 )
 
 if exist "%~1" (
     set "WORK_DIR=%~1"
 )
 
+:work_dir_read
+setlocal enabledelayedexpansion
 :work_dir_done
 
 REM --- Normalise WORK_DIR: never let it end in a backslash --------------
@@ -194,7 +201,10 @@ REM     distinguishable. The WT profile sets suppressApplicationTitle:true,
 REM     so Claude can't overwrite this with its own "Claude Code" title.
 set "WT_TAB=!WORK_DIR!"
 if "!WT_TAB:~-1!"=="\" set "WT_TAB=!WT_TAB:~0,-1!"
-for %%I in ("!WT_TAB!") do set "WT_TAB=%%~nxI"
+REM The last part of the path, taken with delayed expansion off so a "!" in it stays.
+setlocal disabledelayedexpansion
+for %%I in ("%WT_TAB%") do set "WT_TAB=%%~nxI"
+setlocal enabledelayedexpansion
 if not defined WT_TAB set "WT_TAB=ClaudeCode Launchpad CLI"
 
 REM --- Verify Claude Code is installed ---
