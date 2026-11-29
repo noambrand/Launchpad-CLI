@@ -54,6 +54,6 @@ test('UT_Launcher_BangFolder_Tab: the Windows Terminal tab is named a!b and open
   const wt = h.readStandIns(d.log).filter(r => r.name === 'wt');
   assert.strictEqual(wt.length, 1);
   const a = wt[0].args;
-  assert.strictEqual(a[a.indexOf('--title') + 1], 'a!b');
+  assert.strictEqual(a[a.indexOf('--title') + 1], '\u200Ba!b\u200B');   // the invisible marks of the Claude tab title
   assert.strictEqual(a[a.indexOf('-d') + 1], p);
 });
