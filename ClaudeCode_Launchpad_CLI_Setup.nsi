@@ -831,16 +831,9 @@ Section "!Install Claude Code (Required)" SecClaudeCode
   ; Resolve node.exe by full path. SecNodeJS ran just before this and put Node on
   ; disk, but THIS process's PATH is stale, so `where node` / a bare `node` would
   ; miss it on a fresh install. Prefer the real path (winget + the official MSI
-  ; both land in Program Files\nodejs); fall back to a bare `node` for the case
-  ; where Node was already installed and IS on our inherited PATH. (v2.9.3)
-  StrCpy $NodeExe "node"
-  ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
-    StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
-  ${EndIf}
+  ; both land in Program Files\nodejs); for a Node that was already installed
+  ; elsewhere, the node.exe on our inherited PATH (ResolveNodeExe). (v2.9.3)
+  Call ResolveNodeExe
   DetailPrint "Using Node at: $NodeExe"
 
   DetailPrint "Installing Claude Code via install.cmd..."
@@ -969,14 +962,7 @@ Section /o "!Install Codex (Required)" SecCodex
   StrCpy $CodexOK "0"
 
   ; Node by full path, exactly as SecClaudeCode resolves it (this process's PATH is stale).
-  StrCpy $NodeExe "node"
-  ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
-    StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
-  ${EndIf}
+  Call ResolveNodeExe
   DetailPrint "Using Node at: $NodeExe"
 
   DetailPrint "Installing Codex via install.cmd (a download of about 500 MB)..."
@@ -1077,14 +1063,7 @@ Section /o "!Install GitHub Copilot (Required)" SecCopilot
   StrCpy $CopilotOK "0"
 
   ; Node by full path, exactly as SecClaudeCode resolves it (this process's PATH is stale).
-  StrCpy $NodeExe "node"
-  ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
-    StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
-  ${EndIf}
+  Call ResolveNodeExe
   DetailPrint "Using Node at: $NodeExe"
 
   DetailPrint "Installing GitHub Copilot via install.cmd (a download of about 170 MB)..."
@@ -1195,14 +1174,7 @@ Section /o "!Install Antigravity CLI (Required)" SecAntigravity
   StrCpy $AntigravityOK "0"
 
   ; Node by full path, exactly as SecClaudeCode resolves it (this process's PATH is stale).
-  StrCpy $NodeExe "node"
-  ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
-    StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
-  ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
-    StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
-  ${EndIf}
+  Call ResolveNodeExe
   DetailPrint "Using Node at: $NodeExe"
 
   DetailPrint "Installing Antigravity CLI via install.cmd (a download of about 225 MB)..."
@@ -1333,7 +1305,7 @@ Section "Let Claude hand work to Codex" SecCodexPlugin
       Return
     ${EndIf}
   ${EndIf}
-  Call FindNodeExe
+  Call ResolveNodeExe
   DetailPrint "Setting up Claude to hand work to Codex (OpenAI's Codex add-on)..."
   nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-codex-plugin.js" install'
   Pop $0
@@ -1351,7 +1323,7 @@ SectionEnd
 Section "-Claude-to-Codex off" SecCodexPluginOff
   ${If} $CodexPluginShown == "1"
   ${AndIfNot} ${SectionIsSelected} ${SecCodexPlugin}
-    Call FindNodeExe
+    Call ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-codex-plugin.js" remove'
     Pop $0
     ${If} $0 S!= "0"
@@ -1368,7 +1340,7 @@ Section "-Move from the old folder" SecMoveOld
   ${If} $IntoOldFolder == "0"
   ${AndIf} ${FileExists} "${OLD_DIR}\claudecode-launchpad.bat"
     DetailPrint "Moving Launchpad from ${OLD_DIR} to $INSTDIR..."
-    Call FindNodeExe
+    Call ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\move-from-old-folder.js" "${OLD_DIR}" "$INSTDIR"'
     Pop $0
   ${EndIf}
@@ -1495,17 +1467,76 @@ Function ComponentsPre
   ${EndIf}
 FunctionEnd
 
-; v3.6.0: Node by full path, as the agent sections find it (this process's PATH is stale).
-Function FindNodeExe
-  StrCpy $NodeExe "node"
+; Sets $NodeExe to node.exe by full path. This process's PATH is stale right after Node is installed,
+; and Windows looks for a bare program name in this installer's own folder first. So, in order: the
+; three folders Node's installers use; then the first folder on PATH that holds a node.exe file,
+; read from PATH here without starting any program; and only then a bare "node". A PATH entry may be
+; quoted, hold %VARS% or end in "\"; an entry that is not a full path ("X:\..." or "\\server\...")
+; is skipped, so an empty, "." or relative entry never points at this installer's or the current
+; folder. One body for the installer (Call ResolveNodeExe) and the uninstaller (Call
+; un.ResolveNodeExe). $0-$3 are kept.
+!macro RESOLVE_NODE_EXE un
+Function ${un}ResolveNodeExe
   ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
     StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
   ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
     StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
   ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
     StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
+  ${Else}
+    StrCpy $NodeExe "node"
+    Push $0
+    Push $1
+    Push $2
+    Push $3
+    ReadEnvStr $0 PATH
+    ${DoWhile} $0 != ""
+      ; $1 = the entry up to the next ";", $0 = what follows it.
+      StrCpy $2 0
+      ${Do}
+        StrCpy $3 $0 1 $2
+        ${If} $3 == ""
+        ${OrIf} $3 == ";"
+          ${ExitDo}
+        ${EndIf}
+        IntOp $2 $2 + 1
+      ${Loop}
+      StrCpy $1 $0 $2
+      IntOp $2 $2 + 1
+      StrCpy $0 $0 "" $2
+      StrCpy $3 $1 1
+      ${If} $3 == '"'
+        StrCpy $1 $1 "" 1
+      ${EndIf}
+      StrCpy $3 $1 "" -1
+      ${If} $3 == '"'
+        StrCpy $1 $1 -1
+      ${EndIf}
+      ExpandEnvStrings $1 $1
+      StrCpy $2 $1 2 1
+      StrCpy $3 $1 2
+      ${If} $2 == ":\"
+      ${OrIf} $3 == "\\"
+        StrCpy $3 $1 "" -1
+        ${If} $3 == "\"
+          StrCpy $1 $1 -1
+        ${EndIf}
+        ${If} ${FileExists} "$1\node.exe"
+        ${AndIfNot} ${FileExists} "$1\node.exe\*.*"
+          StrCpy $NodeExe "$1\node.exe"
+          ${ExitDo}
+        ${EndIf}
+      ${EndIf}
+    ${Loop}
+    Pop $3
+    Pop $2
+    Pop $1
+    Pop $0
   ${EndIf}
 FunctionEnd
+!macroend
+!insertmacro RESOLVE_NODE_EXE ""
+!insertmacro RESOLVE_NODE_EXE "un."
 
 ; Desktop shortcut creation function (called from finish page)
 Function CreateDesktopShortcut
@@ -1527,14 +1558,7 @@ Section "Uninstall"
   ; deleted; if it fails, stop here and keep the record for the next run (handout 7.8).
   ; Neither AI agent is ever uninstalled.
   ${If} ${FileExists} "$INSTDIR\kivun-codex-changes.json"
-    StrCpy $NodeExe "node"
-    ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
-      StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
-    ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
-      StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
-    ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
-      StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
-    ${EndIf}
+    Call un.ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-codex.js" uninstall'
     Pop $0
     ${If} $0 S== "error"
@@ -1552,14 +1576,7 @@ Section "Uninstall"
   ; anything is deleted.
   ; Unlike Codex, a failure doesn't stop the uninstall: those are ordinary Copilot settings.
   ${If} ${FileExists} "$INSTDIR\kivun-copilot-changes.json"
-    StrCpy $NodeExe "node"
-    ${If} ${FileExists} "$PROGRAMFILES64\nodejs\node.exe"
-      StrCpy $NodeExe "$PROGRAMFILES64\nodejs\node.exe"
-    ${ElseIf} ${FileExists} "$PROGRAMFILES\nodejs\node.exe"
-      StrCpy $NodeExe "$PROGRAMFILES\nodejs\node.exe"
-    ${ElseIf} ${FileExists} "$LOCALAPPDATA\Programs\nodejs\node.exe"
-      StrCpy $NodeExe "$LOCALAPPDATA\Programs\nodejs\node.exe"
-    ${EndIf}
+    Call un.ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-copilot.js" uninstall'
     Pop $0
     ${If} $0 S!= "0"

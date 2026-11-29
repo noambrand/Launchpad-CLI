@@ -22,6 +22,7 @@ function cut(text, start, end, includeEnd) {
   return text.slice(i, includeEnd ? j + end.length : j);
 }
 const func = name => cut(NSI, 'Function ' + name + '\n', '\nFunctionEnd\n', true);
+const resolveNode = () => cut(NSI, '!macro RESOLVE_NODE_EXE un\n', '!macroend\n', true) + '!insertmacro RESOLVE_NODE_EXE ""';
 const seams = s => s.replace(/\$PROFILE\b/g, '$TestProfile').replace(/\$LOCALAPPDATA\b/g, '$TestLocal').replace(/\$PROGRAMFILES(64)?\b/g, '$TestProgramFiles');
 const SEC = 'Section "Let Claude hand work to Codex" SecCodexPlugin';
 const SEC_OFF = 'Section "-Claude-to-Codex off" SecCodexPluginOff';
@@ -49,7 +50,7 @@ function testScript(out) {
     '  ${If} ${SectionIsSelected} ${SecCodexPlugin}', '    !insertmacro NOTE "selected=1"', '  ${Else}', '    !insertmacro NOTE "selected=0"', '  ${EndIf}',
     '  FileOpen $8 "$INSTDIR\\finish.txt" w', '  FileWriteUTF16LE $8 $FinishText', '  FileClose $8',
     'SectionEnd',
-    ...['CodexPluginFits', 'ComponentsPre', 'FindNodeExe'].map(n => seams(func(n))),
+    ...['CodexPluginFits', 'ComponentsPre'].map(n => seams(func(n))), seams(resolveNode()),
     // The components page: shown (ComponentsPre), the user's untick, and Back then on again.
     'Function TestPage',
     '  ReadEnvStr $R8 TEST_PAGE',
@@ -236,6 +237,6 @@ test('UT_InstallerCodexPlugin_Description: the components page says what it does
 });
 
 test('UT_InstallerCodexPlugin_Ascii: the new installer lines are ASCII', () => {
-  const block = cut(NSI, SEC + '\n', '\nSectionEnd\n', true) + cut(NSI, SEC_OFF + '\n', '\nSectionEnd\n', true) + func('CodexPluginFits') + func('ComponentsPre') + func('FindNodeExe');
+  const block = cut(NSI, SEC + '\n', '\nSectionEnd\n', true) + cut(NSI, SEC_OFF + '\n', '\nSectionEnd\n', true) + func('CodexPluginFits') + func('ComponentsPre');
   assert.ok(!/[^\x00-\x7f]/.test(block));
 });
