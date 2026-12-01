@@ -269,7 +269,7 @@ That is the tab where Claude waits for you (v3.9.0+): it finished, or it needs y
 
 Check **Quiet hours** under Sound alerts (or run `node "%USERPROFILE%\.claude\sounds\voice.js" status`). Inside the quiet hours no alert plays and `alerts.log` says "quiet hours - not played". Untick **Quiet hours** to hear them again.
 
-### "Read last conversation" says there is no conversation
+### "Read the last one as a page" says there is no conversation
 
 The page shows the newest Claude Code conversation started in exactly that folder in which Claude replied at least once. A conversation started in a parent or a subfolder belongs to that folder: pick it in the picker instead. Claude Code itself deletes conversations older than 30 days unless you changed `cleanupPeriodDays`. The page is written to `%LOCALAPPDATA%\LaunchpadAI\conversation-pages`; pages older than 7 days are deleted when a new one is made.
 
