@@ -281,23 +281,28 @@ Most of these can also be set per-launch in the folder picker's **Advanced optio
 
 ## Status Bar
 
-ClaudeCode Launchpad CLI adds a status bar at the bottom of Claude Code. It updates automatically and shows:
+ClaudeCode Launchpad CLI adds a two-line status bar at the bottom of Claude Code. Claude Code redraws it after each reply:
 
 ```
-Opus 4.6 | context used:23% | my-project | total tokens:45K | duration:12m | /Users/me/my-project
+my-project | Opus 5.5 | effort:high | Context ██░░░░░░░░ 23% | duration:12m | C:\Users\me\my-project
+Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  |  Weekly ████░░░░░░ 41% resets in 4d2h (Sun Dec 6 22:00)  |  main tokens:45K  |  agent tokens:1.2M  |  Max 5x  |  v2.1.334
 ```
 
-**Fields:**
+**Line 1:**
 
-- **Model** - which Claude model is active. Green = Opus, Yellow = Sonnet or Haiku.
-- **Context used** - how much of the context window has been consumed.
-  - Green: under 40% - plenty of room
-  - Yellow: 40–69% - getting there
-  - Red: 70%+ - running low, consider starting a new session
 - **Project** - the name of your current working folder (cyan).
-- **Total tokens** - combined input and output tokens used this session (e.g. "45K", "1.2M").
-- **Duration** - how long the session has been running (e.g. "12m" or "1:30" for hours).
+- **Model** - which Claude model is active. Green = Opus, yellow = Sonnet or Haiku.
+- **Effort** - the reasoning effort level, when the model has one.
+- **Context** - how much of the context window is used: green under 50%, yellow 50-79%, red from 80%.
+- **Duration** - how long the session has been running (e.g. "12m", or "1:30" for hours).
 - **Full path** - the complete path to your working directory.
+
+**Line 2:**
+
+- **Session / Weekly** - your 5-hour and weekly usage limits, with the time to reset and the exact day and hour of the reset in your PC's local time.
+- **Main tokens** - how big the main conversation is at Claude's last reply (e.g. "45K", "1.2M"). It drops after /compact.
+- **Agent tokens** - all helper agents of this session, added up. Each counts with its size at its last reply, which is the number Claude Code shows when that helper finishes. Shown once a helper has run.
+- **Plan / version** - your Claude plan (for example Max 5x or Pro) and the Claude Code version number.
 
 The status bar is installed automatically - no configuration needed.
 
