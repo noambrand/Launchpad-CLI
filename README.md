@@ -403,7 +403,7 @@ Contributions are welcome! Areas where help is especially useful:
 
 > **Looking for Linux, or RTL across the whole screen?** Use the sister project [kivun-terminal-wsl](https://github.com/noambrand/kivun-terminal-wsl) — Windows-via-WSL + Linux installers with full BiDi rendering.
 
-Fork the repo, make your changes, and open a PR.
+Fork the repo, make your changes, and open a PR. Run the tests with `node source/test/run-node-tests.js`. On a Windows PC with Smart App Control on, the tests that build small stand-in programs (with `csc.exe` or `makensis`) report as skipped, since Windows would block each one with a security pop-up; GitHub's checks run them all (`LAUNCHPAD_RUN_STANDINS=1` runs them locally anyway).
 
 ## Community
 

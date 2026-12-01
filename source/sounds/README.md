@@ -101,6 +101,16 @@ nagged. Turn it on with `node voice.js repeat on`; off with `node voice.js repea
 It stops the instant you type a prompt (`UserPromptSubmit`) or Claude runs its next
 tool (`PostToolUse`).
 
+## Quiet hours
+
+No alert plays between two times you choose, for every agent (Claude Code, Codex, GitHub
+Copilot, Antigravity), and the repeat reminder stays silent too: `node voice.js quiet 22:00-07:00`,
+or **Advanced options → Sound alerts → Quiet hours** in the picker. `node voice.js quiet off`
+removes them. A window may cross midnight; a start equal to the end means no quiet hours.
+Inside the window `alerts.log` records "quiet hours - not played". **Test Sounds** and
+**▶ Preview** still play. On Windows the tab where Claude waits still shows its bell (the tab
+marker is Claude Code's own terminal bell, not one of these clips).
+
 ## Trigger log — `alerts.log` (debug "why did I hear that?")
 
 Every time a sound *would* fire, `play.js` appends one line to `alerts.log` in this
@@ -132,6 +142,7 @@ Double-click in this folder (`.cmd` on Windows, `.command` on macOS), or run the
 | **Test Sounds** | — | play all five alerts in the current voice and pack |
 | **View Alert Log** | `voice.js log` | open `alerts.log` — when/why each sound fired |
 | — | `voice.js repeat on\|off` | repeat reminder (off by default) |
+| — | `voice.js quiet 22:00-07:00` / `voice.js quiet off` | quiet hours: no alert between those times |
 | — | `voice.js status` | show current settings |
 
 ## config.json
@@ -141,7 +152,8 @@ Double-click in this folder (`.cmd` on Windows, `.command` on macOS), or run the
 ```
 
 `"voice": "<name>"` is added when you pick a voice; without it you get the default (Jon).
-`enabled`, `mode`, `voice`, and `repeat_*` are re-read on every play, so they apply
+`"quiet_hours": "HH:MM-HH:MM"` is added when you set quiet hours.
+`enabled`, `mode`, `voice`, `repeat_*` and `quiet_hours` are re-read on every play, so they apply
 **immediately**. The hooks themselves load only when Claude Code starts, so a fresh
 install takes effect in the next session.
 
@@ -152,9 +164,9 @@ install takes effect in the next session.
 | `play.js` | Plays one alert: `node play.js done\|error\|permission\|waiting\|save` |
 | `play.vbs` | Windows player used by `play.js` (no PowerShell) |
 | `reminder.js` | The repeat reminder: `arm` / `disarm` / internal `wait` |
-| `voice.js` | All controls (on/off, mode, voice, repeat, status, test) |
+| `voice.js` | All controls (on/off, mode, voice, repeat, quiet, status, test) |
 | `configure-sound-hooks.js` | Deploys to `~/.claude/sounds` and merges the hooks (idempotent) |
-| `config.json` | `enabled` + `mode` + `voice` (once picked) + `repeat_enabled` + `repeat_minutes` |
+| `config.json` | `enabled` + `mode` + `voice` (once picked) + `repeat_enabled` + `repeat_minutes` + `quiet_hours` (once set) |
 | `regular/`, `funny/` | The Original voice's two clip sets (`done/error/permission/waiting/save.wav`) |
 | `voices/<name>/regular/`, `voices/<name>/funny/` | The other 10 voices, same five clips each |
 | `voices/voices.json` | The voice list, the defaults (Jon, Jessica), ElevenLabs ids and settings |
