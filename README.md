@@ -118,6 +118,8 @@ Real screenshots from two Windows Terminal windows of the same size, Launchpad 3
   <img src="assets/rtl/rtl-preview.png" width="760" alt="A Hebrew draft in the input box: no preview in 3.1.0, a right-aligned preview line above the input box in 3.2.0">
 </p>
 
+**The whole conversation as a page.** In the picker, pick the folder and click **Read last conversation**. The folder's latest Claude Code conversation opens in your browser, where every paragraph, list and table reads in its own direction, and copying Hebrew gives it in the right order. The page is a file on your computer; nothing is sent anywhere.
+
 ## Codex (OpenAI) instead of Claude Code (Windows)
 
 New in 3.3.0: the installer asks which AI agent to set up. Claude Code is the default and works

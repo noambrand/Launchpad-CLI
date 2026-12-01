@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added: read a conversation as a page
+
+The picker has a "Read last conversation" button under the folder. It opens the folder's latest
+Claude Code conversation as a page in your browser: your messages and Claude's replies, each
+paragraph in its own direction, so Hebrew and Arabic read right to left and English, file names and
+code read left to right. Tables and lists follow the direction of their text. The tools Claude used
+show as one line each that opens on a click, and they are left out when you print. The page is a
+file on your computer (`%LOCALAPPDATA%\LaunchpadAI\conversation-pages`); nothing is sent anywhere.
+Windows, with Claude Code.
+
 ## [3.8.3] - 2026-11-29
 
 ### Changed: the plan and the version are separate parts of the status bar

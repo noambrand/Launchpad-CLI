@@ -506,6 +506,8 @@ Section "!Core Components (Required)" SecCore
   File "source\move-from-old-folder.js"
   File "source\dedupe-launch-tab.js"
   File "source\folder-not-found.js"
+  ; v3.9.0: the picker's "Read last conversation" page (docs\REQUIREMENTS-conversation-page.md).
+  File "source\conversation-page.js"
   File "source\statusline.mjs"
   File "source\configure-statusline.js"
   File "source\configure-fast-updates.js"
