@@ -70,9 +70,23 @@ test('UT_Picker_ReadConversation_ClaudeOnly: with another agent chosen it says C
   assert.strictEqual(pageRuns(p).length, 0);
 });
 
-test('UT_Picker_ReadConversation_ButtonShown: the page has the button, and the built page matches', () => {
+test('UT_Picker_ReadConversation_ButtonShown: the button sits in section 3 with the conversation choice, in both pages', () => {
+  // CP9 (Noam, 2026-12-01): in section 2, next to Browse Folder Tree, it read as another way to pick a folder.
   for (const f of ['folder-picker.hta', 'folder-picker.html']) {
     const html = fs.readFileSync(path.join(SOURCE, f), 'utf8');
-    assert.match(html, /<button[^>]*onclick="readConversation\(\)"[^>]*>Read last conversation<\/button>/, f);
+    const at = html.search(/<button[^>]*onclick="readConversation\(\)"[^>]*>Read the last one as a page<\/button>/);
+    assert.ok(at > 0, f + ': no "Read the last one as a page" button');
+    assert.ok(html.indexOf('id="flags-title"') < at && at < html.indexOf('id="advanced-toggle"'), f + ': not in section 3');
+    assert.ok(html.lastIndexOf('value="--resume"', at) > html.indexOf('id="flags-title"'), f + ': not in the conversation row');
+    assert.ok(html.indexOf('onclick="browseFolder()"') < html.indexOf('id="flags-title"'), f);
   }
+});
+
+test('UT_Picker_ReadConversation_ClaudeOnlyButton: the button shows with Claude Code and hides with another agent', () => {
+  const { p } = open('row');
+  assert.notStrictEqual(p.el('read-conv-btn').style.display, 'none');
+  p.ctx.onAgentChange('codex');
+  assert.strictEqual(p.el('read-conv-btn').style.display, 'none');
+  p.ctx.onAgentChange('claude');
+  assert.notStrictEqual(p.el('read-conv-btn').style.display, 'none');
 });
