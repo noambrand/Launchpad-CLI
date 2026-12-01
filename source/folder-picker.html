@@ -125,6 +125,8 @@
   button.primary:hover { background: #1186e0; border-color: #00467a; }
   button.primary:active { background: #005a9e; }
   button.browse { min-width: 220px; font-weight: 600; }
+  button.read-conv { margin-left: 10px; }
+  .read-conv-note { color: #707070; font-size: 12px; margin-top: 4px; }
   button.config { min-width: 180px; font-size: 12px; }
   button.cancel { min-width: 100px; }
   button.ok { min-width: 240px; font-size: 15px; }
@@ -978,6 +980,39 @@
     var conv = getRadioValue("flag-conv");
     if (!conv) { deleteIfExists(oneTimeFlagsFile); return; }
     writeUtf8NoBom(oneTimeFlagsFile, conv);
+  }
+
+  // "Read last conversation" (docs/REQUIREMENTS-conversation-page.md, CP9): shows the folder's newest
+  // Claude Code conversation as a page in the browser. Runs conversation-page.js hidden; never launches
+  // the agent and never closes the picker.
+  function readConversation() {
+    clearError();
+    var p = document.getElementById("path").value;
+    if (p == null) p = "";
+    p = p.replace(/^\s+|\s+$/g, "");
+    p = p.replace(/^"+|"+$/g, "");
+    p = p.replace(/\\+$/, "");
+    if (p == "") {
+      showError("Enter a folder path or click Browse.");
+      document.getElementById("path").focus();
+      return;
+    }
+    if (!fso.FolderExists(p.length == 2 ? p + "\\" : p)) {
+      showError("Folder does not exist: " + p);
+      document.getElementById("path").focus();
+      return;
+    }
+    if (launchAgent(currentAgent)) {
+      showError("Read last conversation works with Claude Code only.");
+      return;
+    }
+    try {
+      var js = installDir + "\\conversation-page.js";
+      if (!fso.FileExists(js)) { showError("conversation-page.js is missing. Run the installer again."); return; }
+      wshShell.Run("node \"" + js + "\" \"" + p + "\"", 0, false);
+    } catch (e) {
+      showError("Could not open the conversation page: " + (e.message || e.description || e));
+    }
   }
 
   function ok() {
@@ -2173,6 +2208,8 @@
   <div class="option">
     <div class="opt-label"><span class="opt-num">2</span> Pick a folder from the Windows folder tree:</div>
     <button type="button" class="browse" onclick="browseFolder()">Browse Folder Tree...</button>
+    <button type="button" class="read-conv" onclick="readConversation()">Read last conversation</button>
+    <div class="read-conv-note">Opens this folder's latest Claude Code conversation as a page in your browser. Hebrew and Arabic read right to left there.</div>
   </div>
 
   <div class="option">
