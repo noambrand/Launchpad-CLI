@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added: agent tokens on the status bar
+
+Line 2 shows **agent tokens**: all helper agents of the session, added up, each with its size at its
+last reply (the number Claude Code shows when that helper finishes). It reads them from the helpers'
+transcripts that Claude Code keeps next to the session, and shows once a helper has run.
+
+### Changed: the token counts sit on line 2
+
+**main tokens** moved from line 1 to line 2, before the plan and version, next to agent tokens. It is
+the size of the main conversation at Claude's last reply, so it drops after /compact; before Claude's
+first reply it is not shown. Line 1 holds the project, model, effort, context, duration and path.
+
 ## [3.9.1] - 2026-12-01
 
 ### Changed: the conversation page button sits with the conversation choice

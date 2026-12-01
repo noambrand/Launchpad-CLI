@@ -150,17 +150,73 @@ function fieldProject(d) {
   return `${C.c}${folder}${C.n}`;
 }
 
-// ── Total Tokens ──────────────────────
+// ── Token Counts (line 2, before the plan) ──
+// Under 1,000 as is, then whole thousands (284K), from 1,000,000 with one decimal (1.2M).
+function fmtTokens(n) {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
+  if (n >= 1_000) return Math.round(n / 1_000) + 'K';
+  return String(n);
+}
+
+// The main conversation's size at Claude's last reply, as Claude Code sends it: input (with cache reads
+// and writes) plus that reply's output. Not a running sum: it drops after /compact. Hidden at 0.
 function fieldTokens(d) {
-  const inp = d.context_window?.total_input_tokens || 0;
-  const out = d.context_window?.total_output_tokens || 0;
-  const total = inp + out;
-  let label;
-  if (total >= 1_000_000) label = (total / 1_000_000).toFixed(1) + 'M';
-  else if (total >= 1_000) label = Math.round(total / 1_000) + 'K';
-  else label = String(total);
-  // The main conversation only: tokens used by helper agents are not in Claude Code's count.
-  return `${C.y}main tokens:${label}${C.n}`;
+  const total = (d.context_window?.total_input_tokens || 0) + (d.context_window?.total_output_tokens || 0);
+  if (!total) return '';
+  return `${C.y}main tokens:${fmtTokens(total)}${C.n}`;
+}
+
+// One helper agent: its last reply's input + cache writes + cache reads + output, for a helper that finishes
+// the number Claude Code prints then. The file is read from its end: 64 KB, and more of it only when the last
+// reply lies further back. Lines Claude Code writes without calling the model (<synthetic>) are skipped.
+// 0 when there is no reply yet or the file can't be read.
+const TAIL_BYTES = 64 * 1024;
+function lastCallTokens(file) {
+  let fd;
+  try {
+    fd = fs.openSync(file, 'r');
+    const size = fs.fstatSync(fd).size;
+    for (let len = Math.min(size, TAIL_BYTES); ; len = Math.min(size, len * 8)) {
+      const buf = Buffer.alloc(len);
+      fs.readSync(fd, buf, 0, len, size - len);
+      const lines = buf.toString('utf8').split('\n');
+      if (len < size) lines.shift();                 // the first line may be cut
+      for (let i = lines.length - 1; i >= 0; i--) {
+        if (!lines[i].includes('"usage"')) continue;
+        let o;
+        try { o = JSON.parse(lines[i]); } catch { continue; }
+        const u = o?.type === 'assistant' ? o.message?.usage : null;
+        if (!u || o.message.model === '<synthetic>') continue;
+        return (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) +
+          (u.cache_read_input_tokens || 0) + (u.output_tokens || 0);
+      }
+      if (len >= size) return 0;
+    }
+  } catch {
+    return 0;
+  } finally {
+    if (fd !== undefined) try { fs.closeSync(fd); } catch {}
+  }
+}
+
+// Every helper agent of this session. Claude Code keeps each one's transcript as agent-<id>.jsonl in
+// <transcript_path without .jsonl>/subagents (its sub-agents page). 0 when there is none.
+function agentTokens(d) {
+  const t = d.transcript_path;
+  if (typeof t !== 'string' || !/\.jsonl$/i.test(t)) return 0;
+  const dir = path.join(t.slice(0, -'.jsonl'.length), 'subagents');
+  let sum = 0;
+  try {
+    for (const f of fs.readdirSync(dir)) {
+      if (/^agent-.*\.jsonl$/i.test(f)) sum += lastCallTokens(path.join(dir, f));
+    }
+  } catch {}
+  return sum;
+}
+
+function fieldAgentTokens(d) {
+  const n = agentTokens(d);
+  return n ? `${C.y}agent tokens:${fmtTokens(n)}${C.n}` : '';
 }
 
 // ── Duration ──────────────────────────
@@ -204,11 +260,7 @@ function fieldCache(d) {
   if (!cu) return '';
   const cache = (cu.cache_read_input_tokens || 0) + (cu.cache_creation_input_tokens || 0);
   if (cache <= 0) return '';
-  let label;
-  if (cache >= 1_000_000) label = (cache / 1_000_000).toFixed(1) + 'M';
-  else if (cache >= 1_000) label = Math.round(cache / 1_000) + 'K';
-  else label = String(cache);
-  return `${C.b}cache:${label}${C.n}`;
+  return `${C.b}cache:${fmtTokens(cache)}${C.n}`;
 }
 
 // ── Tokens / Minute (opt-in: KIVUN_SL_TPM=1) ──
@@ -303,7 +355,6 @@ const LINE1 = [
   fieldModel,
   fieldEffort,
   fieldContextUsed,
-  fieldTokens,
   fieldCache,
   fieldTpm,
   fieldCost,
@@ -311,10 +362,12 @@ const LINE1 = [
   fieldFullPath
 ];
 
-// ── Line 2: usage bars ───────────────
+// ── Line 2: usage bars, token counts, plan and version ──
 const LINE2 = [
   fieldUsage5h,
   fieldUsage7d,
+  fieldTokens,
+  fieldAgentTokens,
   fieldPlan,
   fieldVersion
 ];

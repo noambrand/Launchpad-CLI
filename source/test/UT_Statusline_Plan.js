@@ -65,11 +65,12 @@ test('UT_StatuslinePlan_TrialAfterResetOrPast: a trial ending after the reset, o
 });
 
 // The token count covers the main conversation only: what helper agents use is not in it (Noam,
-// 2026-11-26), so it is labeled "main tokens", not "total tokens".
-test('UT_StatuslinePlan_MainTokens: line 1 labels the count "main tokens"', () => {
+// 2026-11-26), so it is labeled "main tokens", not "total tokens". It sits on line 2, before the plan
+// (Noam, 2026-12-02; docs/REQUIREMENTS-statusline-agent-tokens.md AT1).
+test('UT_StatuslinePlan_MainTokens: line 2 labels the count "main tokens"', () => {
   const d = fx.makeEnv('slplan-tokens');
   const r = cp.spawnSync(process.execPath, [path.join(fx.SOURCE, 'statusline.mjs')], { input: JSON.stringify({ context_window: { total_input_tokens: 200000, total_output_tokens: 84000 } }), env: Object.assign({}, d.env, { TZ: 'UTC' }), encoding: 'utf8', windowsHide: true });
-  const line1 = r.stdout.replace(/\x1b\[\d+m/g, '').split('\n')[0];
-  assert.match(line1, /main tokens:284K/);
-  assert.ok(!/total tokens/.test(line1), line1);
+  const line2 = r.stdout.replace(/\x1b\[\d+m/g, '').split('\n')[1];
+  assert.match(line2, /main tokens:284K/);
+  assert.ok(!/total tokens/.test(line2), line2);
 });
