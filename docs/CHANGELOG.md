@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.1] - 2026-12-01
 
 ### Changed: the conversation page button sits with the conversation choice
 
