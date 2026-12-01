@@ -254,6 +254,29 @@ What to do:
 3. **McAfee Web Protection blocking `claude.ai`:** if the log (`%LOCALAPPDATA%\LaunchpadAI\install-log.txt`) shows `curl: (6) Could not resolve host: claude.ai`, your antivirus is blocking the domain - allow `claude.ai`, or install Claude manually from <https://claude.ai/download> (the installer will then detect it and skip).
 4. **Verify it yourself:** upload the downloaded `.exe` to [VirusTotal](https://www.virustotal.com/) (the SHA256 is shown on the release page) to confirm it's clean.
 
+### A tab shows a bell, or the taskbar button flashes
+
+That is the tab where Claude waits for you (v3.9.0+): it finished, or it needs your permission or an answer. Click the tab and the bell goes. It makes no sound on purpose; the voice alerts are the sound. To turn it off, untick **Mark the tab that needs me** in the picker under **Advanced options → Sound alerts**. It works through Claude Code's own setting `"preferredNotifChannel": "terminal_bell"` in `%USERPROFILE%\.claude\settings.json`; Launchpad sets it only when you had no value of your own, and puts it back when you uninstall.
+
+### No bell on the tab where Claude waits
+
+- The bell shows only on a tab you aren't looking at, and only once Claude Code decides you are away (for a finished reply, about a minute later).
+- Windows Terminal reads Launchpad's profile when it starts: close every Windows Terminal window once after installing 3.9.0.
+- Check the tick **Mark the tab that needs me** under Sound alerts. If you set `preferredNotifChannel` to another value yourself, Launchpad left it alone; ticking the box sets it (and unticking puts yours back).
+- A `bellStyle` you set for the ClaudeCode Launchpad CLI profile in Windows Terminal's settings wins over Launchpad's `taskbar`; `none` turns the bell off.
+
+### A voice alert didn't play at night
+
+Check **Quiet hours** under Sound alerts (or run `node "%USERPROFILE%\.claude\sounds\voice.js" status`). Inside the quiet hours no alert plays and `alerts.log` says "quiet hours - not played". Untick **Quiet hours** to hear them again.
+
+### "Read the last one as a page" says there is no conversation
+
+The page shows the newest Claude Code conversation started in exactly that folder in which Claude replied at least once. A conversation started in a parent or a subfolder belongs to that folder: pick it in the picker instead. Claude Code itself deletes conversations older than 30 days unless you changed `cleanupPeriodDays`. The page is written to `%LOCALAPPDATA%\LaunchpadAI\conversation-pages`; pages older than 7 days are deleted when a new one is made.
+
+### "Open several..." stopped and says some profiles did not open
+
+Before it opens anything, the picker checks every ticked profile: a missing folder, an agent that isn't installed, or two profiles with the same folder stop it, and nothing opens. Once it runs, each Claude Code profile waits until the launcher has taken the one before; if that doesn't happen in 30 seconds (Windows Terminal didn't open the tab), it stops and names what opened and what didn't. Open the rest again from the picker. Don't click other windows while the tabs open: a profile's startup text is typed into the tab in front.
+
 ---
 
 ## Codex
