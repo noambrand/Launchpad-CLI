@@ -511,6 +511,8 @@ Section "!Core Components (Required)" SecCore
   File "source\statusline.mjs"
   File "source\configure-statusline.js"
   File "source\configure-fast-updates.js"
+  ; v3.9.0: the tab that needs you shows it (docs\REQUIREMENTS-tab-alerts.md).
+  File "source\configure-tab-alerts.js"
   ; v3.3.0: Codex setup, launch and uninstall (Node built-ins only).
   File "source\configure-codex.js"
   ; v3.4.0: GitHub Copilot CLI setup and launch, and the script its sound hooks call.
@@ -900,6 +902,18 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "Voice alerts configured in Claude Code settings"
   ${Else}
     DetailPrint "WARNING: Could not configure voice alerts (exit code: $0)"
+  ${EndIf}
+
+  ; v3.9.0: the tab that needs you shows it (docs\REQUIREMENTS-tab-alerts.md). Claude Code rings the
+  ; terminal bell when it waits for you in a tab you aren't looking at; Launchpad's profile shows that as
+  ; a bell on the tab and a flashing taskbar button, without a sound. Sets one key only when it is absent.
+  DetailPrint "Marking the tab where Claude needs you..."
+  nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-tab-alerts.js" install'
+  Pop $0
+  ${If} $0 == 0
+    DetailPrint "The tab where Claude waits for you shows a bell"
+  ${Else}
+    DetailPrint "WARNING: Could not set the tab bell (exit code: $0)"
   ${EndIf}
 
   ; Register the bundled plugins folder with Claude Code and turn on rtl-terminal.
@@ -1584,6 +1598,15 @@ Section "Uninstall"
     ${If} $0 S!= "0"
       MessageBox MB_OK|MB_ICONINFORMATION "Launchpad couldn't take its two status line items and its theme out of your Copilot settings (settings.json in the .copilot folder in your user folder). Copilot keeps working. To change them yourself, type /statusline or /settings theme in Copilot. The rest of Launchpad is removed now." /SD IDOK
     ${EndIf}
+  ${EndIf}
+
+  ; v3.9.0: put back Claude Code's preferredNotifChannel if Launchpad set it and it still reads
+  ; terminal_bell. The record lives in this folder, so this runs before anything is deleted. A failure
+  ; doesn't stop the uninstall: the key only makes Claude ring the terminal bell.
+  ${If} ${FileExists} "$INSTDIR\kivun-claude-bell.json"
+    Call un.ResolveNodeExe
+    nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-tab-alerts.js" uninstall'
+    Pop $0
   ${EndIf}
 
   ; Unregister the bundled plugins BEFORE their folder is deleted, so Claude

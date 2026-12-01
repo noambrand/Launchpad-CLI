@@ -11,6 +11,7 @@
 //   node voice.js status          -> print current settings
 //   node voice.js repeat on|off   -> turn the repeat reminder on/off (OFF by default)
 //   node voice.js every <min>     -> set the repeat interval (also turns repeat on)
+//   node voice.js quiet 22:00-07:00 -> no voice alert inside these hours (quiet off -> remove them)
 //   node voice.js test [name]     -> play a clip now (default: done)
 //   node voice.js log             -> open the trigger log (alerts.log)
 'use strict';
@@ -89,6 +90,7 @@ function status() {
   console.log('Voice:           ' + voiceLabel(v) + (picked ? '' : ' (default)'));
   console.log('Mode:            ' + String(d.mode || 'regular').toUpperCase());
   console.log('Repeat reminder: ' + (d.repeat_enabled === true ? 'ON (every ' + (d.repeat_minutes || 2) + ' min)' : 'OFF'));
+  console.log('Quiet hours:     ' + (player().parseQuiet(d.quiet_hours) ? d.quiet_hours : 'none'));
   console.log('Folder:          ' + DIR);
 }
 
@@ -152,6 +154,25 @@ function main() {
       console.log('Repeat reminder ON, every ' + n + ' minute(s).');
     } else {
       console.log('Give a number of minutes, e.g.  node voice.js every 3');
+    }
+  } else if (cmd === 'quiet') {
+    // Quiet hours (REQUIREMENTS-tab-alerts TA6): a valid HH:MM-HH:MM window, or "off".
+    const spec = (process.argv[3] || '').trim();
+    if (spec.toLowerCase() === 'off') {
+      delete d.quiet_hours;
+      save(d);
+      console.log('Quiet hours off.');
+    } else {
+      const q = player().parseQuiet(spec);
+      if (!q) {
+        console.log('Give the hours as HH:MM-HH:MM, e.g.  node voice.js quiet 22:00-07:00   (or: quiet off)');
+        process.exitCode = 1;
+        return;
+      }
+      const two = n => (n < 10 ? '0' : '') + n;
+      d.quiet_hours = two(Math.floor(q.start / 60)) + ':' + two(q.start % 60) + '-' + two(Math.floor(q.end / 60)) + ':' + two(q.end % 60);
+      save(d);
+      console.log('Quiet hours ' + d.quiet_hours + ': no voice alert inside these hours.');
     }
   } else if (cmd === 'test') {
     const name = process.argv[3] || 'done';

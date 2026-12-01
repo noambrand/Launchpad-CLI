@@ -60,16 +60,19 @@ test('UT_InstallerNodeExe_EveryUserCalls: each section that runs Node finds it w
       assert.ok(b.body.lastIndexOf(call, at) >= 0, b.head + ': ' + call + ' before it runs "$NodeExe"');
     }
   }
-  // Uninstall: both Node steps (Codex, Copilot) call it inside their own If, before running Node.
+  // Uninstall: the three Node steps (Codex, Copilot, and from v3.9.0 Claude's tab bell) call it inside
+  // their own If, before running Node.
   const un = cut(NSI, 'Section "Uninstall"\n', '\nSectionEnd\n');
-  for (const tool of ['configure-codex.js', 'configure-copilot.js']) {
+  for (const tool of ['configure-codex.js', 'configure-copilot.js', 'configure-tab-alerts.js']) {
     const at = un.indexOf('"$NodeExe" "$INSTDIR\\' + tool + '" uninstall');
     const c = un.lastIndexOf('    Call un.ResolveNodeExe\n', at);
     assert.ok(at > 0 && c > un.lastIndexOf('${If} ${FileExists} "$INSTDIR\\kivun-', at), tool + ': called in its own If');
   }
-  // Nine calls in all: four agent sections, the Codex add-on (on and off), the old-folder move, the uninstaller's two.
+  // Ten calls in all: four agent sections, the Codex add-on (on and off), the old-folder move, the uninstaller's
+  // three (Codex, Copilot, Claude's tab bell: REQUIREMENTS-tab-alerts TA2; count changed 2 -> 3 with Noam's yes,
+  // 2026-12-01).
   assert.strictEqual((NSI.match(/^\s*Call ResolveNodeExe$/gm) || []).length, 7);
-  assert.strictEqual((NSI.match(/^\s*Call un\.ResolveNodeExe$/gm) || []).length, 2);
+  assert.strictEqual((NSI.match(/^\s*Call un\.ResolveNodeExe$/gm) || []).length, 3);
 });
 
 test('UT_InstallerNodeExe_Order: fixed folders, then PATH read by the installer itself, then "node"; $0-$3 kept', () => {

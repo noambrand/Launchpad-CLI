@@ -12,6 +12,7 @@
             "scrollbarState": "visible",
             "startingDirectory": "%USERPROFILE%",
             "suppressApplicationTitle": true,
+            "bellStyle": "taskbar",
             "colorScheme": "Launchpad Color"
         }
     ],
