@@ -12,6 +12,17 @@ show as one line each that opens on a click, and they are left out when you prin
 file on your computer (`%LOCALAPPDATA%\LaunchpadAI\conversation-pages`); nothing is sent anywhere.
 Windows, with Claude Code.
 
+### Added: open several projects at once
+
+Next to the profiles, **Open several...** turns the profile chips into ticks. Tick the projects you
+work on and click **Launch N profiles**: each opens in its own tab of the one Launchpad window, in
+the order of the chips, exactly as it opens alone (agent, folder, model, conversation choice, flags,
+startup text, environment). Everything is checked before anything opens: a missing folder, an agent
+that isn't installed, or the same folder twice stops it with the profile's name. Claude Code
+profiles open one after another, each once the launcher has taken the one before and its startup
+text was typed. If one isn't taken in 30 seconds, the picker stops, says what opened and what
+didn't, and stays open. Windows.
+
 ## [3.8.3] - 2026-11-29
 
 ### Changed: the plan and the version are separate parts of the status bar

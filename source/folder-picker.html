@@ -1024,6 +1024,7 @@
     // returns immediately. Validation failures below do NOT set it, so the
     // user can still correct a bad path and retry.
     if (window.__ccLaunched) { return; }
+    if (multiMode) { launchSelected(); return; }
     var p = document.getElementById("path").value;
     if (p == null) p = "";
     p = p.replace(/^\s+|\s+$/g, "");
@@ -1047,15 +1048,7 @@
       captureDialogToProfile(active);
       saveProfiles();
     } catch (e) {}
-    // Keep config.txt's CLAUDE_FLAGS in sync for backwards compat with
-    // any external tool that scrapes config.txt; profiles.json is the
-    // source of truth from v1.4.0 onwards.
-    try { writeFlagsToConfig(composeFlagsForConfig()); } catch (e) {}
-    try { var _cv = currentColorValue(); if (_cv) writeTerminalColorToConfig(_cv); } catch (e) {}
-    try { writeStartupCmds(); } catch (e) {}
-    try { writeEnvFile(); } catch (e) {}
-    writePath(p);
-    try { writeOneTimeFlags(); } catch (e) {}
+    writeClaudeHandoff(p);
     // Commit the launch: from here on, treat this picker window as spent so a
     // stray second ok() (double-click / Enter+click) cannot open a second tab.
     window.__ccLaunched = true;
@@ -1066,13 +1059,162 @@
     // so it would not launch. mshta running THIS .hta is the picker UI itself,
     // so starting the .bat from here keeps the same UX with no separately
     // wscript-launched script file for the ML model to flag.
+    runLauncher("\"READFILE\"");
+    window.close();
+  }
+
+  // The files the launcher reads for a Claude launch, from what the dialog shows: a single launch, and each
+  // Claude profile of "Open several...".
+  function writeClaudeHandoff(p) {
+    // Keep config.txt's CLAUDE_FLAGS in sync for backwards compat with
+    // any external tool that scrapes config.txt; profiles.json is the
+    // source of truth from v1.4.0 onwards.
+    try { writeFlagsToConfig(composeFlagsForConfig()); } catch (e) {}
+    try { var _cv = currentColorValue(); if (_cv) writeTerminalColorToConfig(_cv); } catch (e) {}
+    try { writeStartupCmds(); } catch (e) {}
+    try { writeEnvFile(); } catch (e) {}
+    writePath(p);
+    try { writeOneTimeFlags(); } catch (e) {}
+  }
+
+  // Starts claudecode-launchpad.bat hidden with the given arguments (already quoted).
+  function runLauncher(args) {
     try {
       var batPath = kivunDir + "\\claudecode-launchpad.bat";
-      if (fso.FileExists(batPath)) {
-        wshShell.Run("\"" + batPath + "\" \"READFILE\"", 0, false);
-      }
+      if (fso.FileExists(batPath)) wshShell.Run("\"" + batPath + "\" " + args, 0, false);
     } catch (e) {}
-    window.close();
+  }
+
+  // ---- Open several... (docs/REQUIREMENTS-multi-launch.md) ----------------
+  // Tick saved profiles and open them one after another, each in its own tab, each as it opens alone.
+  // Claude profiles share the launcher's hand-off files, so the next one waits until the launcher has
+  // taken them: the one-time flags file is the token (always written in this mode, empty when there's no
+  // conversation choice; the launcher deletes it right after reading config.txt), the startup file goes
+  // once its text was typed, then 1.5 s more for kivun-env.txt. Codex, Copilot and Antigravity have their
+  // own launch folders and only get the 1.5 s pause. The timer does nothing in the test simulator, so
+  // the tests call multiStep() and move nowMs() themselves.
+  var multiMode = false, multiPicked = [], multiRun = null, multiLabel = "";
+  var MULTI_TIMEOUT_MS = 30000, MULTI_PAUSE_MS = 1500, MULTI_POLL_MS = 300;
+  function nowMs() { return new Date().getTime(); }
+
+  function toggleMultiMode() {
+    if (window.__ccLaunched) return;
+    clearError();
+    multiMode = !multiMode;
+    multiPicked = [];
+    var b = document.getElementById("multi-btn");
+    if (multiMode) {
+      multiLabel = (document.getElementById("launch-btn") || {}).innerText || "";
+      if (b) b.innerText = "Back to one profile";
+    } else {
+      if (b) b.innerText = "Open several...";
+      setText("launch-btn", multiLabel);
+    }
+    populateProfileChips();
+    updateMultiLabel();
+  }
+
+  function onChipTick(i) {
+    if (!multiMode || !profilesState.profiles[i]) return;
+    multiPicked[i] = !multiPicked[i];
+    populateProfileChips();
+    updateMultiLabel();
+  }
+
+  function updateMultiLabel() {
+    if (!multiMode) return;
+    var n = 0;
+    for (var i = 0; i < profilesState.profiles.length; i++) if (multiPicked[i]) n++;
+    setText("launch-btn", "Launch " + n + (n === 1 ? " profile" : " profiles"));
+  }
+
+  // ML3: everything is checked first; on any problem nothing opens.
+  function launchSelected() {
+    clearError();
+    // ML6: keep the edits shown for the active profile before the dialog shows the ticked ones.
+    try { captureDialogToProfile(getActiveProfile()); saveProfiles(); } catch (e) {}
+    var queue = [], problems = [], seen = {}, installed = detectInstalled();
+    for (var i = 0; i < profilesState.profiles.length; i++) {
+      if (!multiPicked[i]) continue;
+      var p = profilesState.profiles[i];
+      var f = ("" + (p.folder || "")).replace(/^\s+|\s+$/g, "").replace(/^"+|"+$/g, "");
+      var info = AgentHelpers.resolveAgent(p.agent, installed);
+      var ag = launchAgent(info.agent);
+      if (f == "") problems.push(p.name + ": no folder");
+      else if (!fso.FolderExists(f)) problems.push(p.name + ": the folder does not exist (" + f + ")");
+      else if (info.missing) problems.push(p.name + ": " + (ag ? ag.name : "Claude Code") + " is not installed");
+      else {
+        var key = f.replace(/\\+$/, "").toLowerCase();
+        if (seen.hasOwnProperty(key)) problems.push(seen[key] + " and " + p.name + ": the same folder");
+        else seen[key] = p.name;
+      }
+      queue.push(p);
+    }
+    if (!queue.length) { showError("Tick the profiles to open."); return; }
+    if (problems.length) { showError("Nothing opened. " + problems.join("; ") + "."); return; }
+    window.__ccLaunched = true;
+    multiRun = { queue: queue, next: 0, wait: null, opened: [] };
+    multiStep();
+  }
+
+  function multiStep() {
+    var r = multiRun;
+    if (!r) return;
+    var now = nowMs();
+    if (r.wait) {
+      var w = r.wait;
+      if (w.until === 0) {
+        // ML4: a Claude launch is done with the shared files once both are gone.
+        var busy = fso.FileExists(oneTimeFlagsFile) || (w.startup && fso.FileExists(startupFile));
+        if (busy) {
+          if (now - w.since > MULTI_TIMEOUT_MS) { multiStop("The launcher did not take " + w.name + " in 30 seconds."); return; }
+          setTimeout(multiStep, MULTI_POLL_MS);
+          return;
+        }
+        w.until = now + MULTI_PAUSE_MS;
+      }
+      if (now < w.until) { setTimeout(multiStep, MULTI_POLL_MS); return; }
+      r.wait = null;
+    }
+    if (r.next >= r.queue.length) {
+      multiRun = null;
+      window.close();
+      return;
+    }
+    var p = r.queue[r.next];
+    setText("profile-status", "Opening " + (r.next + 1) + " of " + r.queue.length + ": " + p.name);
+    applyProfileToDialog(p);
+    if (launchAgent(currentAgent)) {
+      var err = startOtherAgent(p.folder);
+      if (err) { multiStop(p.name + ": " + err); return; }
+      r.wait = { name: p.name, since: now, until: now + MULTI_PAUSE_MS, startup: false };
+    } else {
+      writeClaudeHandoff(p.folder);
+      if (!fso.FileExists(oneTimeFlagsFile)) writeUtf8NoBom(oneTimeFlagsFile, "");   // the hand-off token
+      var startup = fso.FileExists(startupFile);
+      runLauncher("\"READFILE\"");
+      r.wait = { name: p.name, since: now, until: 0, startup: startup };
+    }
+    r.opened.push(p.name);
+    r.next++;
+    setTimeout(multiStep, MULTI_POLL_MS);
+  }
+
+  // ML4: stop, say what opened and what didn't, and keep the picker open with the active profile shown.
+  function multiStop(why) {
+    var r = multiRun;
+    multiRun = null;
+    var rest = [];
+    for (var i = r.next; i < r.queue.length; i++) rest.push(r.queue[i].name);
+    window.__ccLaunched = false;
+    try {
+      var idx = findProfile(profilesState.active);
+      if (idx >= 0) applyProfileToDialog(profilesState.profiles[idx]);
+    } catch (e) {}
+    setText("profile-status", "");
+    updateMultiLabel();
+    showError(why + (r.opened.length ? " Opened: " + r.opened.join(", ") + "." : "") +
+      (rest.length ? " Stopped, so these did not open: " + rest.join(", ") + "." : ""));
   }
 
   function cancel() { window.close(); }
@@ -1356,6 +1498,12 @@
       var name = profilesState.profiles[i].name;
       var isActive = (name === profilesState.active);
       var nameEsc = escapeHtml(name);
+      if (multiMode) {
+        // "Open several..." (docs/REQUIREMENTS-multi-launch.md, ML1): a chip ticks, it doesn't switch.
+        html += '<button type="button" class="profile-chip' + (multiPicked[i] ? ' active' : '') + '" title="Tick to open this profile too"'
+              + ' onclick="onChipTick(' + i + ')">' + (multiPicked[i] ? '☑ ' : '☐ ') + nameEsc + '</button>';
+        continue;
+      }
       var cls = "profile-chip" + (isActive ? " active" : "");
       var ttl = isActive ? "Active profile — already loaded" : "Switch to profile: " + name;
       html += '<button type="button" class="' + cls + '" title="' + escapeHtml(ttl) + '"'
@@ -2131,19 +2279,27 @@
       captureDialogToProfile(active);
       saveProfiles();
     } catch (e) {}
+    var err = startOtherAgent(folder);
+    if (err) { showError(err); return; }
+    window.__ccLaunched = true;
+    window.close();
+  }
+
+  // Codex, Copilot or Antigravity, as the dialog shows it: its own launch folder, then the launcher.
+  // "" when started, else the reason. Used by a single launch and by "Open several...".
+  function startOtherAgent(folder) {
+    var ag = launchAgent(currentAgent);
+    if (!detectInstalled()[currentAgent]) return ag.notInstalled;
+    var r = composeForDialog();
+    if (r.errors.length) return r.errors[0];
     // The terminal color is one window-wide setting for both agents (handout 7.2).
     try { var _cv = currentColorValue(); if (_cv) writeTerminalColorToConfig(_cv); } catch (e) {}
     var id;
     try { id = createLaunchFolder(codexLaunchData(folder)); } catch (e) {
-      showError("Could not prepare the " + ag.name + " launch: " + (e.message || e.description || e));
-      return;
+      return "Could not prepare the " + ag.name + " launch: " + (e.message || e.description || e);
     }
-    window.__ccLaunched = true;
-    try {
-      var batPath = kivunDir + "\\claudecode-launchpad.bat";
-      if (fso.FileExists(batPath)) wshShell.Run("\"" + batPath + "\" \"" + ag.verb + "\" \"" + id + "\"", 0, false);
-    } catch (e) {}
-    window.close();
+    runLauncher("\"" + ag.verb + "\" \"" + id + "\"");
+    return "";
   }
 
   function init() {
@@ -2181,6 +2337,7 @@
     <button type="button" onclick="saveProfileAs()" title="Save current settings as a new profile">+ New</button>
     <button type="button" onclick="renameProfile()" title="Rename the current profile">Rename</button>
     <button type="button" onclick="deleteProfile()" title="Delete the current profile (Default cannot be deleted)">Delete</button>
+    <button type="button" id="multi-btn" onclick="toggleMultiMode()" title="Tick several profiles and open them together, each in its own tab">Open several...</button>
     <span class="status" id="profile-status"></span>
   </div>
   <div id="agent-row" class="profile-bar" style="display:none">
