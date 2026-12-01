@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed: the conversation page button sits with the conversation choice
+
+It moved from the folder row, where it read like another way to pick a folder, into the
+conversation row: **Read the last one as a page**, next to Start fresh, Continue last and Pick from
+history. It shows only while Claude Code is the chosen agent.
+
+### Changed: Open config.txt is under Advanced options
+
+The bottom row holds only Cancel and Launch. **Open config.txt** sits at the end of Advanced
+options, with what it is for: the reply language, which AI a right-click opens and its default
+options and first message, and auto-continue's limits.
+
 ## [3.9.0] - 2026-12-01
 
 ### Added: read a conversation as a page

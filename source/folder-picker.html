@@ -125,9 +125,9 @@
   button.primary:hover { background: #1186e0; border-color: #00467a; }
   button.primary:active { background: #005a9e; }
   button.browse { min-width: 220px; font-weight: 600; }
-  button.read-conv { margin-left: 10px; }
-  .read-conv-note { color: #707070; font-size: 12px; margin-top: 4px; }
-  button.config { min-width: 180px; font-size: 12px; }
+  button.read-conv { margin-left: 18px; padding: 3px 12px; }
+  button.config { min-width: 140px; font-size: 12px; margin-right: 10px; }
+  .config-row { margin-top: 12px; padding: 0 4px; }
   button.cancel { min-width: 100px; }
   button.ok { min-width: 240px; font-size: 15px; }
 
@@ -257,7 +257,7 @@
 
   .actions {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     margin-top: 14px;
     padding-top: 12px;
@@ -2175,6 +2175,8 @@
     if (noteEl) noteEl.style.color = info.missing ? "#b00020" : "";   // red only for "not installed"
     setText("agent-note", info.missing ? (other ? ag.missing : "Claude Code is not installed on this PC.") : (other && ag.note ? ag.note : ""));
     showEl("claude-models", !other); showEl("claude-chips", !other);
+    // The conversation page reads Claude Code's own files: shown with Claude only (CP9).
+    showEl("read-conv-btn", !other);
     for (k in LAUNCH_AGENTS) {
       if (LAUNCH_AGENTS.hasOwnProperty(k)) { showEl(k + "-models", k === agent); showEl(k + "-chips", k === agent); }
     }
@@ -2426,8 +2428,6 @@
   <div class="option">
     <div class="opt-label"><span class="opt-num">2</span> Pick a folder from the Windows folder tree:</div>
     <button type="button" class="browse" onclick="browseFolder()">Browse Folder Tree...</button>
-    <button type="button" class="read-conv" onclick="readConversation()">Read last conversation</button>
-    <div class="read-conv-note">Opens this folder's latest Claude Code conversation as a page in your browser. Hebrew and Arabic read right to left there.</div>
   </div>
 
   <div class="option">
@@ -2453,6 +2453,7 @@
         <label><input type="radio" name="flag-conv" value="" onclick="updateFlagPreview()" checked /> Start fresh</label>
         <label><input type="radio" name="flag-conv" value="--continue" onclick="updateFlagPreview()" /> Continue last</label>
         <label><input type="radio" name="flag-conv" value="--resume" onclick="updateFlagPreview()" /> Pick from history</label>
+        <button type="button" class="read-conv" id="read-conv-btn" onclick="readConversation()" title="Shows this folder's latest Claude Code conversation in your browser, where Hebrew and Arabic read right to left. Nothing starts.">Read the last one as a page</button>
       </div>
     </div>
   </div>
@@ -2613,10 +2614,15 @@
     <div class="flag-help">Per-profile environment variables passed into the Claude session. Values are masked in the preview by default for screenshot safety — click <b>👁 show values</b> above to reveal.</div>
   </div>
 
+  <!-- The settings file lives under Advanced options (Noam, 2026-12-01), not beside Launch. -->
+  <div class="config-row">
+    <button type="button" class="config" onclick="editConfig()" title="Open config.txt in Notepad for advanced settings (language, theme, BiDi tunables)">Open config.txt</button>
+    <div class="flag-help">Only for settings this window doesn't have: the reply language, which AI a right-click opens and its default options and first message, and auto-continue's limits. It opens in Notepad.</div>
+  </div>
+
   </div><!-- /advanced-body -->
 
   <div class="actions">
-    <button type="button" class="config" onclick="editConfig()" title="Open config.txt in Notepad for advanced settings (language, theme, BiDi tunables)">Open config.txt (advanced)</button>
     <div class="right">
       <button type="button" class="cancel" onclick="cancel()">Cancel</button>
       <button type="button" class="primary ok" id="launch-btn" onclick="ok()">Launch ClaudeCode CLI</button>

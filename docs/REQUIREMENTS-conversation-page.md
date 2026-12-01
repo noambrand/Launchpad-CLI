@@ -1,6 +1,6 @@
 # Requirements: read a conversation as a page
 
-*Feature files: `source/conversation-page.js`, the "Read last conversation" button in `source/folder-picker.hta`
+*Feature files: `source/conversation-page.js`, the "Read the last one as a page" button in `source/folder-picker.hta`
 (and the generated `source/folder-picker.html`), and the packaging in `ClaudeCode_Launchpad_CLI_Setup.nsi`.
 Tests: `source/test/UT_ConversationPage.js` and `source/test/UT_Picker_ReadConversation.js`.*
 
@@ -13,7 +13,7 @@ Code conversation as a page in their own browser, where the browser lays out eac
 
 ## Invariants
 
-- CP1. One click on "Read last conversation" in the picker opens the chosen folder's newest Claude Code
+- CP1. One click on "Read the last one as a page" in the picker opens the chosen folder's newest Claude Code
   conversation as a page in the default browser. Nothing is sent anywhere; the page is a local file.
 - CP2. The conversation is the newest `.jsonl` file (by modified time) in Claude Code's projects folder
   (`<config>/projects/<folder name with every character other than A-Z, a-z, 0-9 replaced by "-">`) whose lines
@@ -42,7 +42,9 @@ Code conversation as a page in their own browser, where the browser lays out eac
   never shows a console window or an error dialog. A missing folder argument exits 2 with a one-line message.
 - CP8. The page opens with `explorer.exe <file>` on Windows and `open <file>` on a Mac, with the path passed as one
   argument, never through `cmd /c start`. Setting `LAUNCHPAD_NO_OPEN=1` writes the page without opening it.
-- CP9. The picker button runs the script hidden for the folder in the path box (quotes and spaces trimmed, a
+- CP9. The button sits in section 3 with Claude's conversation choice, in the conversation row, after Pick from history
+  (Noam, 2026-12-01: next to "Browse Folder Tree" in section 2 it read as another way to pick a folder). It shows
+  only while Claude Code is the chosen agent. It runs the script hidden for the folder in the path box (quotes and spaces trimmed, a
   trailing backslash removed). An empty path or a folder that does not exist shows the picker's usual error and runs
   nothing. When the chosen agent is not Claude Code, the picker says the page works with Claude Code only and runs
   nothing. The button never launches the agent and never closes the picker.
