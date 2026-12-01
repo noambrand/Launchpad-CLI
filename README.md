@@ -235,14 +235,18 @@ Launchpad gets Claude Code running. If you'd like someone beside you for the fir
 
 A two-line live status bar at the bottom of every session:
 
-> **BookWriter** | 🟢 Sonnet 4.6 | Context 🟩🟩🟩🟩🟩⬜⬜⬜⬜⬜ 51% | 24:13
+> **BookWriter** | 🟡 Sonnet 4.6 | Context 🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜ 51% | 24:13
 >
 > Session 🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜ 77% resets in 4h15m (Fri Nov 6 02:00) &nbsp;|&nbsp; Weekly 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ 16% resets in 6d18h (Thu Nov 12 16:00) &nbsp;|&nbsp; main tokens: 284K &nbsp;|&nbsp; agent tokens: 1.2M &nbsp;|&nbsp; Max 5x &nbsp;|&nbsp; v2.1.332
 
 | Field | What it shows |
 |-------|---------------|
+| **Project** | The name of the folder Claude Code works in |
 | **Model** | Active Claude model (color-coded: green = Opus, yellow = Sonnet/Haiku) |
-| **Context** | % of context window consumed (green/yellow/red) |
+| **Effort** | The reasoning effort level, when the model has one |
+| **Context** | % of context window consumed (green under 50%, yellow 50-79%, red from 80%) |
+| **Duration** | How long the session has been running |
+| **Full path** | The complete path of that folder |
 | **Session / Weekly** | Usage limit % with countdown to reset, and the exact day and hour of the reset in your PC's local time. On a Claude Code trial that ends before the weekly reset, Weekly also shows when the trial ends |
 | **Main tokens** | How big the main conversation is at Claude's last reply: everything Claude reads on a turn, plus that reply. It drops after /compact |
 | **Agent tokens** | All helper agents of this session, added up. Each counts with its size at its last reply, which is the number Claude Code shows when that helper finishes. Shown once a helper has run |
