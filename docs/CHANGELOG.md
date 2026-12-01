@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.0] - 2026-12-01
 
 ### Added: read a conversation as a page
 
