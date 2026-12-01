@@ -5,7 +5,7 @@
 // its Claude Code or its Windows Terminal: $LOCALAPPDATA, $PROFILE and $APPDATA point into the sandbox,
 // and Claude is a stand-in that records its arguments.
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 
@@ -62,6 +62,7 @@ function testScript(out) {
 
 let EXE = null;
 function build() {
+  require('./standin-guard').check();
   if (EXE) return EXE;
   const dir = path.join(ROOT, 'nsis-foldermove');
   fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

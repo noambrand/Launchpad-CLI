@@ -4,7 +4,7 @@
 // Nothing touches this PC's real Launchpad, and no window opens. Registry writes are checked in the
 // script, not by running it: a real run would write to the real registry of whoever runs the tests.
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const fx = require('./copilot-fixture');
@@ -63,6 +63,7 @@ function testScript(out) {
 
 let EXE = null;
 function build() {
+  require('./standin-guard').check();
   if (EXE) return EXE;
   const dir = path.join(fx.ROOT, 'nsis-copilot');
   fx.rmrf(dir);

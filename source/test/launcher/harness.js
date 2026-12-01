@@ -17,6 +17,7 @@ function rmrf(p) { fs.rmSync(p, { recursive: true, force: true, maxRetries: 5, r
 
 // Build claude.exe (console) and wt.exe (no window) from standin.cs, once per source version.
 function buildStandIns() {
+  require('../standin-guard').check();
   const src = path.join(__dirname, 'standin.cs');
   const hash = crypto.createHash('sha256').update(fs.readFileSync(src)).digest('hex').slice(0, 12);
   const dir = path.join(ROOT, 'standin-' + hash);

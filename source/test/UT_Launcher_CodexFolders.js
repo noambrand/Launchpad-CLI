@@ -2,7 +2,7 @@
 // independent review of the v3.3.0 build (acceptance A40, A45, A49), end to end and hidden,
 // like UT_Launcher_Codex.js.
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ch = require('./launcher/codex-harness');

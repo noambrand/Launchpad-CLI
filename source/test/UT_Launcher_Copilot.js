@@ -2,7 +2,7 @@
 // run without Windows Terminal, so they need no compiled stand-in. The two that check the new tab use
 // the wt.exe stand-in, as the Codex cases do.
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path');
 const ch = require('./launcher/copilot-harness');
