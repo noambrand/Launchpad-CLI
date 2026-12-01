@@ -58,6 +58,12 @@ Click the **ClaudeCode Launchpad CLI** icon. The folder picker opens:
 
 Tip: save a folder + options combo as a **named profile** using the chip row at the top of the picker, then switch between projects in one click.
 
+**Several projects at once:** click **Open several...** next to the profiles, tick the ones you want, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, exactly as it opens alone. When Claude waits for you in a tab you aren't looking at, that tab shows a bell and the taskbar button flashes (no sound; untick **Mark the tab that needs me** under Advanced options → Sound alerts to turn it off).
+
+**Read a whole conversation:** pick the folder and click **Read last conversation**. The folder's latest Claude Code conversation opens as a page in your browser, where Hebrew and Arabic read right to left and copy in the right order. The page is a file on your computer; nothing is sent anywhere.
+
+**Quiet hours:** under Advanced options → Sound alerts, tick **Quiet hours** and choose the times (for example 22:00 to 07:00). No voice alert plays between them.
+
 ### Method 2: Right-click a folder - "Open with" (skips the picker)
 
 1. Right-click any folder in Windows Explorer
