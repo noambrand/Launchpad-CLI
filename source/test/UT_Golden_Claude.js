@@ -5,7 +5,7 @@
 // KIVUN_LAUNCHER_UNDER_TEST overrides the launcher being checked (used to prove the test fails
 // on a deliberately broken copy).
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path');
 const h = require('./launcher/harness');

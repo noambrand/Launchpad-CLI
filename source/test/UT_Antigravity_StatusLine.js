@@ -1,6 +1,6 @@
 // antigravity-statusline.js and its .cmd (spec D13).
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const fx = require('./antigravity-fixture');

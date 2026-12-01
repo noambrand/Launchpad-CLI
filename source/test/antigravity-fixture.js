@@ -95,6 +95,7 @@ class P {
 }`;
 let stubExe = null;
 function stub() {
+  require('./standin-guard').check();
   if (stubExe && fs.existsSync(stubExe)) return stubExe;
   const dir = path.join(ROOT, 'agy-stub-' + process.pid);
   rmrf(dir);

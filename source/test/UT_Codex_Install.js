@@ -2,7 +2,7 @@
 // acceptance A14, A19, A20, A25, A36). The npm registry is always pointed at a closed local port,
 // so no test downloads anything or changes a real Codex.
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const fx = require('./codex-fixture');
@@ -16,6 +16,7 @@ function offline(d) {
 
 // A stand-alone (non-npm) codex.exe that only answers --version, built with the Windows csc.exe.
 function fakeExe(dir, version) {
+  require('./standin-guard').check();
   fs.mkdirSync(dir, { recursive: true });
   const src = path.join(dir, 'codex.cs');
   fs.writeFileSync(src, 'class P { static int Main(string[] a) { if (a.Length > 0 && a[0] == "--version") System.Console.WriteLine("codex-cli ' + version + '"); return 0; } }');

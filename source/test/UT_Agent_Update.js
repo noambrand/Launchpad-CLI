@@ -3,7 +3,7 @@
 // "use it if new enough"). Real npm against fake-npm-registry.js: nothing is downloaded from the internet,
 // and no real Codex or Copilot is touched.
 'use strict';
-const test = require('node:test');
+const test = require('./standin-guard').test;   // skips a test that needs stand-in programs where Smart App Control blocks them
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const codexFx = require('./codex-fixture'), copilotFx = require('./copilot-fixture');
@@ -91,6 +91,7 @@ function versionInPrefix(a, prefix) {
   return JSON.parse(fs.readFileSync(path.join(prefix, 'node_modules', ...a.pkg.split('/'), 'package.json'), 'utf8')).version;
 }
 function fakeExe(a, dir, version) {
+  require('./standin-guard').check();
   fs.mkdirSync(dir, { recursive: true });
   const src = path.join(dir, a.exeName + '.cs');
   fs.writeFileSync(src, `class P { static int Main(string[] a) { if (a.Length > 0 && a[0] == "--version") System.Console.WriteLine("${a.exeLine(version)}"); return 0; } }`);
