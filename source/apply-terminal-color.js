@@ -197,6 +197,9 @@ function writeFragment(resolved) {
     scrollbarState: 'visible',
     startingDirectory: '%USERPROFILE%',
     suppressApplicationTitle: true,
+    // The bell from Claude Code (preferredNotifChannel terminal_bell) marks the tab that needs you and
+    // flashes the taskbar button, without a sound: the voice alerts are the sound (REQUIREMENTS-tab-alerts TA4).
+    bellStyle: 'taskbar',
   };
   const frag = { profiles: [profile] };
   if (resolved.useScheme) {

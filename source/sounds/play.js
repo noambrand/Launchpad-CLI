@@ -32,6 +32,30 @@ function enabled() {
   return cfg().enabled !== false;
 }
 
+// Quiet hours (docs/REQUIREMENTS-tab-alerts.md, TA5): config.json "quiet_hours": "HH:MM-HH:MM", local time.
+// parseQuiet and inQuietHours are auto-continue.js's own (B3), copied because that file is Windows Script
+// Host code that Node can't require; UT_QuietHours checks the two give the same answer for every window.
+function parseQuiet(spec) {
+  if (!spec) return null;
+  var m = /^\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*$/.exec("" + spec);
+  if (!m) return null;
+  var sH = parseInt(m[1], 10), sM = parseInt(m[2], 10);
+  var eH = parseInt(m[3], 10), eM = parseInt(m[4], 10);
+  if (sH > 23 || eH > 23 || sM > 59 || eM > 59) return null;
+  return { start: sH * 60 + sM, end: eH * 60 + eM };
+}
+function inQuietHours(spec, dateObj) {
+  var q = parseQuiet(spec);
+  if (!q) return false;
+  if (q.start === q.end) return false;                 // empty / degenerate window
+  var cur = dateObj.getHours() * 60 + dateObj.getMinutes();
+  if (q.start < q.end) return (cur >= q.start && cur < q.end);
+  return (cur >= q.start || cur < q.end);               // overnight window
+}
+function quietNow() {
+  return inQuietHours(cfg().quiet_hours, new Date());
+}
+
 function mode() {
   const m = String(cfg().mode || 'regular').toLowerCase();
   return m === 'funny' || m === 'regular' ? m : 'regular';
@@ -232,6 +256,7 @@ function main() {
   const wav = resolve(name);
   if (!wav) return logEvent(name, '(no matching clip)', ctx);
   if (!enabled()) return logEvent(name, '(sound OFF - not played: ' + path.basename(wav) + ')', ctx);
+  if (quietNow()) return logEvent(name, '(quiet hours - not played: ' + path.basename(wav) + ')', ctx);
   logEvent(name, wav, ctx);
   play(wav);
 }
@@ -246,4 +271,4 @@ if (require.main === module) {
   }
 }
 // `clip` kept as an alias of resolve for callers (reminder.js).
-module.exports = { play, resolve, clip: resolve, mode, enabled, voice, defaultVoice, loadIndex };
+module.exports = { play, resolve, clip: resolve, mode, enabled, voice, defaultVoice, loadIndex, parseQuiet, inQuietHours, quietNow };

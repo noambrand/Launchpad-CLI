@@ -1704,6 +1704,14 @@
     if (rep) rep.checked = soundCfg.repeat_enabled;
     var mins = document.getElementById("snd-minutes");
     if (mins) mins.value = soundCfg.repeat_minutes;
+    var q = document.getElementById("snd-quiet");
+    var qs = /^\s*(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s*$/.exec("" + (soundCfg.quiet_hours || ""));
+    if (q) q.checked = !!qs;
+    if (qs) {
+      document.getElementById("snd-quiet-from").value = qs[1];
+      document.getElementById("snd-quiet-to").value = qs[2];
+    }
+    applyTabMarkToUI();
     renderVoiceRow();
   }
 
@@ -1744,6 +1752,59 @@
       var cmd = soundsDir + "\\Test Sounds.cmd";
       if (fso.FileExists(cmd)) { wshShell.Run("\"" + cmd + "\"", 1, false); }
     } catch (e) {}
+  }
+
+  // ---- Quiet hours and the tab marker (docs/REQUIREMENTS-tab-alerts.md, TA2, TA7) ----
+  // Quiet hours live in the sounds config.json as "quiet_hours": "HH:MM-HH:MM" (play.js reads them on every
+  // alert). The tab marker is Claude Code's own "preferredNotifChannel": "terminal_bell" in
+  // ~/.claude/settings.json, set and put back by configure-tab-alerts.js, which keeps a record.
+  var claudeSettingsFile = wshShell.ExpandEnvironmentStrings("%USERPROFILE%") + "\\.claude\\settings.json";
+
+  function quietTime(v) {
+    var m = /^\s*(\d{1,2}):(\d{2})\s*$/.exec("" + (v == null ? "" : v));
+    if (!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    if (h > 23 || mi > 59) return null;
+    return (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi;
+  }
+  function onQuietHoursChange() {
+    if (!soundCfg) return;
+    var tick = document.getElementById("snd-quiet");
+    if (!tick || !tick.checked) {
+      delete soundCfg.quiet_hours;
+      saveSoundConfig(); flashSoundStatus();
+      return;
+    }
+    var from = quietTime(document.getElementById("snd-quiet-from").value);
+    var to = quietTime(document.getElementById("snd-quiet-to").value);
+    if (!from || !to) {
+      var s = document.getElementById("snd-status");
+      if (s) { s.className = "status"; s.innerText = "Enter the hours as HH:MM, for example 22:00 and 07:00"; }
+      return;
+    }
+    soundCfg.quiet_hours = from + "-" + to;
+    saveSoundConfig(); flashSoundStatus();
+  }
+
+  function applyTabMarkToUI() {
+    var box = document.getElementById("snd-tabmark");
+    if (!box) return;
+    var on = false;
+    try {
+      if (fso.FileExists(claudeSettingsFile)) {
+        var s = JSON.parse(readUtf8(claudeSettingsFile));
+        on = !!(s && s.preferredNotifChannel === "terminal_bell");
+      }
+    } catch (e) {}
+    box.checked = on;
+  }
+  function onTabMarkChange() {
+    var box = document.getElementById("snd-tabmark");
+    try {
+      var js = installDir + "\\configure-tab-alerts.js";
+      if (fso.FileExists(js)) wshShell.Run("node \"" + js + "\" " + (box && box.checked ? "on" : "off"), 0, false);
+    } catch (e) {}
+    flashSoundStatus();
   }
 
   // ---- Voice (Sound alerts > Voice) ------------------------------------
@@ -2477,6 +2538,20 @@
           <label><input type="checkbox" id="snd-repeat" onclick="onSoundRepeatChange()" /> Remind me again every</label>
           <input type="text" id="snd-minutes" value="2" onchange="onSoundMinutesChange()" style="width:46px; padding:6px 8px; font-size:13px;" />
           <span>minutes <span style="color:#707070">(max 15)</span></span>
+        </div>
+
+        <div class="lbl">Quiet hours:</div>
+        <div class="check-row">
+          <label><input type="checkbox" id="snd-quiet" onclick="onQuietHoursChange()" /> No voice from</label>
+          <input type="text" id="snd-quiet-from" value="22:00" onchange="onQuietHoursChange()" style="width:56px; padding:6px 8px; font-size:13px;" />
+          <span>to</span>
+          <input type="text" id="snd-quiet-to" value="07:00" onchange="onQuietHoursChange()" style="width:56px; padding:6px 8px; font-size:13px;" />
+        </div>
+
+        <div class="lbl">Tabs:</div>
+        <div class="check-row">
+          <label><input type="checkbox" id="snd-tabmark" onclick="onTabMarkChange()" /> Mark the tab that needs me</label>
+          <span style="color:#707070">(a bell on that tab and a flashing taskbar button, no sound)</span>
         </div>
 
         <div class="lbl"></div>

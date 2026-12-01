@@ -11,7 +11,8 @@
             },
             "scrollbarState": "visible",
             "startingDirectory": "%USERPROFILE%",
-            "suppressApplicationTitle": true
+            "suppressApplicationTitle": true,
+            "bellStyle": "taskbar"
         }
     ],
     "schemes": [

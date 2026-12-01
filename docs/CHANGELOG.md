@@ -23,6 +23,22 @@ profiles open one after another, each once the launcher has taken the one before
 text was typed. If one isn't taken in 30 seconds, the picker stops, says what opened and what
 didn't, and stays open. Windows.
 
+### Added: the tab that needs you shows it
+
+With several projects open, the Windows Terminal tab where Claude waits for you gets a bell, and
+the taskbar button flashes while the window is behind other windows. It makes no sound. The
+installer sets Claude Code's own `"preferredNotifChannel": "terminal_bell"` in
+`~/.claude/settings.json` only when you have no value of your own, records that, and puts it back
+on uninstall. Launchpad's Windows Terminal profile rings with `"bellStyle": "taskbar"`. The tick
+**Mark the tab that needs me** under Sound alerts turns it on and off.
+
+### Added: quiet hours for the voice alerts
+
+Choose two times, for example 22:00 to 07:00, and no voice alert plays between them, for Claude
+Code, Codex, GitHub Copilot and Antigravity, nor the repeat reminder. The window may cross
+midnight. Set it in the picker under Sound alerts, or with `voice.js quiet 22:00-07:00`
+(`quiet off` removes it). Test Sounds and Preview still play.
+
 ## [3.8.3] - 2026-11-29
 
 ### Changed: the plan and the version are separate parts of the status bar

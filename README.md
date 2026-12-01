@@ -273,6 +273,18 @@ An optional **repeat reminder** (off by default) re-plays the *waiting* clip eve
 of minutes once you've gone idle, until you respond. Playback uses Windows Media Player on
 Windows (no PowerShell) and `afplay` on macOS — no Python, no extra installs.
 
+**Quiet hours** — no voice alert between two times you choose, for example 22:00 to 07:00, while
+the work goes on. In the picker: **Advanced options → 🔊 Sound alerts → Quiet hours**, or
+`node ~/.claude/sounds/voice.js quiet 22:00-07:00` (`quiet off` removes them). **Test Sounds** and
+**▶ Preview** still play.
+
+**The tab that needs you** (Windows) — with several projects open, the Windows Terminal tab where
+Claude waits for you gets a bell, and the taskbar button flashes while the window is behind other
+windows. It makes no sound; the voice alerts are the sound. Launchpad turns this on by setting
+Claude Code's own `"preferredNotifChannel": "terminal_bell"` when you have no value of your own,
+and puts it back when you uninstall. Untick **Mark the tab that needs me** under Sound alerts to
+turn it off.
+
 Controls: double-click **Sound ON/OFF**, **Regular/Funny Sounds ON**, **Choose Voice**, **Test Sounds** in
 `~/.claude/sounds/`, or `node ~/.claude/sounds/voice.js on|off|mode <m>|voice <name>|repeat on|off|status`.
 Full details: `~/.claude/sounds/README.md`.
