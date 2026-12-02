@@ -283,9 +283,14 @@ function sessionResetAt(d) {
   return (typeof s === 'number' && typeof w === 'number' && w > 0 && w < s) ? w : s;
 }
 
+// Verified Ultra accounts have no 5-hour limit, so Claude Code sends no 5-hour figure for them (Anthropic's
+// "What is the Ultra plan?"); the Session part then says so (docs/REQUIREMENTS-statusline-plans.md PL3).
 function fieldUsage5h(d) {
   const rl = d.rate_limits?.five_hour;
-  if (!rl) return `Session ${C.d}-- undefined --${C.n}`;
+  if (!rl) {
+    if (planLabel(readAccount()) === 'Ultra') return `Session ${C.g}unlimited${C.n}`;
+    return `Session ${C.d}-- undefined --${C.n}`;
+  }
   const pct = Math.round(rl.used_percentage || 0);
   const rst = resetLabel(sessionResetAt(d));
   return `Session ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}`;
@@ -311,12 +316,15 @@ function readAccount() {
   return accountCache;
 }
 
-// "Max 5x", "Max 20x", "Pro", "Team" from organizationType and organizationRateLimitTier.
+// "Pro", "Max", "Ultra", "Team" from organizationType and organizationRateLimitTier. Anthropic renamed Max 20x to
+// Ultra and Max 5x to Max; Claude Code still stores the old tier ids (docs/REQUIREMENTS-statusline-plans.md PL1).
 function planLabel(acct) {
   const type = String(acct?.organizationType || '').replace(/^claude_/, '');
   if (!type) return '';
+  const tierId = String(acct.organizationRateLimitTier || '');
+  if (type === 'max') return /_20x$/.test(tierId) ? 'Ultra' : 'Max';
   const name = type.charAt(0).toUpperCase() + type.slice(1);
-  const tier = /_(\d+x)$/.exec(String(acct.organizationRateLimitTier || ''));
+  const tier = /_(\d+x)$/.exec(tierId);
   return tier ? `${name} ${tier[1]}` : name;
 }
 

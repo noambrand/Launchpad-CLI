@@ -285,7 +285,7 @@ ClaudeCode Launchpad CLI adds a two-line status bar at the bottom of Claude Code
 
 ```
 my-project | Opus 5.5 | effort:high | Context ██░░░░░░░░ 23% | duration:12m | C:\Users\me\my-project
-Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  |  Weekly ████░░░░░░ 41% resets in 4d2h (Sun Dec 6 22:00)  |  main tokens:45K  |  agent tokens:1.2M  |  Max 5x  |  v2.1.334
+Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  |  Weekly ████░░░░░░ 41% resets in 4d2h (Sun Dec 6 22:00)  |  main tokens:45K  |  agent tokens:1.2M  |  Max  |  v2.1.334
 ```
 
 **Line 1:**
@@ -299,10 +299,10 @@ Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  | 
 
 **Line 2:**
 
-- **Session / Weekly** - your 5-hour and weekly usage limits, with the time to reset and the exact day and hour of the reset in your PC's local time.
+- **Session / Weekly** - your 5-hour and weekly usage limits, with the time to reset and the exact day and hour of the reset in your PC's local time. On Ultra, which has no 5-hour limit, Session reads "unlimited".
 - **Main tokens** - how big the main conversation is at Claude's last reply (e.g. "45K", "1.2M"). It drops after /compact.
 - **Agent tokens** - all helper agents of this session, added up. Each counts with its size at its last reply, which is the number Claude Code shows when that helper finishes. Shown once a helper has run.
-- **Plan / version** - your Claude plan (for example Max 5x or Pro) and the Claude Code version number.
+- **Plan / version** - your Claude plan (Pro, Max, Ultra, Team) and the Claude Code version number.
 
 The status bar is installed automatically - no configuration needed.
 
