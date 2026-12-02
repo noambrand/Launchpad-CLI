@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.2] - 2026-12-02
 
 ### Added: agent tokens on the status bar
 
