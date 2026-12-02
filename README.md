@@ -225,7 +225,7 @@ Details: [Quick Start](docs/QUICK_START.md#claude-hands-work-to-codex) and [Trou
 3. Open **Terminal** and type `claude`
 4. Start coding with Claude
 
-> **First time?** You'll need an account for your agent: a Claude Pro/Max subscription or [Anthropic API key](https://console.anthropic.com) for Claude Code, a ChatGPT account or OpenAI API key for Codex, a GitHub account with a Copilot plan (a free plan works) for GitHub Copilot, or a Google account (a free one works, with a weekly limit) for Antigravity.
+> **First time?** You'll need an account for your agent: a Claude Pro, Max, Ultra or Team plan or an [Anthropic API key](https://console.anthropic.com) for Claude Code, a ChatGPT account or OpenAI API key for Codex, a GitHub account with a Copilot plan (a free plan works) for GitHub Copilot, or a Google account (a free one works, with a weekly limit) for Antigravity.
 
 ## Want a hand with your first real task?
 
