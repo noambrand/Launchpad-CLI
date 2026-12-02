@@ -167,11 +167,12 @@ function fieldTokens(d) {
 }
 
 // One helper agent: its last reply's input + cache writes + cache reads + output, for a helper that finishes
-// the number Claude Code prints then. The file is read from its end: 64 KB, and more of it only when the last
-// reply lies further back. Lines Claude Code writes without calling the model (<synthetic>) are skipped.
+// the number Claude Code prints then; withOutput false leaves the output out (a workflow's helper, see
+// workflowTokens). The file is read from its end: 64 KB, and more of it only when the last reply lies further
+// back. Lines Claude Code writes without calling the model (<synthetic>) are skipped.
 // 0 when there is no reply yet or the file can't be read.
 const TAIL_BYTES = 64 * 1024;
-function lastCallTokens(file) {
+function lastCallTokens(file, withOutput = true) {
   let fd;
   try {
     fd = fs.openSync(file, 'r');
@@ -188,7 +189,7 @@ function lastCallTokens(file) {
         const u = o?.type === 'assistant' ? o.message?.usage : null;
         if (!u || o.message.model === '<synthetic>') continue;
         return (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) +
-          (u.cache_read_input_tokens || 0) + (u.output_tokens || 0);
+          (u.cache_read_input_tokens || 0) + (withOutput ? u.output_tokens || 0 : 0);
       }
       if (len >= size) return 0;
     }
@@ -199,19 +200,58 @@ function lastCallTokens(file) {
   }
 }
 
-// Every helper agent of this session. Claude Code keeps each one's transcript as agent-<id>.jsonl in
-// <transcript_path without .jsonl>/subagents (its sub-agents page). 0 when there is none.
-function agentTokens(d) {
-  const t = d.transcript_path;
-  if (typeof t !== 'string' || !/\.jsonl$/i.test(t)) return 0;
-  const dir = path.join(t.slice(0, -'.jsonl'.length), 'subagents');
+// The helper files (agent-<id>.jsonl) directly in dir, added up. 0 when there is none.
+function helperTokens(dir, withOutput) {
   let sum = 0;
   try {
     for (const f of fs.readdirSync(dir)) {
-      if (/^agent-.*\.jsonl$/i.test(f)) sum += lastCallTokens(path.join(dir, f));
+      if (/^agent-.*\.jsonl$/i.test(f)) sum += lastCallTokens(path.join(dir, f), withOutput);
     }
   } catch {}
   return sum;
+}
+
+// The total Claude Code saved for a workflow run when it ended (workflows/<run>.json, "totalTokens"), the number
+// it shows for that run. undefined when the file is missing, damaged or holds no whole number of 0 or more.
+function savedRunTokens(file) {
+  try {
+    const t = JSON.parse(fs.readFileSync(file, 'utf8'))?.totalTokens;
+    return Number.isSafeInteger(t) && t >= 0 ? t : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Every workflow run of this session. Claude Code keeps a run's helpers in subagents/workflows/<run>/ and,
+// once the run ends, saves its total in workflows/<run>.json. A run counts that saved total; a run still
+// working (no saved total yet) counts its helpers' last replies without their output, the way Claude Code
+// counts a workflow's helpers.
+function workflowTokens(base) {
+  const savedDir = path.join(base, 'workflows'), runsDir = path.join(base, 'subagents', 'workflows');
+  const runs = new Set();
+  try {
+    for (const e of fs.readdirSync(savedDir, { withFileTypes: true })) {
+      if (!e.isDirectory() && /\.json$/i.test(e.name)) runs.add(e.name.slice(0, -'.json'.length));
+    }
+  } catch {}
+  try {
+    for (const e of fs.readdirSync(runsDir, { withFileTypes: true })) if (e.isDirectory()) runs.add(e.name);
+  } catch {}
+  let sum = 0;
+  for (const run of runs) {
+    sum += savedRunTokens(path.join(savedDir, run + '.json')) ?? helperTokens(path.join(runsDir, run), false);
+  }
+  return sum;
+}
+
+// Every helper agent of this session. Claude Code keeps each one's transcript as agent-<id>.jsonl in
+// <transcript_path without .jsonl>/subagents (its sub-agents page), and a workflow's helpers one folder deeper.
+// 0 when there is none.
+function agentTokens(d) {
+  const t = d.transcript_path;
+  if (typeof t !== 'string' || !/\.jsonl$/i.test(t)) return 0;
+  const base = t.slice(0, -'.jsonl'.length);
+  return helperTokens(path.join(base, 'subagents'), true) + workflowTokens(base);
 }
 
 function fieldAgentTokens(d) {
