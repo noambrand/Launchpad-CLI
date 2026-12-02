@@ -1,6 +1,9 @@
 # Build macOS .pkg Installer
 
-The macOS installer needs to be rebuilt on a Mac to include the updated `postinstall` script with the new features (folder picker, right-click menu, language config).
+Every release builds the macOS installer on GitHub: `release.yml`, job `build-mac`, on every `v*` tag, on
+GitHub's Intel Macs (`macos-15-intel`). `build-mac.yml` runs the same build by hand (Actions, Build macOS
+Installer, Run workflow). Build on your own Mac only to try a change in `mac/scripts/postinstall` before a
+release; the steps below are the same as the `build-mac` job.
 
 ## Prerequisites
 
@@ -13,10 +16,10 @@ The macOS installer needs to be rebuilt on a Mac to include the updated `postins
 Run these commands on a Mac:
 
 ```bash
-# 1. Navigate to the repository
-cd /path/to/kivun-terminal
+# 1. Go to the repository
+cd /path/to/Launchpad-CLI
 
-# 2. Copy required files to mac/scripts/
+# 2. Copy the shared files into mac/scripts/
 cp source/statusline.mjs mac/scripts/statusline.mjs
 cp source/configure-statusline.js mac/scripts/configure-statusline.js
 cp -R source/sounds mac/scripts/sounds
@@ -24,25 +27,27 @@ cp -R source/sounds mac/scripts/sounds
 # 3. Make postinstall executable
 chmod +x mac/scripts/postinstall
 
-# 4. Build the .pkg
+# 4. Build the .pkg (scripts only, no payload)
 pkgbuild \
-  --identifier com.noambrand.claudecode-launchpad \
-  --version 2.4.0 \
-  --scripts mac/scripts \
   --nopayload \
+  --scripts mac/scripts \
+  --identifier com.claudecode.launchpad \
+  --version vX.Y.Z \
+  --install-location / \
   ClaudeCode_Launchpad_CLI_Setup_mac.pkg
 
-# 5. Verify the package was created
+# 5. Check the package was created
 ls -lh ClaudeCode_Launchpad_CLI_Setup_mac.pkg
 
-# Expected output: ~3-4 KB file
+# About 12 MB: the sounds in mac/scripts/sounds make up most of it
 ```
 
 ## Upload to GitHub Release
 
+The release workflow uploads the .pkg to the draft release by itself. Upload by hand only to replace it:
+
 ```bash
-# Upload the new .pkg to v2.4.0 release (replaces old one)
-gh release upload v2.4.0 \
+gh release upload vX.Y.Z \
   ClaudeCode_Launchpad_CLI_Setup_mac.pkg \
   --clobber
 ```
@@ -91,44 +96,10 @@ nano ~/Library/Application\ Support/ClaudeCode-Launchpad/config.txt
 - Log out and log back in
 - Or run: `killall Finder && /System/Library/CoreServices/pbs -flush`
 
-## Alternative: GitHub Actions (Future)
+## GitHub's Mac machines
 
-For automated builds, add this workflow to `.github/workflows/build-mac.yml`:
-
-```yaml
-name: Build macOS Installer
-
-on:
-  push:
-    tags:
-      - 'v*'
-
-jobs:
-  build:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v3
-      
-      - name: Copy files
-        run: |
-          cp source/statusline.mjs mac/scripts/
-          cp source/configure-statusline.js mac/scripts/
-          cp -R source/sounds mac/scripts/sounds
-          chmod +x mac/scripts/postinstall
-      
-      - name: Build pkg
-        run: |
-          pkgbuild \
-            --identifier com.noambrand.claudecode-launchpad \
-            --version ${GITHUB_REF#refs/tags/v} \
-            --scripts mac/scripts \
-            --nopayload \
-            ClaudeCode_Launchpad_CLI_Setup_mac.pkg
-      
-      - name: Upload to release
-        uses: softprops/action-gh-release@v1
-        with:
-          files: ClaudeCode_Launchpad_CLI_Setup_mac.pkg
-```
-
-This would automatically build and upload the .pkg when you push a version tag.
+The Mac jobs (`release.yml`, `build-and-test-mac.yml`, `test-mac.yml`, `build-mac.yml`) run on GitHub's Intel
+Macs, `macos-15-intel`. On 2026-12-02 the Apple-chip Macs (`macos-latest`) were too short of capacity and GitHub
+cancelled the release's Mac job three times ("The job was not acquired by Runner of type hosted even after
+multiple attempts"). The `.pkg` holds only scripts, so it is the same on either machine. When a Mac job is
+cancelled that way, re-run only the failed jobs: `gh run rerun <run id> --failed` (see `docs/RELEASING.md`).

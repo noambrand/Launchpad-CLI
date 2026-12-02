@@ -150,7 +150,7 @@ function fieldProject(d) {
   return `${C.c}${folder}${C.n}`;
 }
 
-// ── Token Counts (line 2, before the plan) ──
+// ── Token Counts (line 2, after the usage, before the version) ──
 // Under 1,000 as is, then whole thousands (284K), from 1,000,000 with one decimal (1.2M).
 function fmtTokens(n) {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M';
@@ -387,7 +387,7 @@ function fieldUsage7d(d) {
   return `Weekly ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${trialNote(rl.resets_at)}`;
 }
 
-// ── Plan and Claude Code version (end of line 2, each its own field) ──
+// ── Plan (start of line 2) and Claude Code version (end of line 2) ──
 function fieldPlan() {
   const plan = planLabel(readAccount());
   return plan ? `${C.d}${plan}${C.n}` : '';
