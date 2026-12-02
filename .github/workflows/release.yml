@@ -42,7 +42,9 @@ jobs:
           path: ClaudeCode_Launchpad_CLI_Setup.exe
 
   build-mac:
-    runs-on: macos-latest
+    # Intel Mac: GitHub's Apple-chip Macs (macos-latest) were too short of capacity on 2026-12-02 (jobs
+    # cancelled after 15 minutes in the queue). The .pkg holds only scripts, so it is the same either way.
+    runs-on: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v5
