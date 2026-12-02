@@ -285,7 +285,7 @@ ClaudeCode Launchpad CLI adds a two-line status bar at the bottom of Claude Code
 
 ```
 my-project | Opus 5.5 | effort:high | Context ██░░░░░░░░ 23% | duration:12m | C:\Users\me\my-project
-Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  |  Weekly ████░░░░░░ 41% resets in 4d2h (Sun Dec 6 22:00)  |  main tokens:45K  |  agent tokens:1.2M  |  Max  |  v2.1.334
+Max  |  Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  |  Weekly ████░░░░░░ 41% resets in 4d2h (Sun Dec 6 22:00)  |  main: 45K tokens  |  agents: 1.2M tokens  |  v2.1.334
 ```
 
 **Line 1:**
@@ -299,10 +299,11 @@ Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  | 
 
 **Line 2:**
 
+- **Plan** - your Claude plan (Pro, Max, Ultra, Team), at the start of line 2.
 - **Session / Weekly** - your 5-hour and weekly usage limits, with the time to reset and the exact day and hour of the reset in your PC's local time. On Ultra, which has no 5-hour limit, Session reads "unlimited".
-- **Main tokens** - how big the main conversation is at Claude's last reply (e.g. "45K", "1.2M"). It drops after /compact.
-- **Agent tokens** - all helper agents of this session, added up, including the helpers a workflow starts. Each helper counts with its size at its last reply, the number Claude Code shows when it finishes; a finished workflow counts with the total Claude Code shows for it. Shown once a helper has run.
-- **Plan / version** - your Claude plan (Pro, Max, Ultra, Team) and the Claude Code version number.
+- **main** - tokens of the main conversation at Claude's last reply (e.g. "main: 45K tokens"). It drops after /compact.
+- **agents** - tokens of all helper agents of this session, added up, including the helpers a workflow starts. Each helper counts with its size at its last reply, the number Claude Code shows when it finishes; a finished workflow counts with the total Claude Code shows for it. It reads "agents: 0 tokens" until a helper runs.
+- **Version** - the Claude Code version number, at the end of line 2.
 
 The status bar is installed automatically - no configuration needed.
 

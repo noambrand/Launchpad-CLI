@@ -2,8 +2,8 @@
 
 *Feature file: `source/statusline.mjs` (`fmtTokens`, `fieldTokens`, `lastCallTokens`, `agentTokens`,
 `workflowTokens`, `fieldAgentTokens`, `LINE1`, `LINE2`). Tests: `UT_Statusline_AgentTokens.js` (AT1-AT6),
-`UT_Statusline_WorkflowTokens.js` (AT7-AT9); `UT_StatuslinePlan_MainTokens` in `UT_Statusline_Plan.js` (reads
-line 2). Sources: Claude Code's status line page (code.claude.com/docs/en/statusline: "Available data", "Context
+`UT_Statusline_WorkflowTokens.js` (AT7-AT9), `UT_Statusline_PlanFirst.js` (AT1, the plan first);
+`UT_StatuslinePlan_MainTokens` in `UT_Statusline_Plan.js` (reads line 2). Sources: Claude Code's status line page (code.claude.com/docs/en/statusline: "Available data", "Context
 window fields", "When the status line updates") and its sub-agents page (code.claude.com/docs/en/sub-agents: where
 helper transcripts are kept). Where workflows keep their helpers and their totals (AT7-AT9) is not in the docs: it
 was read from this PC's sessions (Claude Code 2.1.333 and 2.1.334) on 2026-12-02.*
@@ -20,13 +20,19 @@ not sum the same as what the runtime showed." The cause: helpers started by a wo
 workflow's total is counted by Claude Code in its own way (AT7). agent tokens adds up the numbers Claude Code
 shows for each helper and each workflow.
 
+Noam (2026-12-02, after 3.9.4): "move the plan ( Ultra) before the Session". The plan opens line 2. Then, on a
+session whose bar showed no agent tokens ("the agent tokens does not show"): show agent tokens from the start of
+every session instead of hiding it until a helper runs (AT4); and "let do: main: 428K tokens | agents :0 tokens":
+the two counts read `main: 428K tokens` and `agents: 0 tokens` (AT2, AT3).
+
 ## Invariants
 
-- AT1. Line 2 reads, in this order: Session, Weekly, main tokens, agent tokens, plan, version. Each part that has
-  nothing to show is left out, with its separator. Line 1 holds no token count.
+- AT1. Line 2 reads, in this order: plan, Session, Weekly, main tokens, agent tokens, version. Each part that has
+  nothing to show is left out, with its separator, so with no plan line 2 starts with Session. Line 1 holds no
+  token count and no plan.
 - AT2. **main tokens** is `context_window.total_input_tokens + context_window.total_output_tokens`, as Claude Code
   sends them: the size of the main conversation at Claude's last reply (input with cache reads and writes, plus
-  that reply's output). It is not a running sum and drops after /compact. Shown as `main tokens:<n>`: under
+  that reply's output). It is not a running sum and drops after /compact. Shown as `main: <n> tokens`: <n> under
   1,000 as is, under 1,000,000 as whole thousands (`284K`), from 1,000,000 with one decimal (`1.2M`). It is left
   out when the sum is 0 (before Claude's first reply, or when the fields are absent).
 - AT3. **agent tokens** adds up, over every file named `agent-*.jsonl` in `<transcript_path without .jsonl>/subagents/`
@@ -36,10 +42,11 @@ shows for each helper and each workflow.
   PC on 2026-12-02: 90 of 110 helpers that printed one; for the others see "Out of scope"). Helpers that never
   print one (team helpers, helpers started by other helpers, helpers stopped early) count the same way, and a
   helper still working counts with its latest call. A line whose `message.model` is `<synthetic>` (Claude Code
-  writes those without calling the model) is skipped, and the line before it counts. Shown as `agent tokens:<n>`,
+  writes those without calling the model) is skipped, and the line before it counts. Shown as `agents: <n> tokens`,
   formatted as in AT2. agent tokens is the sum of AT3 and AT7.
-- AT4. agent tokens is left out when `transcript_path` is absent or is not a `.jsonl` path, when no helper file
-  (AT3) and no workflow run (AT7) gives a number, or when the sum is 0.
+- AT4. agent tokens shows from the start of every session: `agents: 0 tokens` while no helper file (AT3) and no
+  workflow run (AT7) gives a number, or when the sum is 0. It is left out only when `transcript_path` is absent or
+  is not a `.jsonl` path (Claude Code sends one for every session; without it the bar cannot know the helpers).
 - AT5. The bar never breaks on these files. A half-written last line, lines that are not JSON, lines of other
   types (a user line that mentions `"usage"` included), other files in the folder (`agent-*.meta.json`), and files
   that cannot be read are skipped. The script exits 0 and prints both lines.

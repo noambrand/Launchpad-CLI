@@ -69,7 +69,7 @@ test('UT_StatuslineWorkflow_SavedTotal: a finished run counts with the total Cla
     },
     workflows: { 'wf_aaaa1111-aaa.json': saved(677) },
   });
-  assert.match(line2, /agent tokens:777$/);   // 100 + 677
+  assert.match(line2, /agents: 777 tokens$/);   // 100 + 677
 });
 
 test('UT_StatuslineWorkflow_Running: a run with no saved total adds each helper\'s last reply without its output (AT7)', () => {
@@ -81,7 +81,7 @@ test('UT_StatuslineWorkflow_Running: a run with no saved total adds each helper\
       workflows: { 'wf_bbbb2222-bbb': { 'agent-w1.jsonl': w1, 'agent-w2.jsonl': w2 } },
     },
   });
-  assert.match(line2, /agent tokens:710$/);   // 10 + 602 + 98
+  assert.match(line2, /agents: 710 tokens$/);   // 10 + 602 + 98
 });
 
 test('UT_StatuslineWorkflow_ManyRuns: finished and running runs add up, each run once (AT7, AT8)', () => {
@@ -96,7 +96,7 @@ test('UT_StatuslineWorkflow_ManyRuns: finished and running runs add up, each run
       'wf_three.json': saved(250),                                               // saved, no folder
     },
   });
-  assert.match(line2, /agent tokens:850$/);   // 300 + 200 + 100 + 250
+  assert.match(line2, /agents: 850 tokens$/);   // 300 + 200 + 100 + 250
 });
 
 test('UT_StatuslineWorkflow_SkippedEntries: journals, meta files, loose files and the scripts folder never count (AT8)', () => {
@@ -117,7 +117,7 @@ test('UT_StatuslineWorkflow_SkippedEntries: journals, meta files, loose files an
       scripts: { 'wf_dddd.json': saved(90000), 'run.js': '// script' },                // folders in workflows/ are skipped
     },
   });
-  assert.match(line2, /agent tokens:12$/);   // 5 + 7
+  assert.match(line2, /agents: 12 tokens$/);   // 5 + 7
 });
 
 test('UT_StatuslineWorkflow_DamagedSaved: a saved total that cannot be used counts as missing, and the run\'s helpers count (AT9)', () => {
@@ -139,7 +139,7 @@ test('UT_StatuslineWorkflow_DamagedSaved: a saved total that cannot be used coun
   subagents.workflows.wf_unreadable = { 'agent-1.jsonl': call('u', 1, 2, 7, 4000) + '\n' };
   workflows['wf_unreadable.json'] = FOLDER;                                                  // a folder, not a file
   const { line2 } = render('damaged', { subagents, workflows });
-  assert.match(line2, /agent tokens:90$/);   // 9 runs x 10
+  assert.match(line2, /agents: 90 tokens$/);   // 9 runs x 10
 });
 
 test('UT_StatuslineWorkflow_ZeroSaved: a saved total of 0 is used as it is (AT7, AT9)', () => {
@@ -150,21 +150,20 @@ test('UT_StatuslineWorkflow_ZeroSaved: a saved total of 0 is used as it is (AT7,
     },
     workflows: { 'wf_zero.json': saved(0) },
   });
-  assert.match(line2, /agent tokens:4$/);
+  assert.match(line2, /agents: 4 tokens$/);
 });
 
-test('UT_StatuslineWorkflow_OnlyWorkflows: workflows alone show agent tokens; nothing but zeros hides it (AT4)', () => {
+test('UT_StatuslineWorkflow_OnlyWorkflows: workflows alone show agent tokens; nothing but zeros reads "agents: 0 tokens" (AT4)', () => {
   const savedOnly = render('savedonly', { workflows: { 'wf_x.json': saved(4321) } });      // no subagents folder at all
-  assert.match(savedOnly.line2, /main tokens:1K\s+\|\s+agent tokens:4K$/);
+  assert.match(savedOnly.line2, /main: 1K tokens\s+\|\s+agents: 4K tokens$/);
   const runOnly = render('runonly', { subagents: { workflows: { 'wf_y': { 'agent-1.jsonl': call('r', 0, 0, 2500, 99) + '\n' } } } });
-  assert.match(runOnly.line2, /agent tokens:3K$/);                                           // 2,500 rounds to 3K
+  assert.match(runOnly.line2, /agents: 3K tokens$/);                                           // 2,500 rounds to 3K
   for (const [k, session] of Object.entries({
     zeros: { workflows: { 'wf_x.json': saved(0) }, subagents: { workflows: { 'wf_y': { 'agent-1.jsonl': call('r', 0, 0, 0, 500) + '\n' } } } },
     emptyfolders: { workflows: FOLDER, subagents: { workflows: { 'wf_y': FOLDER } } },
   })) {
     const { line2 } = render('hidden-' + k, session);
-    assert.ok(!/agent tokens/.test(line2), k + ': ' + line2);
-    assert.match(line2, /main tokens:1K$/, k);
+    assert.match(line2, /main: 1K tokens\s+\|\s+agents: 0 tokens$/, k);
   }
 });
 
@@ -172,7 +171,7 @@ test('UT_StatuslineWorkflow_FarFromEnd: a workflow helper whose last reply lies 
   const big = userLine('x'.repeat(200 * 1024));
   const w1 = [call('m1', 1, 0, 0, 1), call('m2', 2, 1000, 3000, 995), big, big].join('\n') + '\n';   // 4,002
   const { line2 } = render('wffar', { subagents: { workflows: { 'wf_far': { 'agent-1.jsonl': w1 } } } });
-  assert.match(line2, /agent tokens:4K$/);
+  assert.match(line2, /agents: 4K tokens$/);
 });
 
 test('UT_StatuslineWorkflow_WritesNothing: the session folder stays exactly as it was (AT6)', () => {
@@ -184,7 +183,7 @@ test('UT_StatuslineWorkflow_WritesNothing: the session folder stays exactly as i
     workflows: { 'wf_a.json': saved(20), 'wf_b.json': saved(30) },
   };
   const { line2, base } = render('wfnowrite', session);
-  assert.match(line2, /agent tokens:60$/);   // 10 + 20 + 30
+  assert.match(line2, /agents: 60 tokens$/);   // 10 + 20 + 30
   const list = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
     e.isDirectory() ? [e.name + '/'].concat(list(path.join(dir, e.name)).map(x => e.name + '/' + x)) : [e.name]).sort();
   assert.deepStrictEqual(list(base), [

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed: the plan opens line 2, and the token counts read "main" and "agents"
+
+Line 2 of the status bar starts with your Claude plan (for example **Ultra**), before Session, and ends
+with the Claude Code version. The two token counts read `main: 428K tokens` and `agents: 0 tokens`.
+The agents count shows from the start of every session, at 0 until a helper agent runs.
+
 ## [3.9.4] - 2026-12-02
 
 ### Changed: agent tokens counts the helpers a workflow starts
