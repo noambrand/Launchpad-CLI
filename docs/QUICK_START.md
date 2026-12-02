@@ -301,7 +301,7 @@ Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:00)  | 
 
 - **Session / Weekly** - your 5-hour and weekly usage limits, with the time to reset and the exact day and hour of the reset in your PC's local time. On Ultra, which has no 5-hour limit, Session reads "unlimited".
 - **Main tokens** - how big the main conversation is at Claude's last reply (e.g. "45K", "1.2M"). It drops after /compact.
-- **Agent tokens** - all helper agents of this session, added up. Each counts with its size at its last reply, which is the number Claude Code shows when that helper finishes. Shown once a helper has run.
+- **Agent tokens** - all helper agents of this session, added up, including the helpers a workflow starts. Each helper counts with its size at its last reply, the number Claude Code shows when it finishes; a finished workflow counts with the total Claude Code shows for it. Shown once a helper has run.
 - **Plan / version** - your Claude plan (Pro, Max, Ultra, Team) and the Claude Code version number.
 
 The status bar is installed automatically - no configuration needed.

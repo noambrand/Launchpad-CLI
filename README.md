@@ -249,7 +249,7 @@ A two-line live status bar at the bottom of every session:
 | **Full path** | The complete path of that folder |
 | **Session / Weekly** | Usage limit % with countdown to reset, and the exact day and hour of the reset in your PC's local time. On a Claude Code trial that ends before the weekly reset, Weekly also shows when the trial ends. On Ultra, which has no 5-hour limit, Session reads "unlimited" |
 | **Main tokens** | How big the main conversation is at Claude's last reply: everything Claude reads on a turn, plus that reply. It drops after /compact |
-| **Agent tokens** | All helper agents of this session, added up. Each counts with its size at its last reply, which is the number Claude Code shows when that helper finishes. Shown once a helper has run |
+| **Agent tokens** | All helper agents of this session, added up, including the helpers a workflow starts. Each helper counts with its size at its last reply, the number Claude Code shows when it finishes; a finished workflow counts with the total Claude Code shows for it. Shown once a helper has run |
 | **Plan / version** | Your Claude plan (Pro, Max, Ultra, Team) and the Claude Code version number |
 
 ## Voice Alerts

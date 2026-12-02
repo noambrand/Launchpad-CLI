@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed: agent tokens counts the helpers a workflow starts
+
+**agent tokens** on line 2 adds up every helper agent of the session, including the helpers a workflow
+starts, which Claude Code keeps in a folder of their own. Each helper counts with the number Claude Code
+shows when it finishes, and a finished workflow counts with the total Claude Code shows for it. While a
+workflow is still working, its helpers count with their latest reply.
+
 ## [3.9.3] - 2026-12-02
 
 ### Changed: the status bar names the plans Max and Ultra, and Session reads "unlimited" on Ultra
