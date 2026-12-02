@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.4] - 2026-12-02
 
 ### Changed: agent tokens counts the helpers a workflow starts
 
