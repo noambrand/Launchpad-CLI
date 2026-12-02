@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.5] - 2026-12-02
 
 ### Changed: the plan opens line 2, and the token counts read "main" and "agents"
 
