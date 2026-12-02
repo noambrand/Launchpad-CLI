@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed: the status bar names the plans Max and Ultra, and Session reads "unlimited" on Ultra
+
+Anthropic renamed Max 5x to **Max** and Max 20x to **Ultra**, and the end of line 2 uses those names. Verified
+Ultra accounts have no 5-hour limit, so Claude Code sends no 5-hour figure for them: the Session part reads
+**unlimited** there instead of "-- undefined --". The Weekly part still shows the weekly limit.
+
 ## [3.9.2] - 2026-12-02
 
 ### Added: agent tokens on the status bar

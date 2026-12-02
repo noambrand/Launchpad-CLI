@@ -65,7 +65,7 @@ test('UT_StatuslineAgent_LineTwoOrder: line 2 reads Session, Weekly, main tokens
   const { line1, line2 } = render('order',
     { version: '2.1.332', rate_limits: LIMITS, context_window: { total_input_tokens: 200000, total_output_tokens: 84000 } },
     helpers, { account: MAX5 });
-  assert.match(line2, /^Session .*\|\s+Weekly .*\|\s+main tokens:284K\s+\|\s+agent tokens:123K\s+\|\s+Max 5x\s+\|\s+v2\.1\.332$/);
+  assert.match(line2, /^Session .*\|\s+Weekly .*\|\s+main tokens:284K\s+\|\s+agent tokens:123K\s+\|\s+Max\s+\|\s+v2\.1\.332$/);
   assert.ok(!/tokens/.test(line1), line1);
 });
 
