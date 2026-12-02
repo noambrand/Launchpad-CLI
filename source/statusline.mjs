@@ -163,7 +163,7 @@ function fmtTokens(n) {
 function fieldTokens(d) {
   const total = (d.context_window?.total_input_tokens || 0) + (d.context_window?.total_output_tokens || 0);
   if (!total) return '';
-  return `${C.y}main tokens:${fmtTokens(total)}${C.n}`;
+  return `${C.y}main: ${fmtTokens(total)} tokens${C.n}`;
 }
 
 // One helper agent: its last reply's input + cache writes + cache reads + output, for a helper that finishes
@@ -247,16 +247,16 @@ function workflowTokens(base) {
 // Every helper agent of this session. Claude Code keeps each one's transcript as agent-<id>.jsonl in
 // <transcript_path without .jsonl>/subagents (its sub-agents page), and a workflow's helpers one folder deeper.
 // 0 when there is none.
-function agentTokens(d) {
-  const t = d.transcript_path;
-  if (typeof t !== 'string' || !/\.jsonl$/i.test(t)) return 0;
-  const base = t.slice(0, -'.jsonl'.length);
+function agentTokens(base) {
   return helperTokens(path.join(base, 'subagents'), true) + workflowTokens(base);
 }
 
+// Shown from the start of every session, "agents: 0 tokens" until a helper runs. Hidden only when Claude Code
+// sends no session transcript path, since then the helpers can't be found.
 function fieldAgentTokens(d) {
-  const n = agentTokens(d);
-  return n ? `${C.y}agent tokens:${fmtTokens(n)}${C.n}` : '';
+  const t = d.transcript_path;
+  if (typeof t !== 'string' || !/\.jsonl$/i.test(t)) return '';
+  return `${C.y}agents: ${fmtTokens(agentTokens(t.slice(0, -'.jsonl'.length)))} tokens${C.n}`;
 }
 
 // ── Duration ──────────────────────────
@@ -410,13 +410,13 @@ const LINE1 = [
   fieldFullPath
 ];
 
-// ── Line 2: usage bars, token counts, plan and version ──
+// ── Line 2: plan, usage bars, token counts and version ──
 const LINE2 = [
+  fieldPlan,
   fieldUsage5h,
   fieldUsage7d,
   fieldTokens,
   fieldAgentTokens,
-  fieldPlan,
   fieldVersion
 ];
 

@@ -1,4 +1,5 @@
-// The status bar's line 2 shows main tokens and agent tokens, just before the plan and the version
+// The status bar's line 2 shows the main and agents token counts ("main: 284K tokens | agents: 0 tokens"), after
+// the usage and before the version
 // (Noam, 2026-12-02). Rules AT1-AT6: docs/REQUIREMENTS-statusline-agent-tokens.md.
 'use strict';
 const test = require('node:test');
@@ -57,7 +58,7 @@ function render(name, input, helpers, opts) {
   return { line1: lines[0], line2: lines[1], d, dir };
 }
 
-test('UT_StatuslineAgent_LineTwoOrder: line 2 reads Session, Weekly, main tokens, agent tokens, plan, version; line 1 holds no token count (AT1)', () => {
+test('UT_StatuslineAgent_LineTwoOrder: line 2 reads plan, Session, Weekly, main tokens, agent tokens, version; line 1 holds no token count (AT1)', () => {
   const helpers = {
     'agent-a1.jsonl': call('m1', 2, 1000, 100000, 500) + '\n',   // 101,502
     'agent-a2.jsonl': call('m2', 1, 500, 20000, 499) + '\n',     //  21,000
@@ -65,7 +66,7 @@ test('UT_StatuslineAgent_LineTwoOrder: line 2 reads Session, Weekly, main tokens
   const { line1, line2 } = render('order',
     { version: '2.1.332', rate_limits: LIMITS, context_window: { total_input_tokens: 200000, total_output_tokens: 84000 } },
     helpers, { account: MAX5 });
-  assert.match(line2, /^Session .*\|\s+Weekly .*\|\s+main tokens:284K\s+\|\s+agent tokens:123K\s+\|\s+Max\s+\|\s+v2\.1\.332$/);
+  assert.match(line2, /^Max\s+\|\s+Session .*\|\s+Weekly .*\|\s+main: 284K tokens\s+\|\s+agents: 123K tokens\s+\|\s+v2\.1\.332$/);
   assert.ok(!/tokens/.test(line1), line1);
 });
 
@@ -75,24 +76,27 @@ test('UT_StatuslineAgent_LastCallOnly: each helper counts with its last reply, t
     call('m3', 1, 400, 7000, 50), call('m3', 1, 400, 7000, 50)].join('\n') + '\n';
   const b = call('n1', 10, 0, 0, 2539) + '\n';   // 2,549
   const { line2 } = render('lastcall', { rate_limits: LIMITS }, { 'agent-a.jsonl': a, 'agent-b.jsonl': b });
-  assert.match(line2, /agent tokens:10K$/);   // 7,451 + 2,549 = 10,000
+  assert.match(line2, /agents: 10K tokens$/);   // 7,451 + 2,549 = 10,000
 });
 
-test('UT_StatuslineAgent_Hidden: no path, a path that is not .jsonl, no folder, no helper file or a zero sum shows no agent tokens (AT4)', () => {
+test('UT_StatuslineAgent_Hidden: no path or a path that is not .jsonl shows no agents count; no folder, no helper file or a zero sum shows "agents: 0 tokens" (AT4)', () => {
   const base = { rate_limits: LIMITS, context_window: { total_input_tokens: 1000, total_output_tokens: 0 } };
   const one = { 'agent-a.jsonl': call('m1', 1, 1, 1, 1) + '\n' };
-  const cases = {
+  const hidden = {
     nopath: render('nopath', base, one, { noPath: true }),
     notjsonl: render('notjsonl', base, one, { transcriptName: 'sess-1.txt' }),
+  };
+  for (const [k, { line2 }] of Object.entries(hidden)) {
+    assert.ok(!/agents/.test(line2), k + ': ' + line2);
+    assert.match(line2, /main: 1K tokens$/, k);
+  }
+  const zero = {
     nofolder: render('nofolder', base, null),
     empty: render('empty', base, {}),
     others: render('others', base, { 'agent-a.meta.json': JSON.stringify({ agentType: 'Explore' }), 'notes.jsonl': call('m1', 1, 1, 1, 1) + '\n' }),
     zero: render('zero', base, { 'agent-a.jsonl': call('m1', 0, 0, 0, 0) + '\n' }),
   };
-  for (const [k, { line2 }] of Object.entries(cases)) {
-    assert.ok(!/agent tokens/.test(line2), k + ': ' + line2);
-    assert.match(line2, /main tokens:1K$/, k);
-  }
+  for (const [k, { line2 }] of Object.entries(zero)) assert.match(line2, /main: 1K tokens\s+\|\s+agents: 0 tokens$/, k);
 });
 
 test('UT_StatuslineAgent_Damaged: a half-written last line, junk, user lines, empty files and an unreadable entry are skipped (AT5)', () => {
@@ -105,7 +109,7 @@ test('UT_StatuslineAgent_Damaged: a half-written last line, junk, user lines, em
   ].join('\n');
   const { line1, line2 } = render('damaged', { rate_limits: LIMITS },
     { 'agent-a.jsonl': a, 'agent-b.jsonl': '', 'agent-c.jsonl': '\n\n', 'agent-d.jsonl': { folder: true } });
-  assert.match(line2, /agent tokens:999$/);
+  assert.match(line2, /agents: 999 tokens$/);
   assert.match(line1, /\S/);
 });
 
@@ -114,22 +118,23 @@ test('UT_StatuslineAgent_FarFromEnd: a last reply more than 64 KB from the end, 
   const a = [call('m1', 1, 0, 0, 1), call('m2', 2, 1000, 3000, 995), big, big].join('\n') + '\n';   // 4,997
   const b = call('r1', 3, 0, 0, 5000, { text: 'y'.repeat(150 * 1024) }) + '\n';                     // 5,003
   const { line2 } = render('far', { rate_limits: LIMITS }, { 'agent-a.jsonl': a, 'agent-b.jsonl': b });
-  assert.match(line2, /agent tokens:10K$/);
+  assert.match(line2, /agents: 10K tokens$/);
 });
 
 test('UT_StatuslineAgent_Synthetic: a line Claude Code wrote without calling the model is skipped (AT3)', () => {
   const a = [call('m1', 1, 2000, 1000, 999), call('s1', 0, 0, 0, 0, { model: '<synthetic>' })].join('\n') + '\n';
   const { line2 } = render('synthetic', { rate_limits: LIMITS }, { 'agent-a.jsonl': a });
-  assert.match(line2, /agent tokens:4K$/);   // 1+2000+1000+999 = 4,000
+  assert.match(line2, /agents: 4K tokens$/);   // 1+2000+1000+999 = 4,000
 });
 
-test('UT_StatuslineAgent_MainHiddenAtZero: before Claude\'s first reply there is no main tokens (AT2)', () => {
+test('UT_StatuslineAgent_MainHiddenAtZero: before Claude\'s first reply there is no main count, and agents reads 0 (AT2, AT4)', () => {
   for (const cw of [undefined, { total_input_tokens: 0, total_output_tokens: 0 }]) {
     const input = { rate_limits: LIMITS, version: '2.1.332' };
     if (cw) input.context_window = cw;
     const { line1, line2 } = render('mainzero', input, null);
-    assert.ok(!/tokens/.test(line1 + line2), line1 + ' / ' + line2);
-    assert.match(line2, /Weekly .* 20% resets in [^|]*\|\s+v2\.1\.332$/);
+    assert.ok(!/tokens/.test(line1), line1);
+    assert.ok(!/main/.test(line2), line2);
+    assert.match(line2, /Weekly .* 20% resets in [^|]*\|\s+agents: 0 tokens\s+\|\s+v2\.1\.332$/);
   }
 });
 
@@ -137,13 +142,13 @@ test('UT_StatuslineAgent_Millions: from 1,000,000 the counts show one decimal (A
   const { line2 } = render('millions',
     { rate_limits: LIMITS, context_window: { total_input_tokens: 1000000, total_output_tokens: 234567 } },
     { 'agent-a.jsonl': call('m1', 0, 0, 2000000, 400000) + '\n' });
-  assert.match(line2, /main tokens:1\.2M\s+\|\s+agent tokens:2\.4M$/);
+  assert.match(line2, /main: 1\.2M tokens\s+\|\s+agents: 2\.4M tokens$/);
 });
 
 test('UT_StatuslineAgent_WritesNothing: the helpers\' files stay as they were and only the rate-limit state is written (AT6)', () => {
   const body = call('m1', 1, 2, 3, 4) + '\n';
   const { line2, d, dir } = render('nowrite', { rate_limits: LIMITS, workspace: { current_dir: 'C:\\work' } }, { 'agent-a.jsonl': body });
-  assert.match(line2, /agent tokens:10$/);
+  assert.match(line2, /agents: 10 tokens$/);
   assert.deepStrictEqual(fs.readdirSync(dir), ['agent-a.jsonl']);
   assert.strictEqual(fs.readFileSync(path.join(dir, 'agent-a.jsonl'), 'utf8'), body);
   const state = fs.readdirSync(path.join(d.env.LOCALAPPDATA, 'LaunchpadAI'));

@@ -30,21 +30,25 @@ function render(name, input, account) {
   try { state = fs.readdirSync(path.join(d.env.LOCALAPPDATA, 'LaunchpadAI')).filter(f => /^ratelimit-/.test(f)); } catch {}
   return { line2: r.stdout.replace(/\x1b\[\d+m/g, '').split('\n')[1], state };
 }
-const planAndVersion = account => render('plan', { rate_limits: BOTH }, account).line2.split('|').slice(-2).map(s => s.trim()).join(' | ');
+// The plan opens line 2 and the version closes it (AT1 in docs/REQUIREMENTS-statusline-agent-tokens.md).
+const planAndVersion = account => {
+  const parts = render('plan', { rate_limits: BOTH }, account).line2.split('|').map(s => s.trim());
+  return parts[0] + ' | ' + parts[parts.length - 1];
+};
 
 test('UT_StatuslineUltra_UnlimitedSession: on Ultra with no 5-hour figure, Session reads "unlimited" (PL3)', () => {
   const { line2 } = render('unlimited', { rate_limits: WEEKLY }, ULTRA);
-  assert.match(line2, /^Session unlimited\s+\|\s+Weekly .* 20% resets in [^|]*\|\s+Ultra\s+\|\s+v2\.1\.334$/);
+  assert.match(line2, /^Ultra\s+\|\s+Session unlimited\s+\|\s+Weekly .* 20% resets in [^|]*\|\s+v2\.1\.334$/);
 });
 
 test('UT_StatuslineUltra_TemporaryLimit: an Ultra account that still gets a 5-hour figure shows the Session bar (PL2)', () => {
   const { line2 } = render('temporary', { rate_limits: BOTH }, ULTRA);
-  assert.match(line2, /^Session .* 10% resets in /);
+  assert.match(line2, /^Ultra\s+\|\s+Session .* 10% resets in /);
   assert.ok(!/unlimited/.test(line2), line2);
 });
 
 test('UT_StatuslineUltra_OthersUndefined: with no 5-hour figure, Max and an unknown plan read as before (PL4)', () => {
-  assert.match(render('max', { rate_limits: WEEKLY }, MAX).line2, /^Session -- undefined --\s+\|\s+Weekly /);
+  assert.match(render('max', { rate_limits: WEEKLY }, MAX).line2, /^Max\s+\|\s+Session -- undefined --\s+\|\s+Weekly /);
   assert.match(render('noacct', { rate_limits: WEEKLY }, null).line2, /^Session -- undefined --\s+\|\s+Weekly /);
 });
 

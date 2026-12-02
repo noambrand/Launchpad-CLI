@@ -31,20 +31,20 @@ function line2(name, input, opts) {
 const MAX5 = { organizationType: 'claude_max', organizationRateLimitTier: 'default_claude_max_5x', billingType: 'stripe_subscription', claudeCodeTrialEndsAt: null };
 
 // Anthropic renamed Max 5x to Max and Max 20x to Ultra (Noam, 2026-12-02; docs/REQUIREMENTS-statusline-plans.md PL1).
-test('UT_StatuslinePlan_PlanAndVersion: line 2 ends with the plan and the version number', () => {
+test('UT_StatuslinePlan_PlanAndVersion: line 2 starts with the plan and ends with the version number', () => {
   const line = line2('max5', { version: '2.1.332', rate_limits: LIMITS }, { account: MAX5 });
-  assert.match(line, /Weekly .*\|\s+Max\s+\|\s+v2\.1\.332$/);
+  assert.match(line, /^Max\s+\|\s+Session .*\|\s+Weekly .*\|\s+v2\.1\.332$/);
 });
 
 test('UT_StatuslinePlan_OtherPlans: Ultra (the 20x tier), Pro, Team', () => {
-  const plan = acct => line2('plans', { version: '2.1.332', rate_limits: LIMITS }, { account: acct }).split('|').slice(-2).map(s => s.trim()).join(' | ');
+  const plan = acct => { const parts = line2('plans', { version: '2.1.332', rate_limits: LIMITS }, { account: acct }).split('|').map(s => s.trim()); return parts[0] + ' | ' + parts[parts.length - 1]; };
   assert.strictEqual(plan({ organizationType: 'claude_max', organizationRateLimitTier: 'default_claude_max_20x' }), 'Ultra | v2.1.332');
   assert.strictEqual(plan({ organizationType: 'claude_pro', organizationRateLimitTier: 'default_claude_ai' }), 'Pro | v2.1.332');
   assert.strictEqual(plan({ organizationType: 'claude_team' }), 'Team | v2.1.332');
 });
 
 test('UT_StatuslinePlan_ConfigDir: with CLAUDE_CONFIG_DIR, the plan is read from there', () => {
-  assert.match(line2('cfgdir', { version: '2.1.332', rate_limits: LIMITS }, { account: MAX5, configDir: true }), /Max\s+\|\s+v2\.1\.332$/);
+  assert.match(line2('cfgdir', { version: '2.1.332', rate_limits: LIMITS }, { account: MAX5, configDir: true }), /^Max\s+\|.*\|\s+v2\.1\.332$/);
 });
 
 test('UT_StatuslinePlan_NothingKnown: no account shows only the version; no version either adds nothing', () => {
@@ -66,12 +66,12 @@ test('UT_StatuslinePlan_TrialAfterResetOrPast: a trial ending after the reset, o
 });
 
 // The token count covers the main conversation only: what helper agents use is not in it (Noam,
-// 2026-11-26), so it is labeled "main tokens", not "total tokens". It sits on line 2, before the plan
-// (Noam, 2026-12-02; docs/REQUIREMENTS-statusline-agent-tokens.md AT1).
-test('UT_StatuslinePlan_MainTokens: line 2 labels the count "main tokens"', () => {
+// 2026-11-26), so it is labeled "main", not "total tokens": "main: 284K tokens" on line 2 (Noam, 2026-12-02;
+// docs/REQUIREMENTS-statusline-agent-tokens.md AT1, AT2).
+test('UT_StatuslinePlan_MainTokens: line 2 labels the count "main: <n> tokens"', () => {
   const d = fx.makeEnv('slplan-tokens');
   const r = cp.spawnSync(process.execPath, [path.join(fx.SOURCE, 'statusline.mjs')], { input: JSON.stringify({ context_window: { total_input_tokens: 200000, total_output_tokens: 84000 } }), env: Object.assign({}, d.env, { TZ: 'UTC' }), encoding: 'utf8', windowsHide: true });
   const line2 = r.stdout.replace(/\x1b\[\d+m/g, '').split('\n')[1];
-  assert.match(line2, /main tokens:284K/);
+  assert.match(line2, /main: 284K tokens/);
   assert.ok(!/total tokens/.test(line2), line2);
 });

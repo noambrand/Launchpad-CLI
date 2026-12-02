@@ -237,7 +237,7 @@ A two-line live status bar at the bottom of every session:
 
 > **BookWriter** | 🟡 Sonnet 4.6 | Context 🟨🟨🟨🟨🟨⬜⬜⬜⬜⬜ 51% | 24:13
 >
-> Session 🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜ 77% resets in 4h15m (Fri Nov 6 02:00) &nbsp;|&nbsp; Weekly 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ 16% resets in 6d18h (Thu Nov 12 16:00) &nbsp;|&nbsp; main tokens: 284K &nbsp;|&nbsp; agent tokens: 1.2M &nbsp;|&nbsp; Max &nbsp;|&nbsp; v2.1.332
+> Max &nbsp;|&nbsp; Session 🟨🟨🟨🟨🟨🟨🟨🟨⬜⬜ 77% resets in 4h15m (Fri Nov 6 02:00) &nbsp;|&nbsp; Weekly 🟩🟩⬜⬜⬜⬜⬜⬜⬜⬜ 16% resets in 6d18h (Thu Nov 12 16:00) &nbsp;|&nbsp; main: 284K tokens &nbsp;|&nbsp; agents: 1.2M tokens &nbsp;|&nbsp; v2.1.332
 
 | Field | What it shows |
 |-------|---------------|
@@ -247,10 +247,11 @@ A two-line live status bar at the bottom of every session:
 | **Context** | % of context window consumed (green under 50%, yellow 50-79%, red from 80%) |
 | **Duration** | How long the session has been running |
 | **Full path** | The complete path of that folder |
+| **Plan** | Your Claude plan (Pro, Max, Ultra, Team), at the start of line 2 |
 | **Session / Weekly** | Usage limit % with countdown to reset, and the exact day and hour of the reset in your PC's local time. On a Claude Code trial that ends before the weekly reset, Weekly also shows when the trial ends. On Ultra, which has no 5-hour limit, Session reads "unlimited" |
-| **Main tokens** | How big the main conversation is at Claude's last reply: everything Claude reads on a turn, plus that reply. It drops after /compact |
-| **Agent tokens** | All helper agents of this session, added up, including the helpers a workflow starts. Each helper counts with its size at its last reply, the number Claude Code shows when it finishes; a finished workflow counts with the total Claude Code shows for it. Shown once a helper has run |
-| **Plan / version** | Your Claude plan (Pro, Max, Ultra, Team) and the Claude Code version number |
+| **main** | Tokens of the main conversation at Claude's last reply: everything Claude reads on a turn, plus that reply. It drops after /compact |
+| **agents** | Tokens of all helper agents of this session, added up, including the helpers a workflow starts. Each helper counts with its size at its last reply, the number Claude Code shows when it finishes; a finished workflow counts with the total Claude Code shows for it. It reads 0 until a helper runs |
+| **Version** | The Claude Code version number, at the end of line 2 |
 
 ## Voice Alerts
 
