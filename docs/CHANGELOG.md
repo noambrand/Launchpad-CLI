@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.9.3] - 2026-12-02
 
 ### Changed: the status bar names the plans Max and Ultra, and Session reads "unlimited" on Ultra
 
