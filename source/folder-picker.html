@@ -9,11 +9,11 @@
   CLAUDE_FLAGS line + emits a separate kivun-claude-startcmd.txt
   for the bash launcher to type into the running Claude session.
 
-  Note: --dangerously-skip-permissions is INTENTIONALLY not surfaced
-  as a checkbox/chip. The safer alternative is in-session: launch
-  normally and press Shift+Tab inside Claude Code to toggle auto mode.
-  Power users can still type the flag into the Custom field if they
-  insist; the launcher passes it through verbatim.
+  Mode row (docs/REQUIREMENTS-permission-mode.md, Noam 2026-12-07): Auto
+  by default, then Manual, Plan first, Auto-accept file edits and Skip all
+  permission checks. The last one (--dangerously-skip-permissions) is per
+  launch only: it goes in the one-launch flags file, never in config.txt
+  or a profile, and a red line under the row says what it does.
 
   Run with: mshta.exe folder-picker.hta
 -->
@@ -784,14 +784,43 @@
     }
   }
 
+  // ---- Mode row (docs/REQUIREMENTS-permission-mode.md) ----
+  // PM2: the flag each choice adds. "default" rather than its newer name "manual", so older
+  // Claude Code versions accept it too.
+  var MODE_FLAGS = { auto: "--permission-mode auto", manual: "--permission-mode default", plan: "--permission-mode plan",
+                     acceptEdits: "--permission-mode acceptEdits", bypass: "--dangerously-skip-permissions" };
+  // PM6: a --permission-mode value found in saved text, mapped to its row choice.
+  var MODE_OF_VALUE = { auto: "auto", "default": "manual", manual: "manual", plan: "plan", acceptedits: "acceptEdits" };
+  var MODE_FLAG_RE = /(^|\s)--permission-mode\s+(\S+)/;
+
+  function currentMode() {
+    var m = getRadioValue("flag-mode");
+    return MODE_FLAGS.hasOwnProperty(m) ? m : "auto";
+  }
+  // PM3: a mode typed in Custom decides, so Claude never gets two.
+  function customSetsMode(custom) {
+    return /(^|\s)--permission-mode(\s|=|$)/.test(custom) || /(^|\s)--dangerously-skip-permissions(\s|$)/.test(custom);
+  }
+  // PM7: the row's own flag never shows in the Custom box when CLAUDE_FLAGS is read back.
+  function stripModeFlags(s) {
+    return ("" + s).replace(/(^|\s)--permission-mode\s+\S+/g, " ");
+  }
+  function customText() {
+    return (document.getElementById("flag-custom").value || "").replace(/^\s+|\s+$/g, "");
+  }
+  function showModeWarning() {
+    var w = document.getElementById("mode-warning");
+    if (w) w.style.display = (currentMode() === "bypass") ? "block" : "none";
+  }
+
   function composeFlags() {
     var parts = [];
     var model = getRadioValue("flag-model");
     if (model) parts.push("--model " + model);
+    var custom = customText();
+    if (!customSetsMode(custom)) parts.push(MODE_FLAGS[currentMode()]);
     var conv = getRadioValue("flag-conv");
     if (conv) parts.push(conv);
-    var custom = document.getElementById("flag-custom").value;
-    custom = custom.replace(/^\s+|\s+$/g, "");
     if (custom) parts.push(custom);
     return parts.join(" ");
   }
@@ -800,13 +829,15 @@
   // --resume: those are per-launch decisions and must NOT carry over to
   // right-click "Open with..." launches, which read CLAUDE_FLAGS from
   // config.txt. A folder with no prior conversation would otherwise
-  // crash with "No conversation found to continue".
+  // crash with "No conversation found to continue". Skip all permission
+  // checks is per launch too (PM5): it goes in the one-launch file only.
   function composeFlagsForConfig() {
     var parts = [];
     var model = getRadioValue("flag-model");
     if (model) parts.push("--model " + model);
-    var custom = document.getElementById("flag-custom").value;
-    custom = custom.replace(/^\s+|\s+$/g, "");
+    var custom = customText();
+    var mode = currentMode();
+    if (mode !== "bypass" && !customSetsMode(custom)) parts.push(MODE_FLAGS[mode]);
     if (custom) parts.push(custom);
     return parts.join(" ");
   }
@@ -854,6 +885,7 @@
   function updateFlagPreview() {
     if (launchAgent(currentAgent)) { updateCodexPreview(); return; }
     var s = composeFlags();
+    showModeWarning();
     var flagsEl = document.getElementById("flag-effective");
     if (flagsEl) flagsEl.innerText = s ? s : "(none — default Claude behavior)";
 
@@ -935,6 +967,10 @@
       setRadioValue("flag-conv", "");
     }
 
+    // The Mode row's flag is the row's own (PM7): out of the custom field. Default opens on Auto (PM4).
+    current = stripModeFlags(current);
+    setRadioValue("flag-mode", "auto");
+
     // Whatever's left becomes the custom field
     current = current.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     document.getElementById("flag-custom").value = current;
@@ -977,9 +1013,14 @@
     // prior session. Instead write it to the one-shot sidecar the launcher
     // reads, applies, and deletes on THIS launch only (claudecode-launchpad.bat
     // :run_claude). No selection => remove any stale file so nothing is applied.
+    // Skip all permission checks is per launch too (PM5): it goes here, before the conversation
+    // flag, so the launch runs in the order "Will run" shows.
+    var parts = [];
+    if (currentMode() === "bypass" && !customSetsMode(customText())) parts.push(MODE_FLAGS.bypass);
     var conv = getRadioValue("flag-conv");
-    if (!conv) { deleteIfExists(oneTimeFlagsFile); return; }
-    writeUtf8NoBom(oneTimeFlagsFile, conv);
+    if (conv) parts.push(conv);
+    if (!parts.length) { deleteIfExists(oneTimeFlagsFile); return; }
+    writeUtf8NoBom(oneTimeFlagsFile, parts.join(" "));
   }
 
   // "Read last conversation" (docs/REQUIREMENTS-conversation-page.md, CP9): shows the folder's newest
@@ -1239,7 +1280,6 @@
       ["chip-concise",     '--append-system-prompt "be concise; keep responses short"'],
       ["chip-stepbystep",  '--append-system-prompt "explain your reasoning step by step"'],
       ["chip-tests",       '--append-system-prompt "always include tests for any code changes"'],
-      ["chip-acceptedits", '--permission-mode acceptEdits'],
       ["chip-readonly",    '--disallowedTools "Edit Write MultiEdit"'],
       ["chip-fallback",    '--fallback-model sonnet'],
       ["chip-confirm",     '--append-system-prompt "describe planned changes before making them"']
@@ -1307,7 +1347,7 @@
         p.conv = "--resume";
         current = current.replace(/--resume/g, "");
       }
-      p.customFlags = current.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      p.customFlags = stripModeFlags(current).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
     return p;
   }
@@ -1420,6 +1460,12 @@
     // open so the user is never surprised by a stale Sonnet/Haiku choice.
     // Named project profiles remember their model as an explicit per-project choice.
     target.model       = (target.name === "Default") ? "opus" : getRadioValue("flag-model");
+    // PM4: like the model, the Default profile always opens on Auto, so it keeps no mode. A named profile
+    // keeps a mode other than Auto; Skip all permission checks is never kept. Auto adds no field, so a
+    // profile on Auto keeps exactly the fields v3.2.2 wrote.
+    var keepMode = currentMode();
+    if (target.name !== "Default" && keepMode !== "auto" && keepMode !== "bypass") target.mode = keepMode;
+    else delete target.mode;
     target.conv        = getRadioValue("flag-conv");
     target.customFlags = (document.getElementById("flag-custom").value || "").replace(/^\s+|\s+$/g, "");
     target.startupCmds = document.getElementById("startup-cmds").value || "";
@@ -1462,7 +1508,17 @@
     // Default profile always shows Opus — model is not persisted there.
     setRadioValue("flag-model", (p.name === "Default") ? "opus" : (p.model || "opus"));
     setRadioValue("flag-conv", p.conv || "");
-    document.getElementById("flag-custom").value  = p.customFlags || "";
+    // PM4: Default opens on Auto; a named profile on its saved mode (never Skip all permission checks).
+    var mode = (p.name !== "Default" && MODE_FLAGS.hasOwnProperty(p.mode) && p.mode !== "bypass") ? p.mode : "auto";
+    // PM6: the old quick option put --permission-mode <m> in the Custom text; it moves into the row.
+    var custom = p.customFlags || "";
+    var mf = MODE_FLAG_RE.exec(custom);
+    if (mf && MODE_OF_VALUE.hasOwnProperty(mf[2].toLowerCase())) {
+      mode = MODE_OF_VALUE[mf[2].toLowerCase()];
+      custom = custom.replace(MODE_FLAG_RE, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    }
+    setRadioValue("flag-mode", mode);
+    document.getElementById("flag-custom").value  = custom;
     document.getElementById("startup-cmds").value = p.startupCmds || "";
     document.getElementById("env-vars").value     = p.envVars || "";
     updateFlagPreview();
@@ -1711,6 +1767,7 @@
       document.getElementById("snd-quiet-from").value = qs[1];
       document.getElementById("snd-quiet-to").value = qs[2];
     }
+    applyAlertSwitchesToUI();
     applyTabMarkToUI();
     renderVoiceRow();
   }
@@ -1721,6 +1778,31 @@
     s.className = "status saved";
     s.innerText = "✓ saved";
     try { setTimeout(function () { try { s.innerText = ""; s.className = "status"; } catch (_) {} }, 1400); } catch (_) {}
+  }
+
+  // Each alert on or off (docs/REQUIREMENTS-alert-switches.md, AS4): config.json "silent_alerts" lists the
+  // ones that are off, in this order; all on removes the key.
+  var SOUND_ALERTS = ["done", "error", "permission", "waiting", "save"];
+  function applyAlertSwitchesToUI() {
+    var s = (soundCfg && Object.prototype.toString.call(soundCfg.silent_alerts) === "[object Array]") ? soundCfg.silent_alerts : [];
+    for (var i = 0; i < SOUND_ALERTS.length; i++) {
+      var box = document.getElementById("snd-alert-" + SOUND_ALERTS[i]);
+      if (!box) continue;
+      var off = false;
+      for (var j = 0; j < s.length; j++) if (s[j] === SOUND_ALERTS[i]) off = true;
+      box.checked = !off;
+    }
+  }
+  function onAlertSwitchChange() {
+    if (!soundCfg) return;
+    var off = [];
+    for (var i = 0; i < SOUND_ALERTS.length; i++) {
+      var box = document.getElementById("snd-alert-" + SOUND_ALERTS[i]);
+      if (box && !box.checked) off.push(SOUND_ALERTS[i]);
+    }
+    if (off.length) soundCfg.silent_alerts = off;
+    else delete soundCfg.silent_alerts;
+    saveSoundConfig(); flashSoundStatus();
   }
 
   function onSoundEnabledChange() {
@@ -2175,6 +2257,7 @@
     if (noteEl) noteEl.style.color = info.missing ? "#b00020" : "";   // red only for "not installed"
     setText("agent-note", info.missing ? (other ? ag.missing : "Claude Code is not installed on this PC.") : (other && ag.note ? ag.note : ""));
     showEl("claude-models", !other); showEl("claude-chips", !other);
+    showEl("mode-lbl", !other); showEl("claude-mode", !other);   // the Mode row is Claude's (PM1)
     // The conversation page reads Claude Code's own files: shown with Claude only (CP9).
     showEl("read-conv-btn", !other);
     for (k in LAUNCH_AGENTS) {
@@ -2455,6 +2538,19 @@
         <label><input type="radio" name="flag-conv" value="--resume" onclick="updateFlagPreview()" /> Pick from history</label>
         <button type="button" class="read-conv" id="read-conv-btn" onclick="readConversation()" title="Shows this folder's latest Claude Code conversation in your browser, where Hebrew and Arabic read right to left. Nothing starts.">Read the last one as a page</button>
       </div>
+
+      <div class="lbl" id="mode-lbl">Mode:</div>
+      <div id="claude-mode">
+        <div class="radio-row">
+          <label title="Claude works on its own; Claude Code's safety check stops risky actions and asks you about them"><input type="radio" name="flag-mode" value="auto" onclick="updateFlagPreview()" checked /> Auto</label>
+          <label title="Claude asks before each file change and each command"><input type="radio" name="flag-mode" value="manual" onclick="updateFlagPreview()" /> Manual (asks first)</label>
+          <label title="Claude reads and writes a plan; it changes nothing until you approve the plan"><input type="radio" name="flag-mode" value="plan" onclick="updateFlagPreview()" /> Plan first</label>
+          <label title="Claude edits files without asking; it still asks before running commands"><input type="radio" name="flag-mode" value="acceptEdits" onclick="updateFlagPreview()" /> Auto-accept file edits</label>
+          <label title="Claude does everything without asking, for this launch only"><input type="radio" name="flag-mode" value="bypass" onclick="updateFlagPreview()" /> Skip all permission checks</label>
+        </div>
+        <div class="flag-help" id="mode-warning" style="display:none; color:#b00020">Claude will change and delete files and run any command in this folder without asking, for this launch only. Use it only in a folder you can afford to lose.</div>
+        <div class="flag-help">Shift+Tab inside Claude switches the mode during the session.</div>
+      </div>
     </div>
   </div>
 
@@ -2476,7 +2572,6 @@
         <button type="button" class="chip" id="chip-concise"     title="Tells Claude to keep replies short and to the point">+ Concise responses</button>
         <button type="button" class="chip" id="chip-stepbystep"  title="Tells Claude to explain its reasoning step by step before any conclusion">+ Step-by-step reasoning</button>
         <button type="button" class="chip" id="chip-tests"       title="Tells Claude to always include tests when writing or changing code">+ Always include tests</button>
-        <button type="button" class="chip" id="chip-acceptedits" title="--permission-mode acceptEdits — auto-accept file edits without asking each time (Shift+Tab inside Claude does the same per-session)">+ Auto-accept file edits</button>
         <button type="button" class="chip" id="chip-readonly"    title="Disable Edit/Write/MultiEdit tools — Claude can read and explain code but can't modify files">+ Read-only (no file edits)</button>
         <button type="button" class="chip" id="chip-fallback"    title="--fallback-model sonnet — if Opus is at capacity at launch, auto-switch to Sonnet so the session still starts">+ Don't fail if Opus is busy</button>
         <button type="button" class="chip" id="chip-confirm"     title="Tells Claude to describe planned changes before making them">+ Confirm before changes</button>
@@ -2518,6 +2613,18 @@
           <label><input type="radio" name="snd-enabled" value="off" onclick="onSoundEnabledChange()" /> Off</label>
         </div>
 
+        <div class="lbl">Alerts:</div>
+        <div>
+          <div class="check-row">
+            <label title="Claude finished the task"><input type="checkbox" id="snd-alert-done" onclick="onAlertSwitchChange()" checked /> Done</label>
+            <label title="Claude finished, but the task ended in an error"><input type="checkbox" id="snd-alert-error" onclick="onAlertSwitchChange()" checked /> Error</label>
+            <label title="Claude needs your Yes or No before it goes on"><input type="checkbox" id="snd-alert-permission" onclick="onAlertSwitchChange()" checked /> Permission</label>
+            <label title="Claude asked you something and is waiting for your answer"><input type="checkbox" id="snd-alert-waiting" onclick="onAlertSwitchChange()" checked /> Waiting for you</label>
+            <label title="Claude needs you to do a step yourself"><input type="checkbox" id="snd-alert-save" onclick="onAlertSwitchChange()" checked /> Do it by hand</label>
+          </div>
+          <div class="flag-help">Ticked alerts speak; unticked ones stay silent. The tab marker under Tabs works either way.</div>
+        </div>
+
         <div class="lbl">Voice pack:</div>
         <div class="radio-row">
           <label><input type="radio" name="snd-mode" value="regular" onclick="onSoundModeChange()" /> Regular</label>
@@ -2557,7 +2664,7 @@
 
         <div class="lbl"></div>
         <div>
-          <button type="button" onclick="testSounds()" title="Play the five alerts (done, error, permission, waiting, save) in the selected voice and pack">▶ Test Sounds</button>
+          <button type="button" onclick="testSounds()" title="Play the ticked alerts (done, error, permission, waiting, save) in the selected voice and pack">▶ Test Sounds</button>
           <span class="status" id="snd-status" style="margin-left:10px;"></span>
         </div>
       </div>

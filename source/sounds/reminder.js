@@ -99,6 +99,7 @@ async function wait(token) {
     if (readToken() !== token) break; // disarmed, or a newer nag took over
     try {
       if (player && player.quietNow && player.quietNow()) continue;   // quiet hours: stay silent, keep waiting
+      if (player && player.alertOn && !player.alertOn('waiting')) continue;   // waiting switched off (AS3)
       const wav = player && player.clip('waiting');
       if (wav) player.play(wav);
     } catch (_) {

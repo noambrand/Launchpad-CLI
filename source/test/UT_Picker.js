@@ -39,6 +39,17 @@ function files(dir) {
   return out;
 }
 
+// Intended difference from v3.2.2 (docs/REQUIREMENTS-permission-mode.md, PM2, PM4, PM5; Noam, 2026-12-07: "auto mode
+// on (default)"): the Mode row opens on Auto, so CLAUDE_FLAGS carries --permission-mode auto right after the model.
+// profiles.json and every other file stay exactly as v3.2.2 wrote them.
+function withModeRow(r) {
+  r.files['config.txt'] = r.files['config.txt'].replace(/^CLAUDE_FLAGS=(.*)$/m, (all, flags) => {
+    const m = /^(--model \S+)?\s*(.*)$/.exec(flags);
+    return 'CLAUDE_FLAGS=' + [m[1], '--permission-mode auto', m[2]].filter(Boolean).join(' ');
+  });
+  return r;
+}
+
 test('UT_Profiles_ClaudeOnlyUnchanged: a Claude launch writes exactly what the v3.2.2 picker writes', () => {
   for (const codexToo of [false, true]) {
     const results = [];
@@ -51,7 +62,8 @@ test('UT_Profiles_ClaudeOnlyUnchanged: a Claude launch writes exactly what the v
       delete out['kivun-codex-path.txt'];
       // The install folder's name differs between the two runs, so it is written as <K>.
       const norm = s => s.split(d.kivun).join('<K>').split(d.root).join('<SB>');
-      results.push({ files: JSON.parse(norm(JSON.stringify(out).split(d.kivun.replace(/\\/g, '\\\\')).join('<K>')).split(d.root.replace(/\\/g, '\\\\')).join('<SB>')), runs: p.runs.map(r => norm(r.cmd)), closed: p.state.closed });
+      const r = { files: JSON.parse(norm(JSON.stringify(out).split(d.kivun.replace(/\\/g, '\\\\')).join('<K>')).split(d.root.replace(/\\/g, '\\\\')).join('<SB>')), runs: p.runs.map(r => norm(r.cmd)), closed: p.state.closed };
+      results.push(hta === BASELINE_HTA ? withModeRow(r) : r);
     }
     assert.deepStrictEqual(results[1], results[0], codexToo ? 'with Codex also installed' : 'Claude only');
   }

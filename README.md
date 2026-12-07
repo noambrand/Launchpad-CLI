@@ -76,7 +76,7 @@
   <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker (v3.5.1): saved profiles at the top, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, an Advanced options toggle, and the Launch button" width="780">
 </p>
 
-The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), tap chips for common options (Respond in Hebrew, High effort, Auto-accept file edits, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
+The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), pick how much Claude may do without asking (**Mode**: Auto, Manual, Plan first, Auto-accept file edits, or Skip all permission checks for one launch), tap chips for common options (Respond in Hebrew, High effort, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
 
 **Several projects at once:** click **Open several...** next to the profiles, tick the ones you work on, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, in the order of the chips, exactly as it opens alone: its agent, folder, model, conversation choice, flags, startup text and environment. Everything is checked first (a missing folder, an agent that isn't installed, the same folder twice), and nothing opens until it all checks out.
 
@@ -279,6 +279,10 @@ An optional **repeat reminder** (off by default) re-plays the *waiting* clip eve
 of minutes once you've gone idle, until you respond. Playback uses Windows Media Player on
 Windows (no PowerShell) and `afplay` on macOS — no Python, no extra installs.
 
+**Each alert on or off** — tick the alerts you want to hear and untick the rest, for example keep
+**Permission** and **Waiting for you** and silence **Done**. In the picker: **Advanced options → 🔊 Sound
+alerts → Alerts**, or `node ~/.claude/sounds/voice.js alert done off` (`on` turns it back on).
+
 **Quiet hours** — no voice alert between two times you choose, for example 22:00 to 07:00, while
 the work goes on. In the picker: **Advanced options → 🔊 Sound alerts → Quiet hours**, or
 `node ~/.claude/sounds/voice.js quiet 22:00-07:00` (`quiet off` removes them). **Test Sounds** and
@@ -292,7 +296,7 @@ and puts it back when you uninstall. Untick **Mark the tab that needs me** under
 turn it off.
 
 Controls: double-click **Sound ON/OFF**, **Regular/Funny Sounds ON**, **Choose Voice**, **Test Sounds** in
-`~/.claude/sounds/`, or `node ~/.claude/sounds/voice.js on|off|mode <m>|voice <name>|repeat on|off|status`.
+`~/.claude/sounds/`, or `node ~/.claude/sounds/voice.js on|off|mode <m>|voice <name>|alert <name> on|off|repeat on|off|status`.
 Full details: `~/.claude/sounds/README.md`.
 
 ### Turn all voice alerts off (one global switch)
@@ -380,8 +384,9 @@ AUTO_CONTINUE_SAFE_RESUME=true # re-check git/file state before resuming (see Mi
 - **It briefly steals focus at reset time** to type `continue`. If you happen to be typing in
   another app at that exact moment, the word may land there. At 3am this is theoretical.
 - **It can't see the screen.** If a permission prompt is showing at reset time, the keystrokes
-  land in that prompt. **Auto-accept file edits** (`--permission-mode acceptEdits`) helps, but it
-  only auto-accepts *file-edit* prompts — a pending command or tool prompt still gets the keys.
+  land in that prompt. **Mode: Auto** answers most of them by itself; **Auto-accept file edits**
+  (`--permission-mode acceptEdits`) only auto-accepts *file-edit* prompts, so a pending command or tool
+  prompt still gets the keys.
 - **It focuses by the project's folder-name title, not an exact tab.** With several projects open
   it can't pick which one receives the keys — and because Windows matches window titles by prefix,
   a folder name that's a prefix of another (e.g. `Kivun` vs `Kivun_all`) could send `continue` to
