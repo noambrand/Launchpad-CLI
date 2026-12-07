@@ -53,7 +53,7 @@ Pin it once so you get a one-click blue Claude icon and never have to look for t
 Click the **ClaudeCode Launchpad CLI** icon. The folder picker opens:
 
 1. Pick the folder Claude should work in (browse the tree, or type/paste a path)
-2. Choose the model (Opus / Sonnet / Haiku) and whether to start fresh or continue, right under the folder. Optionally open **Advanced options** to tap option chips (Respond in Hebrew, High effort, Auto-accept file edits, Read-only, ...), or add startup commands
+2. Choose the model (Opus / Sonnet / Haiku), whether to start fresh or continue, and the **Mode**, right under the folder. **Auto** (picked) lets Claude work on its own while Claude Code's safety check asks you about risky steps; **Manual** asks before each action; **Plan first** changes nothing until you approve a plan; **Auto-accept file edits** edits without asking; **Skip all permission checks** asks nothing, for that one launch. Shift+Tab inside Claude switches the mode later. Optionally open **Advanced options** to tap option chips (Respond in Hebrew, High effort, Read-only, ...), or add startup commands
 3. Click **Launch** - Claude Code opens in that folder with your choices applied
 
 Tip: save a folder + options combo as a **named profile** using the chip row at the top of the picker, then switch between projects in one click.
@@ -61,6 +61,8 @@ Tip: save a folder + options combo as a **named profile** using the chip row at 
 **Several projects at once:** click **Open several...** next to the profiles, tick the ones you want, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, exactly as it opens alone. When Claude waits for you in a tab you aren't looking at, that tab shows a bell and the taskbar button flashes (no sound; untick **Mark the tab that needs me** under Advanced options → Sound alerts to turn it off).
 
 **Read a whole conversation:** pick the folder, then click **Read the last one as a page** next to the conversation choices (Start fresh, Continue last, Pick from history). The folder's latest Claude Code conversation opens as a page in your browser, where Hebrew and Arabic read right to left and copy in the right order. The page is a file on your computer; nothing is sent anywhere.
+
+**Choose which alerts speak:** under Advanced options → Sound alerts → **Alerts**, untick the ones you don't want to hear (Done, Error, Permission, Waiting for you, Do it by hand). The rest keep speaking.
 
 **Quiet hours:** under Advanced options → Sound alerts, tick **Quiet hours** and choose the times (for example 22:00 to 07:00). No voice alert plays between them.
 

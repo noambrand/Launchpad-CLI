@@ -56,6 +56,17 @@ function quietNow() {
   return inQuietHours(cfg().quiet_hours, new Date());
 }
 
+// Each alert on or off (docs/REQUIREMENTS-alert-switches.md, AS1): config.json "silent_alerts" lists the
+// alerts that are off. No key, an empty list or anything that is not a list: every alert is on.
+const ALERTS = ['done', 'error', 'permission', 'waiting', 'save'];
+function silentAlerts() {
+  const s = cfg().silent_alerts;
+  return Array.isArray(s) ? ALERTS.filter((a) => s.indexOf(a) >= 0) : [];
+}
+function alertOn(name) {
+  return silentAlerts().indexOf(String(name || '')) < 0;
+}
+
 function mode() {
   const m = String(cfg().mode || 'regular').toLowerCase();
   return m === 'funny' || m === 'regular' ? m : 'regular';
@@ -256,6 +267,7 @@ function main() {
   const wav = resolve(name);
   if (!wav) return logEvent(name, '(no matching clip)', ctx);
   if (!enabled()) return logEvent(name, '(sound OFF - not played: ' + path.basename(wav) + ')', ctx);
+  if (!alertOn(name)) return logEvent(name, '(alert switched off - not played: ' + path.basename(wav) + ')', ctx);
   if (quietNow()) return logEvent(name, '(quiet hours - not played: ' + path.basename(wav) + ')', ctx);
   logEvent(name, wav, ctx);
   play(wav);
@@ -271,4 +283,5 @@ if (require.main === module) {
   }
 }
 // `clip` kept as an alias of resolve for callers (reminder.js).
-module.exports = { play, resolve, clip: resolve, mode, enabled, voice, defaultVoice, loadIndex, parseQuiet, inQuietHours, quietNow };
+module.exports = { play, resolve, clip: resolve, mode, enabled, voice, defaultVoice, loadIndex, parseQuiet, inQuietHours, quietNow,
+  ALERTS, silentAlerts, alertOn };

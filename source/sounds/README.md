@@ -101,6 +101,15 @@ nagged. Turn it on with `node voice.js repeat on`; off with `node voice.js repea
 It stops the instant you type a prompt (`UserPromptSubmit`) or Claude runs its next
 tool (`PostToolUse`).
 
+## Each alert on or off
+
+Untick an alert in the picker (**Advanced options → Sound alerts → Alerts**) or run
+`node voice.js alert <name> off` (`on` brings it back), and that alert stays silent for every
+agent while the others keep speaking. `config.json` lists the silent ones in `"silent_alerts"`;
+without the key every alert speaks. The repeat reminder replays *waiting*, so it is silent while
+*waiting* is off. `alerts.log` records "alert switched off - not played". **Test Sounds** plays the
+alerts that are on; `node voice.js test <name>` and **▶ Preview** play any clip, to hear the voice.
+
 ## Quiet hours
 
 No alert plays between two times you choose, for every agent (Claude Code, Codex, GitHub
@@ -139,9 +148,10 @@ Double-click in this folder (`.cmd` on Windows, `.command` on macOS), or run the
 | **Funny Sounds ON** | `voice.js mode funny` | use the joke clips |
 | **Choose Voice** | `voice.js choose` | list the voices and pick one by number |
 | — | `voice.js voice <name>` / `voice.js voices` | pick a voice / list them |
-| **Test Sounds** | — | play all five alerts in the current voice and pack |
+| **Test Sounds** | — | play the five alerts (those that are on) in the current voice and pack |
 | **View Alert Log** | `voice.js log` | open `alerts.log` — when/why each sound fired |
 | — | `voice.js repeat on\|off` | repeat reminder (off by default) |
+| — | `voice.js alert <name> on\|off` | one alert on or off (done, error, permission, waiting, save) |
 | — | `voice.js quiet 22:00-07:00` / `voice.js quiet off` | quiet hours: no alert between those times |
 | — | `voice.js status` | show current settings |
 
@@ -153,7 +163,8 @@ Double-click in this folder (`.cmd` on Windows, `.command` on macOS), or run the
 
 `"voice": "<name>"` is added when you pick a voice; without it you get the default (Jon).
 `"quiet_hours": "HH:MM-HH:MM"` is added when you set quiet hours.
-`enabled`, `mode`, `voice`, `repeat_*` and `quiet_hours` are re-read on every play, so they apply
+`"silent_alerts": ["done", ...]` is added when you switch an alert off.
+`enabled`, `mode`, `voice`, `repeat_*`, `quiet_hours` and `silent_alerts` are re-read on every play, so they apply
 **immediately**. The hooks themselves load only when Claude Code starts, so a fresh
 install takes effect in the next session.
 

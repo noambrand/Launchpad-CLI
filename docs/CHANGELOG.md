@@ -1,5 +1,22 @@
 # Changelog
 
+## [Unreleased]
+
+### Added: the Mode choice in the picker
+
+Under the model and conversation choices, **Mode** sets how much Claude may do without asking when it
+starts: **Auto** (picked every time the picker opens), **Manual (asks first)**, **Plan first**,
+**Auto-accept file edits**, or **Skip all permission checks**, which applies to that one launch only and
+shows a red line saying what it does. A named profile opens on the mode it was last launched with. The
+quick option "+ Auto-accept file edits" moved into this row. Claude Code starts in Manual by itself when
+Auto isn't open to the account or model.
+
+### Added: each voice alert on or off
+
+Under Sound alerts, **Alerts** has a tick for each of the five alerts (Done, Error, Permission, Waiting for
+you, Do it by hand): ticked ones speak, unticked ones stay silent, for every agent. Also
+`node voice.js alert <name> on|off`.
+
 ## [3.9.5] - 2026-12-02
 
 ### Changed: the plan opens line 2, and the token counts read "main" and "agents"

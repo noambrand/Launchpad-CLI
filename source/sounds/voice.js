@@ -91,6 +91,8 @@ function status() {
   console.log('Mode:            ' + String(d.mode || 'regular').toUpperCase());
   console.log('Repeat reminder: ' + (d.repeat_enabled === true ? 'ON (every ' + (d.repeat_minutes || 2) + ' min)' : 'OFF'));
   console.log('Quiet hours:     ' + (player().parseQuiet(d.quiet_hours) ? d.quiet_hours : 'none'));
+  const silent = player().silentAlerts();
+  console.log('Silent alerts:   ' + (silent.length ? silent.join(', ') : 'none'));
   console.log('Folder:          ' + DIR);
 }
 
@@ -174,6 +176,22 @@ function main() {
       save(d);
       console.log('Quiet hours ' + d.quiet_hours + ': no voice alert inside these hours.');
     }
+  } else if (cmd === 'alert') {
+    // One alert on or off (REQUIREMENTS-alert-switches AS5). The list keeps the order of AS1; all on removes it.
+    const names = player().ALERTS;
+    const name = String(process.argv[3] || '').toLowerCase();
+    const state = String(process.argv[4] || '').toLowerCase();
+    if (names.indexOf(name) < 0 || (state !== 'on' && state !== 'off')) {
+      console.log('Usage: node voice.js alert ' + names.join('|') + ' on|off');
+      process.exitCode = 1;
+      return;
+    }
+    const was = player().silentAlerts();
+    const off = names.filter((n) => (n === name ? state === 'off' : was.indexOf(n) >= 0));
+    if (off.length) d.silent_alerts = off;
+    else delete d.silent_alerts;
+    save(d);
+    console.log('Alert ' + name + ' ' + (state === 'on' ? 'on: it speaks.' : 'off: it stays silent.'));
   } else if (cmd === 'test') {
     const name = process.argv[3] || 'done';
     try {
