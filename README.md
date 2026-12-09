@@ -73,7 +73,7 @@
 ### Here's the picker you'll get
 
 <p align="center">
-  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker (v3.5.1): saved profiles at the top, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, an Advanced options toggle, and the Launch button" width="780">
+  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker (v3.10.0): saved profiles at the top, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, the model, conversation and Mode choices (Auto, Manual, Plan first, Auto-accept file edits, Skip all permission checks), an Advanced options toggle, and the Launch button" width="780">
 </p>
 
 The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), pick how much Claude may do without asking (**Mode**: Auto, Manual, Plan first, Auto-accept file edits, or Skip all permission checks for one launch), tap chips for common options (Respond in Hebrew, High effort, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
