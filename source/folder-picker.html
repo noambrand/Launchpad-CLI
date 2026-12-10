@@ -2793,16 +2793,6 @@
         <div class="flag-help" id="help-effort" style="display:none">Higher levels think longer before answering: slower, and they use more of your usage limit. /effort inside Claude changes it during the session.</div>
       </div>
 
-      <div class="lbl" id="advisor-lbl">Advisor:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-advisor')">?</button></div>
-      <div id="claude-advisor">
-        <div class="radio-row">
-          <label title="Launchpad adds no advisor"><input type="radio" name="flag-advisor" value="" onclick="updateFlagPreview()" checked /> None</label>
-          <label title="Claude asks Opus for advice at key moments"><input type="radio" name="flag-advisor" value="opus" onclick="updateFlagPreview()" /> Opus</label>
-          <label title="Claude asks Fable for advice at key moments; your account needs Fable access"><input type="radio" name="flag-advisor" value="fable" onclick="updateFlagPreview()" /> Fable (needs Fable access)</label>
-        </div>
-        <div class="flag-help" id="help-advisor" style="display:none">A second, stronger model Claude asks for advice at key moments: before it settles on an approach, when an error comes back, and before it says the task is done. Each time, the advisor reads the whole conversation, so it uses more of your plan (a Fable advisor bills to usage credits on some plans). Usual pairs: Sonnet with an Opus advisor for routine work, Opus with a Fable advisor for hard work. An advisor weaker than the model is skipped. With None, an advisor you set with /advisor inside Claude still applies.</div>
-      </div>
-
       <div class="lbl">Conversation:</div>
       <div class="radio-row">
         <label><input type="radio" name="flag-conv" value="" onclick="updateFlagPreview()" /> Start fresh</label>
@@ -2813,16 +2803,26 @@
     </div>
   </div>
 
-  <button type="button" id="advanced-toggle" class="advanced-toggle" title="Click to expand: quick options and custom flags, sound alerts and voice, auto-continue, terminal color, startup slash commands, environment variables" onclick="toggleAdvanced()">
+  <button type="button" id="advanced-toggle" class="advanced-toggle" title="Click to expand: advisor, quick options and custom flags, sound alerts and voice, auto-continue, terminal color, startup slash commands, environment variables" onclick="toggleAdvanced()">
     <span class="arrow">▶</span>
     <span>Advanced options</span>
-    <span class="sub">— quick options, sounds and voice, auto-continue, terminal color, and more</span>
+    <span class="sub">— advisor, quick options, sounds and voice, auto-continue, terminal color, and more</span>
   </button>
   <div id="advanced-body" class="advanced-body">
 
   <div class="option" style="margin-top:12px">
     <div class="opt-label"><span class="opt-num">4</span> Quick options and custom flags (optional):</div>
     <div class="flag-grid">
+
+      <div class="lbl" id="advisor-lbl">Advisor:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-advisor')">?</button></div>
+      <div id="claude-advisor">
+        <div class="radio-row">
+          <label title="Launchpad adds no advisor"><input type="radio" name="flag-advisor" value="" onclick="updateFlagPreview()" checked /> None</label>
+          <label title="Claude asks Opus for advice at key moments"><input type="radio" name="flag-advisor" value="opus" onclick="updateFlagPreview()" /> Opus</label>
+          <label title="Claude asks Fable for advice at key moments; your account needs Fable access"><input type="radio" name="flag-advisor" value="fable" onclick="updateFlagPreview()" /> Fable (needs Fable access)</label>
+        </div>
+        <div class="flag-help" id="help-advisor" style="display:none">A second, stronger model Claude asks for advice at key moments: before it settles on an approach, when an error comes back, and before it says the task is done. Each time, the advisor reads the whole conversation, so it uses more of your plan (a Fable advisor bills to usage credits on some plans). Usual pairs: Sonnet with an Opus advisor for routine work, Opus with a Fable advisor for hard work. An advisor weaker than the model is skipped. With None, an advisor you set with /advisor inside Claude still applies.</div>
+      </div>
 
       <div class="lbl">Quick options:</div>
       <div><div class="chip-row" id="claude-chips">

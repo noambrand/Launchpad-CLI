@@ -4,7 +4,7 @@
 
 ### Added: the Advisor choice
 
-Under Effort, **Advisor** picks a second, stronger model Claude asks for advice at key moments: before it settles on an
+Under **Advanced options**, section 4, **Advisor** picks a second, stronger model Claude asks for advice at key moments: before it settles on an
 approach, when an error comes back, and before it says the task is done. **None** is picked; **Opus** or **Fable**
 (needs Fable access) adds Claude Code's `--advisor`, with Launchpad's rules for when to ask. Sonnet with an Opus advisor
 suits routine work, Opus with a Fable advisor hard work; each consultation uses more of your plan. A named profile keeps

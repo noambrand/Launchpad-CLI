@@ -38,12 +38,13 @@ const checked = (p, name) => { const r = p.radios(name).find(x => x.checked); re
 function pick(p, adv) { p.setRadio('flag-advisor', adv); p.ctx.updateFlagPreview(); }
 function launch(d, p) { p.el('path').value = d.work; p.ctx.ok(); assert.strictEqual(p.error(), ''); }
 
-test('UT_Advisor_Row (AV1): None, Opus, Fable (needs Fable access), None picked, under Effort and above Conversation, with a "?"', () => {
+test('UT_Advisor_Row (AV1): None, Opus, Fable (needs Fable access), None picked, under Advanced options in section 4, with a "?"', () => {
   const p = open(sandbox('row'));
   assert.deepStrictEqual(p.radios('flag-advisor').map(r => r.value), ['', 'opus', 'fable']);
   assert.strictEqual(checked(p, 'flag-advisor'), '');
-  const at = HTML.indexOf('name="flag-advisor"');
-  assert.ok(at > HTML.indexOf('name="flag-effort"') && at < HTML.indexOf('name="flag-conv"'), 'under Effort, above Conversation');
+  const at = BODY.indexOf('name="flag-advisor"');
+  assert.ok(at > BODY.indexOf('<span class="opt-num">4</span>') && at < BODY.indexOf('Quick options:</div>') && at > BODY.indexOf('id="advanced-body"'),
+    'under Advanced options, at the top of section 4');
   let last = BODY.indexOf('name="flag-advisor"') - 1;
   for (const l of ['None', 'Opus', 'Fable (needs Fable access)']) { const i = BODY.indexOf(l, last + 1); assert.ok(i > last, l + ' in order'); last = i; }
   assert.ok(p.el('advisor-lbl') && p.el('claude-advisor'), 'the row');

@@ -1,6 +1,6 @@
 # Requirements: the Advisor choice (a stronger model Claude asks for advice)
 
-*Feature files: the Advisor row, `pushAdvisor()` and the profile fields in `source/folder-picker.hta` (and the generated
+*Feature files: the Advisor row (Advanced options, section 4), `pushAdvisor()` and the profile fields in `source/folder-picker.hta` (and the generated
 `.html`), the advisor part of `:launch_claude` and the launch safety net in `source/claudecode-launchpad.bat`,
 `source/advisor-prompt.txt`, the installer. Tests: `UT_Picker_Advisor.js`, `UT_Launcher_Advisor.js`.*
 
@@ -16,7 +16,8 @@ profile can use that pairing: pick the model and the effort as today, and an adv
 
 ## Invariants
 
-- AV1. **The row.** For Claude, under Effort and above Conversation, **Advisor:** offers **None** (picked), **Opus**
+- AV1. **The row.** For Claude, under **Advanced options**, at the top of section 4 (Quick options and custom flags;
+  Noam, 2026-12-10: "ADVISER NEEDS TO BE UNDER ADVANCED OPTIONS"), **Advisor:** offers **None** (picked), **Opus**
   and **Fable (needs Fable access)**, with a "?" whose explanation says what the advisor does, that each consultation
   uses more of the plan (a Fable advisor bills to usage credits on some plans), the two usual pairings (Sonnet with an
   Opus advisor for routine work, Opus with a Fable advisor for hard work), that an advisor weaker than the model is
