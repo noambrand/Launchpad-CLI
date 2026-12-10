@@ -8,7 +8,7 @@
 
 <p align="center">
   <em>📹 Demo: pick a project and Claude Code works on your own files, in your language, several projects at once.
-  Full video with voice (1:58): <a href="https://github.com/noambrand/Launchpad-CLI/releases/download/v3.10.0/ClaudeCode_Launchpad_demo_3.10.0.mp4">download MP4 (8 MB)</a>.</em>
+  Full video with voice (2:10): <a href="https://github.com/noambrand/Launchpad-CLI/releases/download/v3.10.0/ClaudeCode_Launchpad_demo_3.10.0.mp4">download MP4 (9 MB)</a>.</em>
 </p>
 
 <p align="center">
