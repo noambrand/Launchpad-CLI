@@ -18,6 +18,14 @@ namespace LaunchpadPicker
         [STAThread]
         private static void Main(string[] args)
         {
+            // "--keep-awake <folder>": no window. Holds Windows awake while a Claude session asks for it
+            // (KeepAwake.cs, docs/REQUIREMENTS-keep-awake.md), then exits by itself.
+            if (args != null && args.Length >= 2 && args[0] == "--keep-awake")
+            {
+                KeepAwake.Run(args);
+                return;
+            }
+
             // Which page to host. Default is the folder picker, so existing
             // shortcuts that pass no argument keep working unchanged. A second
             // tool (the Windows Terminal icon fixer) is launched with its page

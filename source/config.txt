@@ -73,3 +73,7 @@ AUTO_CONTINUE_QUIET=
 # guards the clean limit-reset resume; a hard crash mid-edit is Claude's own
 # checkpointing, not this. Set false for a plain "continue".
 AUTO_CONTINUE_SAFE_RESUME=true
+# Keep the PC awake while Claude works or waits for its 5-hour limit to reset
+# (default true). Windows still sleeps when Claude finishes or waits for you, and
+# closing the lid or choosing Sleep still sleeps the PC. Set false to turn it off.
+KEEP_AWAKE=true
