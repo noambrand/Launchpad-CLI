@@ -889,6 +889,28 @@
     if (e && !customSetsEffort(custom)) parts.push("--effort " + e);
   }
 
+  // ---- Advisor row (docs/REQUIREMENTS-advisor.md) ----
+  // AV1: None (no flag), Opus or Fable. The launcher adds Launchpad's rules for when to ask (AV3).
+  var ADVISORS = { opus: 1, fable: 1 };
+  var ADVISOR_FLAG_RE = /(^|\s)--advisor\s+(\S+)/;
+  function currentAdvisor() {
+    var a = getRadioValue("flag-advisor");
+    return ADVISORS.hasOwnProperty(a) ? a : "";
+  }
+  // AV2: an advisor typed in Custom decides, so Claude never gets two.
+  function customSetsAdvisor(custom) {
+    return /(^|\s)--advisor(\s|=|$)/.test(custom);
+  }
+  // AV4: the row's own flag never shows in the Custom box when CLAUDE_FLAGS is read back.
+  function stripAdvisorFlags(s) {
+    return ("" + s).replace(/(^|\s)--advisor\s+\S+/g, " ");
+  }
+  // AV2: --advisor <model> right after the effort; nothing for None or when Custom sets one.
+  function pushAdvisor(parts, custom) {
+    var a = currentAdvisor();
+    if (a && !customSetsAdvisor(custom)) parts.push("--advisor " + a);
+  }
+
   function composeFlags() {
     var parts = [];
     var model = getRadioValue("flag-model");
@@ -897,8 +919,8 @@
     // EF2: the effort after the mode, as the rows read. Bypass permissions goes in the one-launch file, which the
     // launcher adds after config.txt's flags, so the effort comes first then, as the launch runs it (PM5).
     var bypassFirst = (currentMode() === "bypass" && !customSetsMode(custom));
-    if (!bypassFirst) { if (!customSetsMode(custom)) parts.push(MODE_FLAGS[currentMode()]); pushEffort(parts, custom); }
-    else { pushEffort(parts, custom); parts.push(MODE_FLAGS.bypass); }
+    if (!bypassFirst) { if (!customSetsMode(custom)) parts.push(MODE_FLAGS[currentMode()]); pushEffort(parts, custom); pushAdvisor(parts, custom); }
+    else { pushEffort(parts, custom); pushAdvisor(parts, custom); parts.push(MODE_FLAGS.bypass); }
     var conv = getRadioValue("flag-conv");
     if (conv) parts.push(conv);
     if (custom) parts.push(custom);
@@ -919,6 +941,7 @@
     var mode = currentMode();
     if (mode !== "bypass" && !customSetsMode(custom)) parts.push(MODE_FLAGS[mode]);
     pushEffort(parts, custom);   // EF5: right-click launches think as hard as the last picker launch
+    pushAdvisor(parts, custom);  // AV2: and use the last picker launch's advisor
     if (custom) parts.push(custom);
     return parts.join(" ");
   }
@@ -1049,6 +1072,9 @@
     // The Effort row's flag is the row's own too (EF7); the Default profile opens on Extra high (EF4).
     current = stripEffortFlags(current);
     setRadioValue("flag-effort", "xhigh");
+    // The Advisor row's flag is the row's own too (AV4); the Default profile opens on None.
+    current = stripAdvisorFlags(current);
+    setRadioValue("flag-advisor", "");
 
     // Whatever's left becomes the custom field
     current = current.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
@@ -1425,7 +1451,7 @@
         p.conv = "--resume";
         current = current.replace(/--resume/g, "");
       }
-      p.customFlags = stripEffortFlags(stripModeFlags(current)).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      p.customFlags = stripAdvisorFlags(stripEffortFlags(stripModeFlags(current))).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
     return p;
   }
@@ -1551,6 +1577,10 @@
     var keepEffort = currentEffort();
     if (target.name !== "Default" && keepEffort !== "xhigh") target.effort = keepEffort;
     else delete target.effort;
+    // AV4: a named profile keeps its advisor; the Default profile keeps none; None adds no field.
+    var keepAdvisor = currentAdvisor();
+    if (target.name !== "Default" && keepAdvisor) target.advisor = keepAdvisor;
+    else delete target.advisor;
     target.conv        = getRadioValue("flag-conv");
     target.customFlags = (document.getElementById("flag-custom").value || "").replace(/^\s+|\s+$/g, "");
     target.startupCmds = document.getElementById("startup-cmds").value || "";
@@ -1612,6 +1642,8 @@
       custom = custom.replace(EFFORT_FLAG_RE, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
     setRadioValue("flag-effort", effort);
+    // AV4: the Default profile opens on None; a named profile on its saved advisor.
+    setRadioValue("flag-advisor", (p.name !== "Default" && ADVISORS.hasOwnProperty(p.advisor)) ? p.advisor : "");
     document.getElementById("flag-custom").value  = custom;
     document.getElementById("startup-cmds").value = p.startupCmds || "";
     document.getElementById("env-vars").value     = p.envVars || "";
@@ -2454,6 +2486,7 @@
     showEl("claude-models", !other); showEl("claude-chips", !other);
     showEl("mode-lbl", !other); showEl("claude-mode", !other);   // the Mode row is Claude's (PM1)
     showEl("effort-lbl", !other); showEl("claude-effort", !other);   // so is the Effort row (EF1)
+    showEl("advisor-lbl", !other); showEl("claude-advisor", !other);   // and the Advisor row (AV1)
     // The conversation page reads Claude Code's own files: shown with Claude only (CP9).
     showEl("read-conv-btn", !other);
     for (k in LAUNCH_AGENTS) {
@@ -2770,16 +2803,26 @@
     </div>
   </div>
 
-  <button type="button" id="advanced-toggle" class="advanced-toggle" title="Click to expand: quick options and custom flags, sound alerts and voice, auto-continue, terminal color, startup slash commands, environment variables" onclick="toggleAdvanced()">
+  <button type="button" id="advanced-toggle" class="advanced-toggle" title="Click to expand: advisor, quick options and custom flags, sound alerts and voice, auto-continue, terminal color, startup slash commands, environment variables" onclick="toggleAdvanced()">
     <span class="arrow">▶</span>
     <span>Advanced options</span>
-    <span class="sub">— quick options, sounds and voice, auto-continue, terminal color, and more</span>
+    <span class="sub">— advisor, quick options, sounds and voice, auto-continue, terminal color, and more</span>
   </button>
   <div id="advanced-body" class="advanced-body">
 
   <div class="option" style="margin-top:12px">
     <div class="opt-label"><span class="opt-num">4</span> Quick options and custom flags (optional):</div>
     <div class="flag-grid">
+
+      <div class="lbl" id="advisor-lbl">Advisor:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-advisor')">?</button></div>
+      <div id="claude-advisor">
+        <div class="radio-row">
+          <label title="Launchpad adds no advisor"><input type="radio" name="flag-advisor" value="" onclick="updateFlagPreview()" checked /> None</label>
+          <label title="Claude asks Opus for advice at key moments"><input type="radio" name="flag-advisor" value="opus" onclick="updateFlagPreview()" /> Opus</label>
+          <label title="Claude asks Fable for advice at key moments; your account needs Fable access"><input type="radio" name="flag-advisor" value="fable" onclick="updateFlagPreview()" /> Fable (needs Fable access)</label>
+        </div>
+        <div class="flag-help" id="help-advisor" style="display:none">A second, stronger model Claude asks for advice at key moments: before it settles on an approach, when an error comes back, and before it says the task is done. Each time, the advisor reads the whole conversation, so it uses more of your plan (a Fable advisor bills to usage credits on some plans). Usual pairs: Sonnet with an Opus advisor for routine work, Opus with a Fable advisor for hard work. An advisor weaker than the model is skipped. With None, an advisor you set with /advisor inside Claude still applies.</div>
+      </div>
 
       <div class="lbl">Quick options:</div>
       <div><div class="chip-row" id="claude-chips">
