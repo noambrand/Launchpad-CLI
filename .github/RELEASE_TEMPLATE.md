@@ -1,4 +1,4 @@
-![ClaudeCode Launchpad CLI Demo](https://raw.githubusercontent.com/noambrand/launchpad-cli/main/assets/claudecode-launchpad_v2.6.9.gif)
+![ClaudeCode Launchpad CLI Demo](https://raw.githubusercontent.com/noambrand/launchpad-cli/main/assets/launchpad-demo.gif)
 
 ## Windows
 
