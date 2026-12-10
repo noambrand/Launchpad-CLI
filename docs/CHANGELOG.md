@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.13.0] - 2026-12-10
+
+### Added: the PC stays awake while Claude works or waits for its limit (Windows)
+
+While Claude works on a task, or waits for its 5-hour usage limit to reset, Windows doesn't go to sleep by its own
+timer, so a long task carries on and Claude Code continues by itself after the reset. When Claude finishes or waits for
+you, the PC sleeps as usual; closing the lid or choosing Sleep still sleeps it. It's on by default: **Advanced options**,
+section 6, **Keep the PC awake while Claude works or waits for its limit**, or `KEEP_AWAKE` in `config.txt`. The request
+comes from Launchpad's own signed program, with no window and no change to your power settings.
+
+### Added: keep your 5-hour windows running in the hours you pick (Windows, off by default)
+
+Tick **Keep my 5-hour windows running from [hour] to [hour]** in **Advanced options**, section 6. In those hours,
+whenever no 5-hour window is running, Launchpad sends Claude a one-word "hi" with Haiku so a window starts; when you
+sit down, part of a window has already passed and the next one comes sooner. Each "hi" uses a small part of your plan.
+A scheduled task of yours checks every 10 minutes while you're signed in; the PC has to be on and awake. The log is
+`window-keeper.log` in the Launchpad folder; untick the box to stop it.
+
 ## [3.12.0] - 2026-12-10
 
 ### Changed: Extra high effort and Continue last are picked when the picker opens

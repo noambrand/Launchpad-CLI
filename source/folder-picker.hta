@@ -2206,6 +2206,106 @@
     }
   }
 
+  // ---- Keep the PC awake (KEEP_AWAKE in config.txt; docs/REQUIREMENTS-keep-awake.md, KA7) ----
+  // On unless config.txt says KEEP_AWAKE=false. keep-awake.js (run by Claude Code's hooks) reads the same line.
+  function readKeepAwake() {
+    var content = readUtf8(configFile);
+    var m = content ? content.match(/^[ \t]*KEEP_AWAKE[ \t]*=(.*)$/m) : null;
+    var v = m ? m[1].replace(/^\s+|\s+$/g, "").toLowerCase() : "true";
+    return (v === "false") ? "false" : "true";
+  }
+
+  function writeKeepAwakeToConfig(val) {
+    var content = readUtf8(configFile);
+    if (!content) return;
+    if (/^[ \t]*KEEP_AWAKE[ \t]*=.*$/m.test(content)) {
+      content = content.replace(/^[ \t]*KEEP_AWAKE[ \t]*=.*$/m, "KEEP_AWAKE=" + val);
+    } else {
+      var nl = (content.indexOf("\r\n") >= 0) ? "\r\n" : "\n";
+      if (content.length && content.charAt(content.length - 1) !== "\n") content += nl;
+      content += "KEEP_AWAKE=" + val + nl;
+    }
+    writeUtf8NoBom(configFile, content);
+  }
+
+  function onKeepAwakeToggle() {
+    var cb = document.getElementById("keep-awake");
+    var val = (cb && cb.checked) ? "true" : "false";
+    try { writeKeepAwakeToConfig(val); } catch (e) {}
+    var s = document.getElementById("keepawake-status");
+    if (s) {
+      s.className = "status saved";
+      s.innerText = (val === "true") ? "✓ on" : "✓ off";
+      try { setTimeout(function () { try { s.innerText = ""; s.className = "status"; } catch (_) {} }, 1600); } catch (_) {}
+    }
+  }
+
+  // ---- Window keeper (WINDOW_KEEPER, WINDOW_KEEPER_HOURS in config.txt; docs/REQUIREMENTS-window-keeper.md, WK1) ----
+  // Off by default, 00:00 to 08:00 until changed. The tick adds or removes the scheduled task through
+  // configure-window-keeper.js; window-keeper.js reads the same lines at every check.
+  function readConfigValue(key, dflt) {
+    var content = readUtf8(configFile);
+    var m = content ? content.match(new RegExp("^[ \\t]*" + key + "[ \\t]*=(.*)$", "m")) : null;
+    return m ? m[1].replace(/^\s+|\s+$/g, "") : dflt;
+  }
+
+  function writeConfigValue(key, val) {
+    var content = readUtf8(configFile);
+    if (!content) return;
+    var re = new RegExp("^[ \\t]*" + key + "[ \\t]*=.*$", "m");
+    if (re.test(content)) {
+      content = content.replace(re, key + "=" + val);
+    } else {
+      var nl = (content.indexOf("\r\n") >= 0) ? "\r\n" : "\n";
+      if (content.length && content.charAt(content.length - 1) !== "\n") content += nl;
+      content += key + "=" + val + nl;
+    }
+    writeUtf8NoBom(configFile, content);
+  }
+
+  function windowKeeperHours() {
+    var m = /^(\d\d):00-(\d\d):00$/.exec(readConfigValue("WINDOW_KEEPER_HOURS", ""));
+    if (m && +m[1] < 24 && +m[2] < 24) return [m[1] + ":00", m[2] + ":00"];
+    return ["00:00", "08:00"];
+  }
+
+  function applyWindowKeeperToUI() {
+    var cb = document.getElementById("window-keeper");
+    if (cb) cb.checked = (readConfigValue("WINDOW_KEEPER", "false").toLowerCase() === "true");
+    var h = windowKeeperHours();
+    var f = document.getElementById("wk-from"), t = document.getElementById("wk-to");
+    if (f) f.value = h[0];
+    if (t) t.value = h[1];
+  }
+
+  function flashWindowKeeperStatus(msg) {
+    var s = document.getElementById("windowkeeper-status");
+    if (!s) return;
+    s.className = "status saved";
+    s.innerText = msg;
+    try { setTimeout(function () { try { s.innerText = ""; s.className = "status"; } catch (_) {} }, 1600); } catch (_) {}
+  }
+
+  function onWindowKeeperHours() {
+    var f = document.getElementById("wk-from"), t = document.getElementById("wk-to");
+    try { writeConfigValue("WINDOW_KEEPER_HOURS", (f ? f.value : "00:00") + "-" + (t ? t.value : "08:00")); } catch (e) {}
+    flashWindowKeeperStatus("\u2713 saved");
+  }
+
+  function onWindowKeeperToggle() {
+    var cb = document.getElementById("window-keeper");
+    var on = !!(cb && cb.checked);
+    try {
+      writeConfigValue("WINDOW_KEEPER", on ? "true" : "false");
+      if (on && readConfigValue("WINDOW_KEEPER_HOURS", "") === "") onWindowKeeperHours();
+    } catch (e) {}
+    try {
+      var js = installDir + "\\configure-window-keeper.js";
+      if (fso.FileExists(js)) wshShell.Run("node \"" + js + "\" " + (on ? "on" : "off"), 0, false);
+    } catch (e) {}
+    flashWindowKeeperStatus(on ? "\u2713 on" : "\u2713 off");
+  }
+
   function flashColorStatus(msg) {
     var s = document.getElementById("color-status");
     if (!s) return;
@@ -2579,6 +2679,8 @@
       applySoundConfigToUI();
       applyColorToUI(readTerminalColor());
       applyAutoContinueToUI(readAutoContinue());
+      try { var ka = document.getElementById("keep-awake"); if (ka) ka.checked = (readKeepAwake() === "true"); } catch (_) {}
+      try { applyWindowKeeperToUI(); } catch (_) {}
       autoSizeToContent();
       var p = document.getElementById("path");
       if (p && p.focus) p.focus();
@@ -2806,10 +2908,19 @@
   <div class="option" style="margin-top:12px">
     <div class="opt-label"><span class="opt-num">6</span> ⏳ Auto-continue when limit resets:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-autocontinue')">?</button></div>
     <div class="check-row">
+      <label title="While Claude works, or waits for its 5-hour limit to reset, Windows doesn't go to sleep by itself, so Claude Code carries on after the reset. Closing the lid or choosing Sleep still sleeps the PC."><input type="checkbox" id="keep-awake" checked onclick="onKeepAwakeToggle()" /> Keep the PC awake while Claude works or waits for its limit</label>
+      <span class="status" id="keepawake-status" style="margin-left:10px;"></span>
+    </div>
+    <div class="check-row">
+      <label title="In the hours you pick, whenever no 5-hour window is running, Launchpad sends Claude a one-word &quot;hi&quot; with Haiku so a window starts. Each &quot;hi&quot; uses a small part of your plan. The PC has to be on and awake then."><input type="checkbox" id="window-keeper" onclick="onWindowKeeperToggle()" /> Keep my 5-hour windows running from</label>
+      <select id="wk-from" onchange="onWindowKeeperHours()"><option value="00:00">00:00</option><option value="01:00">01:00</option><option value="02:00">02:00</option><option value="03:00">03:00</option><option value="04:00">04:00</option><option value="05:00">05:00</option><option value="06:00">06:00</option><option value="07:00">07:00</option><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option><option value="23:00">23:00</option></select> to <select id="wk-to" onchange="onWindowKeeperHours()"><option value="00:00">00:00</option><option value="01:00">01:00</option><option value="02:00">02:00</option><option value="03:00">03:00</option><option value="04:00">04:00</option><option value="05:00">05:00</option><option value="06:00">06:00</option><option value="07:00">07:00</option><option value="08:00">08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option><option value="11:00">11:00</option><option value="12:00">12:00</option><option value="13:00">13:00</option><option value="14:00">14:00</option><option value="15:00">15:00</option><option value="16:00">16:00</option><option value="17:00">17:00</option><option value="18:00">18:00</option><option value="19:00">19:00</option><option value="20:00">20:00</option><option value="21:00">21:00</option><option value="22:00">22:00</option><option value="23:00">23:00</option></select>
+      <span class="status" id="windowkeeper-status" style="margin-left:10px;"></span>
+    </div>
+    <div class="check-row">
       <label title="When the 5-hour usage limit resets, a background watcher focuses this tab and types &quot;continue&quot; once so work resumes on its own. Needs the PC awake and the tab still open. CAUTION: it can't see the screen — if a permission prompt is showing at reset time the keystrokes land there; &quot;Auto-accept file edits&quot; above helps but only for file-edit prompts (a command or tool prompt still gets the keys). It does not bypass the limit; use at your own risk."><input type="checkbox" id="auto-continue" onclick="onAutoContinueToggle()" /> Auto-type <b>continue</b> after the 5-hour limit resets</label>
       <span class="status" id="autocontinue-status" style="margin-left:10px;"></span>
     </div>
-    <div class="flag-help" id="help-autocontinue" style="display:none">Off by default. Resumes idle work unattended once the limit's real reset time passes (it does <b>not</b> bypass the limit). Requires the PC awake and this tab still open. Because the watcher can't read the screen, <b>Auto-accept file edits</b> helps, but it only auto-accepts file-edit prompts, so a pending command or tool prompt still gets the keystrokes. May spend quota on unwanted work, so use at your own risk.</div>
+    <div class="flag-help" id="help-autocontinue" style="display:none"><b>Keep the PC awake</b> (on by default): while Claude works, or waits for its 5-hour limit to reset, Windows doesn't go to sleep by itself, so Claude Code carries on by itself after the reset. When Claude finishes or waits for you, the PC sleeps as usual. Closing the lid or choosing Sleep still sleeps the PC.<br><b>Keep my 5-hour windows running</b> (off by default): in the hours you pick, whenever no 5-hour window is running, Launchpad sends Claude a one-word &quot;hi&quot; with Haiku, the smallest model, so a window starts. When you sit down, part of a window has already passed, so the next one comes sooner. Each &quot;hi&quot; uses a small part of your plan. The PC has to be on and awake in those hours, and plugged in if it is a laptop.<br><b>Auto-type continue</b> (off by default): resumes idle work unattended once the limit's real reset time passes (it does <b>not</b> bypass the limit). Requires the PC awake and this tab still open. Because the watcher can't read the screen, <b>Auto-accept file edits</b> helps, but it only auto-accepts file-edit prompts, so a pending command or tool prompt still gets the keystrokes. May spend quota on unwanted work, so use at your own risk.</div>
   </div>
 
   <div class="option" style="margin-top:12px">

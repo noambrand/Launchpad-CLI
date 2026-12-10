@@ -68,11 +68,11 @@ test('UT_InstallerNodeExe_EveryUserCalls: each section that runs Node finds it w
     const c = un.lastIndexOf('    Call un.ResolveNodeExe\n', at);
     assert.ok(at > 0 && c > un.lastIndexOf('${If} ${FileExists} "$INSTDIR\\kivun-', at), tool + ': called in its own If');
   }
-  // Ten calls in all: four agent sections, the Codex add-on (on and off), the old-folder move, the uninstaller's
-  // three (Codex, Copilot, Claude's tab bell: REQUIREMENTS-tab-alerts TA2; count changed 2 -> 3 with Noam's yes,
-  // 2026-12-01).
+  // Eleven calls in all: four agent sections, the Codex add-on (on and off), the old-folder move, the uninstaller's
+  // four (Codex, Copilot, Claude's tab bell: REQUIREMENTS-tab-alerts TA2, count 2 -> 3 with Noam's yes, 2026-12-01;
+  // the keep-awake hooks: REQUIREMENTS-keep-awake KA8, count 3 -> 4 with Noam's unlock, 2026-12-10).
   assert.strictEqual((NSI.match(/^\s*Call ResolveNodeExe$/gm) || []).length, 7);
-  assert.strictEqual((NSI.match(/^\s*Call un\.ResolveNodeExe$/gm) || []).length, 3);
+  assert.strictEqual((NSI.match(/^\s*Call un\.ResolveNodeExe$/gm) || []).length, 4);
 });
 
 test('UT_InstallerNodeExe_Order: fixed folders, then PATH read by the installer itself, then "node"; $0-$3 kept', () => {

@@ -73,3 +73,13 @@ AUTO_CONTINUE_QUIET=
 # guards the clean limit-reset resume; a hard crash mid-edit is Claude's own
 # checkpointing, not this. Set false for a plain "continue".
 AUTO_CONTINUE_SAFE_RESUME=true
+# Keep the PC awake while Claude works or waits for its 5-hour limit to reset
+# (default true). Windows still sleeps when Claude finishes or waits for you, and
+# closing the lid or choosing Sleep still sleeps the PC. Set false to turn it off.
+KEEP_AWAKE=true
+# Keep the 5-hour windows running (default false). In the hours below (local time,
+# HH:MM-HH:MM, may cross midnight; the same on both sides = all day), whenever no
+# 5-hour window runs, send Claude a one-word "hi" with Haiku so one starts. Each "hi"
+# uses a small part of your plan. Set it in the picker: Advanced options, section 6.
+WINDOW_KEEPER=false
+WINDOW_KEEPER_HOURS=00:00-08:00

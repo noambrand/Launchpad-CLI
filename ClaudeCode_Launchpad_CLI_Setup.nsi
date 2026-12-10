@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.12.0"
+!define PRODUCT_VERSION "3.13.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.12.0.0"
+VIProductVersion "3.13.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.12.0.0"
+VIAddVersionKey "FileVersion" "3.13.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -513,6 +513,13 @@ Section "!Core Components (Required)" SecCore
   File "source\configure-fast-updates.js"
   ; v3.9.0: the tab that needs you shows it (docs\REQUIREMENTS-tab-alerts.md).
   File "source\configure-tab-alerts.js"
+  ; v3.13.0: keep the PC awake while Claude works or waits for its limit (docs\REQUIREMENTS-keep-awake.md).
+  ; The hooks run keep-awake.js; the request itself comes from LaunchpadPicker.exe --keep-awake.
+  File "source\keep-awake.js"
+  File "source\configure-keep-awake.js"
+  ; v3.13.0: keep the 5-hour windows running in the hours the person picks (docs\REQUIREMENTS-window-keeper.md).
+  File "source\window-keeper.js"
+  File "source\configure-window-keeper.js"
   ; v3.3.0: Codex setup, launch and uninstall (Node built-ins only).
   File "source\configure-codex.js"
   ; v3.4.0: GitHub Copilot CLI setup and launch, and the script its sound hooks call.
@@ -684,6 +691,13 @@ Section "!Core Components (Required)" SecCore
   FileWrite $0 "# Safe resume (default true): before resuming, ask Claude to re-check git/file$\r$\n"
   FileWrite $0 "# state so a half-applied edit is reconciled, not duplicated. false = bare continue.$\r$\n"
   FileWrite $0 "AUTO_CONTINUE_SAFE_RESUME=true$\r$\n"
+  FileWrite $0 "# Keep the PC awake while Claude works or waits for its 5-hour limit to reset$\r$\n"
+  FileWrite $0 "# (default true). Closing the lid or choosing Sleep still sleeps the PC.$\r$\n"
+  FileWrite $0 "KEEP_AWAKE=true$\r$\n"
+  FileWrite $0 "# Keep the 5-hour windows running (default false): in the hours below, when no window$\r$\n"
+  FileWrite $0 "# runs, send Claude a one-word hi with Haiku so one starts. Set it in the picker.$\r$\n"
+  FileWrite $0 "WINDOW_KEEPER=false$\r$\n"
+  FileWrite $0 "WINDOW_KEEPER_HOURS=00:00-08:00$\r$\n"
 
   FileClose $0
   ${EndIf}
@@ -914,6 +928,17 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "The tab where Claude waits for you shows a bell"
   ${Else}
     DetailPrint "WARNING: Could not set the tab bell (exit code: $0)"
+  ${EndIf}
+
+  ; v3.13.0: keep the PC awake while Claude works or waits for its limit (docs\REQUIREMENTS-keep-awake.md).
+  ; Adds Launchpad's keep-awake hooks to Claude Code's settings; every other setting stays.
+  DetailPrint "Keeping the PC awake while Claude works..."
+  nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-keep-awake.js" install'
+  Pop $0
+  ${If} $0 == 0
+    DetailPrint "The PC stays awake while Claude works or waits for its limit"
+  ${Else}
+    DetailPrint "WARNING: Could not add the keep-awake hooks (exit code: $0)"
   ${EndIf}
 
   ; Register the bundled plugins folder with Claude Code and turn on rtl-terminal.
@@ -1606,6 +1631,18 @@ Section "Uninstall"
   ${If} ${FileExists} "$INSTDIR\kivun-claude-bell.json"
     Call un.ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-tab-alerts.js" uninstall'
+    Pop $0
+  ${EndIf}
+
+  ; v3.13.0: remove the window keeper's scheduled task (docs\REQUIREMENTS-window-keeper.md, WK8). No task: nothing happens.
+  nsExec::ExecToLog '"$SYSDIR\schtasks.exe" /Delete /TN "ClaudeCode Launchpad\Window keeper" /F'
+  Pop $0
+
+  ; v3.13.0: take Launchpad's keep-awake hooks out of Claude Code's settings before the script they call
+  ; is deleted. A failure doesn't stop the uninstall: the hook then finds no file and does nothing.
+  ${If} ${FileExists} "$INSTDIR\configure-keep-awake.js"
+    Call un.ResolveNodeExe
+    nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-keep-awake.js" uninstall'
     Pop $0
   ${EndIf}
 
