@@ -340,6 +340,8 @@ TERMINAL_COLOR=kivun          # kivun / dark / black / white / default, or a hex
 CLAUDE_FLAGS=                 # e.g. --continue
 AUTO_CONTINUE=false           # auto-type "continue" when the 5-hour limit resets (see below)
 KEEP_AWAKE=true               # Windows: the PC stays awake while Claude works or waits for its limit (see below)
+WINDOW_KEEPER=false           # Windows: keep the 5-hour windows running in the hours below (see below)
+WINDOW_KEEPER_HOURS=00:00-08:00
 AGENT=                        # empty = Claude Code, codex = Codex, copilot = GitHub Copilot, antigravity = Antigravity (set by the installer)
 CODEX_FLAGS=                  # Codex options for every Codex launch, e.g. --search
 COPILOT_FLAGS=                # Copilot options for every Copilot launch, e.g. --add-dir C:\docs
@@ -358,7 +360,14 @@ that sleep, Claude Code shows `Press enter to continue` and waits for you.
 its 5-hour limit to reset, Windows doesn't go to sleep by its own timer; when Claude finishes or waits
 for you, the PC sleeps as usual. Closing the lid or choosing Sleep still sleeps the PC. Turn it off with
 **Keep the PC awake while Claude works or waits for its limit** (folder picker → **Advanced options**,
-section 6) or `KEEP_AWAKE=false` in `config.txt`. Anthropic's page
+section 6) or `KEEP_AWAKE=false` in `config.txt`.
+
+**Keep my 5-hour windows running** (Windows, off by default). In the hours you pick (folder picker →
+**Advanced options**, section 6), whenever no 5-hour window is running, Launchpad sends Claude a one-word
+"hi" with Haiku so a window starts: when you sit down, part of a window has already passed and the next one
+comes sooner. Each "hi" uses a small part of your plan. A scheduled task of yours checks every 10 minutes
+while you're signed in; the PC has to be on and awake, and Windows doesn't start it on battery. The log is
+`%LOCALAPPDATA%\LaunchpadAI\window-keeper.log`; untick the box to stop it. Anthropic's page
 [Wait for a usage limit to reset](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset)
 has the details.
 
