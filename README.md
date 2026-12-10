@@ -73,10 +73,10 @@
 ### Here's the picker you'll get
 
 <p align="center">
-  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker (v3.10.0): saved profiles at the top, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, the model, conversation and Mode choices (Auto, Manual, Plan first, Auto-accept file edits, Skip all permission checks), an Advanced options toggle, and the Launch button" width="780">
+  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker (v3.11.0): saved profiles at the top, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, the Model, Mode (Auto, Manual, Plan, Accept edits, Bypass permissions), Effort (Low to Max, or Default) and Conversation choices, an Advanced options toggle, and the Launch button" width="780">
 </p>
 
-The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), pick how much Claude may do without asking (**Mode**: Auto, Manual, Plan first, Auto-accept file edits, or Skip all permission checks for one launch), tap chips for common options (Respond in Hebrew, High effort, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
+The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), how much Claude may do without asking (**Mode**: Auto, Manual, Plan, Accept edits, or Bypass permissions for one launch) and how hard it thinks (**Effort**: Low, Medium, High, Extra high, Max, or Default, the level saved with `/effort`), tap chips for common options (Respond in Hebrew, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
 
 **Several projects at once:** click **Open several...** next to the profiles, tick the ones you work on, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, in the order of the chips, exactly as it opens alone: its agent, folder, model, conversation choice, flags, startup text and environment. Everything is checked first (a missing folder, an agent that isn't installed, the same folder twice), and nothing opens until it all checks out.
 
@@ -384,7 +384,7 @@ AUTO_CONTINUE_SAFE_RESUME=true # re-check git/file state before resuming (see Mi
 - **It briefly steals focus at reset time** to type `continue`. If you happen to be typing in
   another app at that exact moment, the word may land there. At 3am this is theoretical.
 - **It can't see the screen.** If a permission prompt is showing at reset time, the keystrokes
-  land in that prompt. **Mode: Auto** answers most of them by itself; **Auto-accept file edits**
+  land in that prompt. **Mode: Auto** answers most of them by itself; **Accept edits**
   (`--permission-mode acceptEdits`) only auto-accepts *file-edit* prompts, so a pending command or tool
   prompt still gets the keys.
 - **It focuses by the project's folder-name title, not an exact tab.** With several projects open
