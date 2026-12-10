@@ -411,15 +411,18 @@ REM interactive session) and reopen a FRESH session with the resume flag
 REM stripped, so the user lands in a working session instead of a vanished tab.
 REM The retry runs at most once; a real session the user worked in and quit
 REM lasts longer than the 10-second guard and is never retried.
-set "LR_FLAGS=!FINAL_FLAGS!"
 call :launch_with_resume_net
 
 REM Advisor safety net (docs/REQUIREMENTS-advisor.md, AV5): a launch with --advisor that still ended with an
 REM error within 10 seconds (for example Fable without Fable access: Claude Code exits at launch) starts once
 REM more without the advisor and its rules, keeping the conversation choice. The picker only writes the
-REM aliases below; an advisor typed in Custom under another name isn't removed.
+REM aliases below; an advisor typed in Custom under another name isn't removed. Nothing here is set before
+REM a launch without an advisor, so such a launch runs exactly as before.
 set "_T= !FINAL_FLAGS! "
-if defined CC_FAST if not "!_T: --advisor =!"=="!_T!" (
+set "HAS_ADV="
+if not "!_T: --advisor =!"=="!_T!" set "HAS_ADV=1"
+set "_T="
+if defined HAS_ADV if not "!CC_RC!"=="0" if !CC_ELAPSED! lss 10 (
     set "NOADV_FLAGS=!FINAL_FLAGS!"
     set "NOADV_FLAGS=!NOADV_FLAGS:--advisor fable=!"
     set "NOADV_FLAGS=!NOADV_FLAGS:--advisor opus=!"
@@ -433,7 +436,6 @@ if defined CC_FAST if not "!_T: --advisor =!"=="!_T!" (
     echo ===============================================
     echo.
     set "FINAL_FLAGS=!NOADV_FLAGS!"
-    set "LR_FLAGS=!NOADV_FLAGS!"
     call :launch_with_resume_net
 )
 
@@ -479,16 +481,21 @@ endlocal & set "BG_RGB=%R%;%G%;%B%" & set "FG_RGB=%FGV%"
 exit /b
 
 :launch_with_resume_net
-REM Starts Claude with !LR_FLAGS!. If it ends with an error within 10 seconds and the flags resume a
+REM Starts Claude with !FINAL_FLAGS!. If it ends with an error within 10 seconds and the flags resume a
 REM conversation, starts it once more without the resume flags (v2.7.6, see above). Strips the long-form
 REM resume flags by literal substring replacement, which keeps quoted flags (e.g. --append-system-prompt
-REM "respond in Hebrew") whole; the picker and config presets only emit the long forms. Sets CC_FAST when
-REM the last start ended with an error within 10 seconds.
+REM "respond in Hebrew") whole; the picker and config presets only emit the long forms. Leaves CC_RC and
+REM CC_ELAPSED for the last start, for the advisor safety net.
 set "RESUMING="
-echo " !LR_FLAGS! " | findstr /i /r /c:" --continue " /c:" -c " /c:" --resume " /c:" -r " >nul 2>&1 && set "RESUMING=1"
-call :timed_launch
-if defined RESUMING if defined CC_FAST (
-    set "FRESH_FLAGS=!LR_FLAGS!"
+echo " !FINAL_FLAGS! " | findstr /i /r /c:" --continue " /c:" -c " /c:" --resume " /c:" -r " >nul 2>&1 && set "RESUMING=1"
+call :now_seconds CC_T0
+call :launch_claude "!FINAL_FLAGS!"
+set "CC_RC=!ERRORLEVEL!"
+call :now_seconds CC_T1
+set /a "CC_ELAPSED=CC_T1-CC_T0"
+if !CC_ELAPSED! lss 0 set /a "CC_ELAPSED+=86400"
+if defined RESUMING if not "!CC_RC!"=="0" if !CC_ELAPSED! lss 10 (
+    set "FRESH_FLAGS=!FINAL_FLAGS!"
     set "FRESH_FLAGS=!FRESH_FLAGS:--continue=!"
     set "FRESH_FLAGS=!FRESH_FLAGS:--resume=!"
     echo.
@@ -497,21 +504,13 @@ if defined RESUMING if defined CC_FAST (
     echo  Starting a fresh Claude session instead...
     echo ===============================================
     echo.
-    set "LR_FLAGS=!FRESH_FLAGS!"
-    call :timed_launch
+    call :now_seconds CC_T0
+    call :launch_claude "!FRESH_FLAGS!"
+    set "CC_RC=!ERRORLEVEL!"
+    call :now_seconds CC_T1
+    set /a "CC_ELAPSED=CC_T1-CC_T0"
+    if !CC_ELAPSED! lss 0 set /a "CC_ELAPSED+=86400"
 )
-exit /b 0
-
-:timed_launch
-REM Starts Claude with !LR_FLAGS! and sets CC_FAST when it ended with an error within 10 seconds.
-call :now_seconds CC_T0
-call :launch_claude "!LR_FLAGS!"
-set "CC_RC=!ERRORLEVEL!"
-call :now_seconds CC_T1
-set /a "CC_ELAPSED=CC_T1-CC_T0"
-if !CC_ELAPSED! lss 0 set /a "CC_ELAPSED+=86400"
-set "CC_FAST="
-if not "!CC_RC!"=="0" if !CC_ELAPSED! lss 10 set "CC_FAST=1"
 exit /b 0
 
 :launch_claude
@@ -522,10 +521,17 @@ set "_FLAGS=%~1"
 set "_ADV_RULES="
 set "_T= !_FLAGS! "
 if not "!_T: --advisor =!"=="!_T!" if exist "!SCRIPT_DIR!advisor-prompt.txt" set "_ADV_RULES=--append-system-prompt-file "!SCRIPT_DIR!advisor-prompt.txt""
-if defined LANG_PROMPT (
-    claude !_FLAGS! !_ADV_RULES! --append-system-prompt "!LANG_PROMPT!"
+set "_T="
+if defined _ADV_RULES (
+    if defined LANG_PROMPT (
+        claude !_FLAGS! !_ADV_RULES! --append-system-prompt "!LANG_PROMPT!"
+    ) else (
+        claude !_FLAGS! !_ADV_RULES!
+    )
+) else if defined LANG_PROMPT (
+    claude !_FLAGS! --append-system-prompt "!LANG_PROMPT!"
 ) else (
-    claude !_FLAGS! !_ADV_RULES!
+    claude !_FLAGS!
 )
 exit /b !ERRORLEVEL!
 
