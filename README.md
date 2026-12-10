@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <img src="assets/claudecode-launchpad_v2.6.9.gif" width="700" alt="ClaudeCode Launchpad CLI in action - installer wizard, terminal launch, status bar">
+  <img src="assets/launchpad-demo.gif" width="700" alt="ClaudeCode Launchpad CLI in action: pick a project, Claude Code works on real files, several projects in tabs, voice alerts, right-click any folder, one installer">
 </p>
 
 <p align="center">
-  <em>📹 Demo: ClaudeCode Launchpad CLI, one-click install, folder picker, and launch.
-  Full video (1:56): <a href="https://github.com/noambrand/launchpad-cli/releases/download/v2.6.9/claudecode-launchpad_v2.6.9.mp4">download MP4 (2.2 MB)</a>.</em>
+  <em>📹 Demo: pick a project and Claude Code works on your own files, in your language, several projects at once.
+  Full video with voice (1:58): <a href="https://github.com/noambrand/Launchpad-CLI/releases/download/v3.10.0/ClaudeCode_Launchpad_demo_3.10.0.mp4">download MP4 (8 MB)</a>.</em>
 </p>
 
 <p align="center">
