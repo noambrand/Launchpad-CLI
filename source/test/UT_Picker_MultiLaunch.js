@@ -172,7 +172,9 @@ test('UT_Picker_MultiLaunch_SingleUnchanged (ML5): with Open several off, Launch
   const o = open('single', FOUR);
   o.p.ctx.ok();
   assert.strictEqual(o.read('kivun-workdir.txt'), path.join(o.work, 'a'));
-  assert.ok(!o.has('kivun-claude-flags.txt'), 'a single launch with no conversation choice left a flags file');
+  // Claude opens on Continue last (docs/REQUIREMENTS-conversation-default.md CD1, CD2; Noam 2026-12-10), so a single
+  // launch writes the one-launch file with --continue; it is still one launch of one folder.
+  assert.strictEqual(o.read('kivun-claude-flags.txt'), '--continue', 'the conversation default goes in the one-launch file');
   assert.strictEqual(o.readfiles(), 1);
   assert.strictEqual(o.p.state.closed, true);
 });

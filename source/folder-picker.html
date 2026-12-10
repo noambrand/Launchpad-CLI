@@ -9,7 +9,7 @@
   CLAUDE_FLAGS line + emits a separate kivun-claude-startcmd.txt
   for the bash launcher to type into the running Claude session.
 
-  Effort row (docs/REQUIREMENTS-effort.md, Noam 2026-12-10): Low ... Max -> --effort; Default (picked, last) sends none.
+  Effort row (docs/REQUIREMENTS-effort.md, Noam 2026-12-10): Low ... Max -> --effort, Extra high picked.
   Mode row (docs/REQUIREMENTS-permission-mode.md, Noam 2026-12-07): Auto
   by default, then Manual, Plan, Accept edits and Bypass
   permissions. The last one (--dangerously-skip-permissions) is per
@@ -222,6 +222,21 @@
     color: #707070;
     margin-top: 2px;
   }
+  /* Explanations sit behind a small "?" (docs/REQUIREMENTS-help-toggles.md, HT1). */
+  .help-q {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; min-width: 0; padding: 0; margin: 0 0 0 6px;
+    border-radius: 50%; border: 1px solid #9aa4b2; background: #fff; color: #4a5563;
+    font-size: 11px; font-weight: 600; line-height: 1; cursor: pointer; vertical-align: middle;
+  }
+  .help-q:hover, .help-q[aria-expanded="true"] { border-color: #1a73e8; color: #1a73e8; background: #e8f0fe; }
+  .help-q:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+  .help-line { display: flex; align-items: center; gap: 0; }
+  .help-line input[type=text] { flex: 1; }
+  /* The Save folder button beside the path box (docs/REQUIREMENTS-profile-folder.md, PF2). */
+  .path-row { display: flex; align-items: center; gap: 8px; }
+  .path-row input[type=text] { flex: 1; }
+  .path-row .save-folder { white-space: nowrap; }
   .flag-tip {
     font-size: 12px;
     color: #404040;
@@ -705,6 +720,43 @@
   function clearError() { document.getElementById("err").innerText = ""; }
   function showError(msg) { document.getElementById("err").innerText = msg; }
 
+  // HT1-HT4 (docs/REQUIREMENTS-help-toggles.md): a "?" shows or hides the explanation it names.
+  function toggleHelp(btn, id) {
+    var e = document.getElementById(id);
+    if (!e) return;
+    var open = (e.style.display === "none");
+    e.style.display = open ? "block" : "none";
+    try { if (btn && btn.setAttribute) btn.setAttribute("aria-expanded", open ? "true" : "false"); } catch (_) {}
+    try { autoSizeToContent(); } catch (_) {}
+  }
+
+  // ---- A project's folder changes only when saved (docs/REQUIREMENTS-profile-folder.md) ----
+  // PF2: the same folder whatever the case, the surrounding spaces and quotes, or a trailing backslash.
+  function normFolder(s) {
+    return ("" + (s || "")).replace(/^\s+|\s+$/g, "").replace(/^"+|"+$/g, "").replace(/\\+$/, "").toLowerCase();
+  }
+  function pathBoxValue() {
+    return (document.getElementById("path").value || "").replace(/^\s+|\s+$/g, "").replace(/^"+|"+$/g, "");
+  }
+  function updateFolderSaveButton() {
+    var b = document.getElementById("save-folder-btn");
+    if (!b) return;
+    var p = null;
+    try { p = getActiveProfile(); } catch (_) {}
+    var show = !!p && !multiMode && p.name !== "Default" && pathBoxValue() !== "" &&
+               normFolder(pathBoxValue()) !== normFolder(p.folder);
+    b.style.display = show ? "" : "none";
+  }
+  function saveFolderToProfile() {
+    clearError();
+    var p = getActiveProfile();
+    if (!p || p.name === "Default") return;
+    p.folder = pathBoxValue();
+    saveProfiles();
+    flashStatus("saved");
+    updateFolderSaveButton();
+  }
+
   function browseFolder() {
     clearError();
     var startPath = wshShell.ExpandEnvironmentStrings("%USERPROFILE%");
@@ -713,6 +765,7 @@
     if (folder != null) {
       document.getElementById("path").value = folder.Self.Path;
       document.getElementById("path").focus();
+      updateFolderSaveButton();   // PF2: a browsed folder is not saved until the person saves it
     }
   }
 
@@ -815,12 +868,12 @@
   }
 
   // ---- Effort row (docs/REQUIREMENTS-effort.md) ----
-  // EF1: the five levels Claude Code takes (claude --help, 2.1.341); "" is Default (no flag).
+  // EF1: the five levels Claude Code takes (claude --help, 2.1.341); Extra high is picked.
   var EFFORT_LEVELS = { low: 1, medium: 1, high: 1, xhigh: 1, max: 1 };
   var EFFORT_FLAG_RE = /(^|\s)--effort\s+(\S+)/;
   function currentEffort() {
     var e = getRadioValue("flag-effort");
-    return EFFORT_LEVELS.hasOwnProperty(e) ? e : "";
+    return EFFORT_LEVELS.hasOwnProperty(e) ? e : "xhigh";
   }
   // EF3: an effort typed in Custom decides, so Claude never gets two.
   function customSetsEffort(custom) {
@@ -830,7 +883,7 @@
   function stripEffortFlags(s) {
     return ("" + s).replace(/(^|\s)--effort\s+\S+/g, " ");
   }
-  // EF2: --effort <level> after the mode; nothing for Default or when Custom sets one.
+  // EF2: --effort <level> after the mode; nothing when Custom sets one.
   function pushEffort(parts, custom) {
     var e = currentEffort();
     if (e && !customSetsEffort(custom)) parts.push("--effort " + e);
@@ -841,8 +894,11 @@
     var model = getRadioValue("flag-model");
     if (model) parts.push("--model " + model);
     var custom = customText();
-    if (!customSetsMode(custom)) parts.push(MODE_FLAGS[currentMode()]);
-    pushEffort(parts, custom);   // EF2: after the mode, as the rows read
+    // EF2: the effort after the mode, as the rows read. Bypass permissions goes in the one-launch file, which the
+    // launcher adds after config.txt's flags, so the effort comes first then, as the launch runs it (PM5).
+    var bypassFirst = (currentMode() === "bypass" && !customSetsMode(custom));
+    if (!bypassFirst) { if (!customSetsMode(custom)) parts.push(MODE_FLAGS[currentMode()]); pushEffort(parts, custom); }
+    else { pushEffort(parts, custom); parts.push(MODE_FLAGS.bypass); }
     var conv = getRadioValue("flag-conv");
     if (conv) parts.push(conv);
     if (custom) parts.push(custom);
@@ -908,6 +964,7 @@
   }
 
   function updateFlagPreview() {
+    updateFolderSaveButton();
     if (launchAgent(currentAgent)) { updateCodexPreview(); return; }
     var s = composeFlags();
     showModeWarning();
@@ -982,22 +1039,16 @@
     }
 
     // --continue / --resume (mutually exclusive)
-    if (/(^|\s)--continue(\s|$)/.test(current)) {
-      setRadioValue("flag-conv", "--continue");
-      current = current.replace(/--continue/g, "");
-    } else if (/(^|\s)--resume(\s|$)/.test(current)) {
-      setRadioValue("flag-conv", "--resume");
-      current = current.replace(/--resume/g, "");
-    } else {
-      setRadioValue("flag-conv", "");
-    }
+    // The conversation flags are the row's own; Claude opens on Continue last (CD1).
+    current = current.replace(/(^|\s)--continue(\s|$)/g, " ").replace(/(^|\s)--resume(\s|$)/g, " ");
+    setRadioValue("flag-conv", "--continue");
 
     // The Mode row's flag is the row's own (PM7): out of the custom field. Default opens on Auto (PM4).
     current = stripModeFlags(current);
     setRadioValue("flag-mode", "auto");
-    // The Effort row's flag is the row's own too (EF7); the Default profile opens on the Default level (EF4).
+    // The Effort row's flag is the row's own too (EF7); the Default profile opens on Extra high (EF4).
     current = stripEffortFlags(current);
-    setRadioValue("flag-effort", "");
+    setRadioValue("flag-effort", "xhigh");
 
     // Whatever's left becomes the custom field
     current = current.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
@@ -1452,8 +1503,11 @@
     return profilesState.profiles[i];
   }
 
-  function captureDialogToProfile(target) {
-    target.folder      = (document.getElementById("path").value || "").replace(/^\s+|\s+$/g, "");
+  function captureDialogToProfile(target, withFolder) {
+    // PF1/PF5/PF6: a named profile's folder changes only through Save folder or "+ New" (withFolder);
+    // the Default profile keeps the folder of its last launch, as before.
+    if (withFolder || target.name === "Default")
+      target.folder    = (document.getElementById("path").value || "").replace(/^\s+|\s+$/g, "");
     if (currentAgent === "codex") {
       // Codex settings live in their own sub-object; the Claude fields keep their values (D16),
       // environment variables included, so a key typed here never reaches Claude (A46).
@@ -1493,9 +1547,9 @@
     var keepMode = currentMode();
     if (target.name !== "Default" && keepMode !== "auto" && keepMode !== "bypass") target.mode = keepMode;
     else delete target.mode;
-    // EF4: the same for the effort: the Default profile keeps none; the Default level adds no field.
+    // EF4: the same for the effort: the Default profile keeps none; Extra high adds no field.
     var keepEffort = currentEffort();
-    if (target.name !== "Default" && keepEffort) target.effort = keepEffort;
+    if (target.name !== "Default" && keepEffort !== "xhigh") target.effort = keepEffort;
     else delete target.effort;
     target.conv        = getRadioValue("flag-conv");
     target.customFlags = (document.getElementById("flag-custom").value || "").replace(/^\s+|\s+$/g, "");
@@ -1538,7 +1592,7 @@
     document.getElementById("path").value         = p.folder || "";
     // Default profile always shows Opus — model is not persisted there.
     setRadioValue("flag-model", (p.name === "Default") ? "opus" : (p.model || "opus"));
-    setRadioValue("flag-conv", p.conv || "");
+    setRadioValue("flag-conv", "--continue");   // CD1: Claude opens on Continue last for every profile
     // PM4: Default opens on Auto; a named profile on its saved mode (never Bypass permissions).
     var mode = (p.name !== "Default" && MODE_FLAGS.hasOwnProperty(p.mode) && p.mode !== "bypass") ? p.mode : "auto";
     // PM6: the old quick option put --permission-mode <m> in the Custom text; it moves into the row.
@@ -1549,8 +1603,8 @@
       custom = custom.replace(MODE_FLAG_RE, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
     setRadioValue("flag-mode", mode);
-    // EF4: the Default profile opens on the Default level; a named profile on its saved level.
-    var effort = (p.name !== "Default" && EFFORT_LEVELS.hasOwnProperty(p.effort)) ? p.effort : "";
+    // EF4: the Default profile opens on Extra high; a named profile on its saved level.
+    var effort = (p.name !== "Default" && EFFORT_LEVELS.hasOwnProperty(p.effort)) ? p.effort : "xhigh";
     // EF6: the old High effort quick option put --effort <level> in the Custom text; it moves into the row.
     var ef = EFFORT_FLAG_RE.exec(custom);
     if (ef && EFFORT_LEVELS.hasOwnProperty(ef[2].toLowerCase())) {
@@ -1652,13 +1706,14 @@
     if (!name) { showError("Profile name cannot be empty."); return; }
     if (findProfile(name) >= 0) { showError("A profile named \"" + name + "\" already exists."); return; }
     var p = defaultProfileObj(name);
-    captureDialogToProfile(p);
+    captureDialogToProfile(p, true);   // PF6: "+ New" is a save, folder included
     profilesState.profiles.push(p);
     profilesState.active = name;
     currentDialogProfile = name;
     populateProfileChips();
     saveProfiles();
     flashStatus("saved");
+    updateFolderSaveButton();   // PF6: the new profile holds the folder shown
   }
 
   function renameProfile() {
@@ -2322,9 +2377,12 @@
     try {
       if (agent === currentAgent) return;
       var p = getActiveProfile();
+      var typedPath = document.getElementById("path").value;   // PF1: not saved, but kept in the box
       captureDialogToProfile(p);              // keep what was typed for the agent being left
       AgentHelpers.setProfileAgent(p, agent);
       applyProfileToDialog(p);
+      document.getElementById("path").value = typedPath;
+      updateFolderSaveButton();
     } catch (e) {
       try { showError("agent switch error: " + (e.message || e.description || e)); } catch (_) {}
     }
@@ -2536,15 +2594,18 @@
     <span class="status" id="agent-note" style="color:#b00020"></span>
   </div>
 
-  <h1>Pick a folder for ClaudeCode Launchpad CLI</h1>
-  <p class="hint">
-    Choose <b>one</b> of the two options below, optionally tune the <span id="hint-flags">Claude flags + startup commands</span>, then click <b id="hint-launch">Launch ClaudeCode CLI</b>.
-    Switch <b>Profile</b> at the top to load a saved combo (folder, model, flags, startup commands, env vars).
+  <h1>Pick a folder for ClaudeCode Launchpad CLI<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-hint')">?</button></h1>
+  <p class="hint" id="help-hint" style="display:none">
+    Choose a folder in <b>1</b> or <b>2</b>, optionally tune the <span id="hint-flags">Claude flags + startup commands</span>, then click <b id="hint-launch">Launch ClaudeCode CLI</b>.
+    A <b>profile</b> at the top loads a saved folder with its settings.
   </p>
 
   <div class="option">
     <div class="opt-label"><span class="opt-num">1</span> Type or paste a Windows path:</div>
-    <input type="text" id="path" onkeydown="return onKey(event)" placeholder="C:\Users\you\Documents\MyProject" />
+    <div class="path-row">
+      <input type="text" id="path" onkeydown="return onKey(event)" oninput="updateFolderSaveButton()" onkeyup="updateFolderSaveButton()" placeholder="C:\Users\you\Documents\MyProject" />
+      <button type="button" id="save-folder-btn" class="save-folder" style="display:none" onclick="saveFolderToProfile()" title="Make this folder the profile's folder">Save folder</button>
+    </div>
   </div>
 
   <div class="or-sep"><span>OR</span></div>
@@ -2565,14 +2626,14 @@
         <label for="m-haiku"><input type="radio" id="m-haiku" name="flag-model" value="haiku" onclick="setRadioValue('flag-model','haiku');updateFlagPreview()" /> Haiku <span style="color:#707070">(fastest)</span></label>
         <label for="m-auto"><input type="radio" id="m-auto" name="flag-model" value="" onclick="setRadioValue('flag-model','');updateFlagPreview()" /> Let Claude decide</label>
       </div><div class="radio-row" id="codex-models" style="display:none"></div><div id="copilot-models" style="display:none">
-        <input type="text" id="copilot-model" onkeyup="updateFlagPreview()" placeholder="Let Copilot decide, or type a model name" />
-        <div class="flag-help">Copilot has no model list to show here. If it can't use the name you type, it says so and decides by itself.</div>
+        <div class="help-line"><input type="text" id="copilot-model" onkeyup="updateFlagPreview()" placeholder="Let Copilot decide, or type a model name" /><button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-copilot-model')">?</button></div>
+        <div class="flag-help" id="help-copilot-model" style="display:none">Copilot has no model list to show here. If it can't use the name you type, it says so and decides by itself.</div>
       </div><div id="antigravity-models" style="display:none">
-        <input type="text" id="antigravity-model" onkeyup="updateFlagPreview()" placeholder="Antigravity's default model, or type a model name" />
-        <div class="flag-help">Antigravity has no model list to show here. If it can't use the name you type, Antigravity says so.</div>
+        <div class="help-line"><input type="text" id="antigravity-model" onkeyup="updateFlagPreview()" placeholder="Antigravity's default model, or type a model name" /><button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-antigravity-model')">?</button></div>
+        <div class="flag-help" id="help-antigravity-model" style="display:none">Antigravity has no model list to show here. If it can't use the name you type, Antigravity says so.</div>
       </div></div>
 
-      <div class="lbl" id="mode-lbl">Mode:</div>
+      <div class="lbl" id="mode-lbl">Mode:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-mode')">?</button></div>
       <div id="claude-mode">
         <div class="radio-row">
           <label title="Claude works on its own; Claude Code's safety check stops risky actions and asks you about them"><input type="radio" name="flag-mode" value="auto" onclick="updateFlagPreview()" checked /> Auto</label>
@@ -2582,26 +2643,25 @@
           <label title="Claude does everything without asking, for this launch only"><input type="radio" name="flag-mode" value="bypass" onclick="updateFlagPreview()" /> Bypass permissions</label>
         </div>
         <div class="flag-help" id="mode-warning" style="display:none; color:#b00020">Claude will change and delete files and run any command in this folder without asking, for this launch only. Use it only in a folder you can afford to lose.</div>
-        <div class="flag-help">Shift+Tab inside Claude switches the mode during the session.</div>
+        <div class="flag-help" id="help-mode" style="display:none">Shift+Tab inside Claude switches the mode during the session.</div>
       </div>
 
-      <div class="lbl" id="effort-lbl">Effort:</div>
+      <div class="lbl" id="effort-lbl">Effort:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-effort')">?</button></div>
       <div id="claude-effort">
         <div class="radio-row">
           <label title="Quick answers for simple jobs"><input type="radio" name="flag-effort" value="low" onclick="updateFlagPreview()" /> Low (fastest)</label>
           <label title="A middle setting for everyday work"><input type="radio" name="flag-effort" value="medium" onclick="updateFlagPreview()" /> Medium</label>
           <label title="Claude thinks longer before it answers"><input type="radio" name="flag-effort" value="high" onclick="updateFlagPreview()" /> High</label>
-          <label title="Claude thinks longer still, for harder jobs"><input type="radio" name="flag-effort" value="xhigh" onclick="updateFlagPreview()" /> Extra high</label>
+          <label title="Claude thinks longer still, for harder jobs"><input type="radio" name="flag-effort" value="xhigh" onclick="updateFlagPreview()" checked /> Extra high</label>
           <label title="The most thinking, for the hardest jobs; the slowest"><input type="radio" name="flag-effort" value="max" onclick="updateFlagPreview()" /> Max (most thorough)</label>
-          <label title="No level is sent: Claude Code uses the level you saved with /effort, or the model's own default; the status bar shows it"><input type="radio" name="flag-effort" value="" onclick="updateFlagPreview()" checked /> Default</label>
         </div>
-        <div class="flag-help">Higher levels think longer before answering: slower, and they use more of your usage limit. Default is the level you saved with /effort, or the model's own. /effort inside Claude changes it during the session.</div>
+        <div class="flag-help" id="help-effort" style="display:none">Higher levels think longer before answering: slower, and they use more of your usage limit. /effort inside Claude changes it during the session.</div>
       </div>
 
       <div class="lbl">Conversation:</div>
       <div class="radio-row">
-        <label><input type="radio" name="flag-conv" value="" onclick="updateFlagPreview()" checked /> Start fresh</label>
-        <label><input type="radio" name="flag-conv" value="--continue" onclick="updateFlagPreview()" /> Continue last</label>
+        <label><input type="radio" name="flag-conv" value="" onclick="updateFlagPreview()" /> Start fresh</label>
+        <label><input type="radio" name="flag-conv" value="--continue" onclick="updateFlagPreview()" checked /> Continue last</label>
         <label><input type="radio" name="flag-conv" value="--resume" onclick="updateFlagPreview()" /> Pick from history</label>
         <button type="button" class="read-conv" id="read-conv-btn" onclick="readConversation()" title="Shows this folder's latest Claude Code conversation in your browser, where Hebrew and Arabic read right to left. Nothing starts.">Read the last one as a page</button>
       </div>
@@ -2637,10 +2697,10 @@
       </div><div class="chip-row" id="antigravity-chips" style="display:none">
       </div></div>
 
-      <div class="lbl">Custom:</div>
+      <div class="lbl">Custom:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'custom-help')">?</button></div>
       <div>
         <input type="text" id="flag-custom" onkeyup="updateFlagPreview()" placeholder="" />
-        <div class="flag-help" id="custom-help">Anything in this box is appended verbatim to the Claude command. Chips above append into here; you can also edit freely.</div>
+        <div class="flag-help" id="custom-help" style="display:none">Anything in this box is appended verbatim to the Claude command. Chips above append into here; you can also edit freely.</div>
       </div>
     </div>
 
@@ -2656,7 +2716,7 @@
   </div>
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">5</span> 🔊 Sound alerts (voice):</div>
+    <div class="opt-label"><span class="opt-num">5</span> 🔊 Sound alerts (voice):<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-sounds')">?</button></div>
     <div id="sound-na" class="flag-help" style="display:none">Voice alerts aren't installed for this user yet, so there's nothing to configure here. (They install automatically the first time you launch.)</div>
     <div id="sound-block" style="display:none">
       <div class="flag-grid">
@@ -2666,7 +2726,7 @@
           <label><input type="radio" name="snd-enabled" value="off" onclick="onSoundEnabledChange()" /> Off</label>
         </div>
 
-        <div class="lbl">Alerts:</div>
+        <div class="lbl">Alerts:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-alerts')">?</button></div>
         <div>
           <div class="check-row">
             <label title="Claude finished the task"><input type="checkbox" id="snd-alert-done" onclick="onAlertSwitchChange()" checked /> Done</label>
@@ -2675,7 +2735,7 @@
             <label title="Claude asked you something and is waiting for your answer"><input type="checkbox" id="snd-alert-waiting" onclick="onAlertSwitchChange()" checked /> Waiting for you</label>
             <label title="Claude needs you to do a step yourself"><input type="checkbox" id="snd-alert-save" onclick="onAlertSwitchChange()" checked /> Do it by hand</label>
           </div>
-          <div class="flag-help">Ticked alerts speak; unticked ones stay silent. The tab marker under Tabs works either way.</div>
+          <div class="flag-help" id="help-alerts" style="display:none">Ticked alerts speak; unticked ones stay silent. The tab marker under Tabs works either way.</div>
         </div>
 
         <div class="lbl">Voice pack:</div>
@@ -2721,21 +2781,21 @@
           <span class="status" id="snd-status" style="margin-left:10px;"></span>
         </div>
       </div>
-      <div class="flag-help">These are <b>global</b> settings: one switch for <b>every project, folder, and window</b> (not per-project, not per-profile). Turning <b>Sounds: Off</b> here silences <b>all</b> alerts everywhere, takes effect immediately (no restart), and stays off across updates until you turn it back on.</div>
+      <div class="flag-help" id="help-sounds" style="display:none">These are <b>global</b> settings: one switch for <b>every project, folder, and window</b> (not per-project, not per-profile). Turning <b>Sounds: Off</b> here silences <b>all</b> alerts everywhere, takes effect immediately (no restart), and stays off across updates until you turn it back on.</div>
     </div>
   </div>
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">6</span> ⏳ Auto-continue when limit resets:</div>
+    <div class="opt-label"><span class="opt-num">6</span> ⏳ Auto-continue when limit resets:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-autocontinue')">?</button></div>
     <div class="check-row">
       <label title="When the 5-hour usage limit resets, a background watcher focuses this tab and types &quot;continue&quot; once so work resumes on its own. Needs the PC awake and the tab still open. CAUTION: it can't see the screen — if a permission prompt is showing at reset time the keystrokes land there; &quot;Auto-accept file edits&quot; above helps but only for file-edit prompts (a command or tool prompt still gets the keys). It does not bypass the limit; use at your own risk."><input type="checkbox" id="auto-continue" onclick="onAutoContinueToggle()" /> Auto-type <b>continue</b> after the 5-hour limit resets</label>
       <span class="status" id="autocontinue-status" style="margin-left:10px;"></span>
     </div>
-    <div class="flag-help">Off by default. Resumes idle work unattended once the limit's real reset time passes (it does <b>not</b> bypass the limit). Requires the PC awake and this tab still open. Because the watcher can't read the screen, <b>Auto-accept file edits</b> helps, but it only auto-accepts file-edit prompts, so a pending command or tool prompt still gets the keystrokes. May spend quota on unwanted work, so use at your own risk.</div>
+    <div class="flag-help" id="help-autocontinue" style="display:none">Off by default. Resumes idle work unattended once the limit's real reset time passes (it does <b>not</b> bypass the limit). Requires the PC awake and this tab still open. Because the watcher can't read the screen, <b>Auto-accept file edits</b> helps, but it only auto-accepts file-edit prompts, so a pending command or tool prompt still gets the keystrokes. May spend quota on unwanted work, so use at your own risk.</div>
   </div>
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">7</span> 🎨 Terminal color:</div>
+    <div class="opt-label"><span class="opt-num">7</span> 🎨 Terminal color:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-color')">?</button></div>
     <div class="flag-grid">
       <div class="lbl">Background:</div>
       <div class="radio-row">
@@ -2754,30 +2814,30 @@
         <span class="status" id="color-status" style="margin-left:10px;"></span>
       </div>
     </div>
-    <div class="flag-help">Sets the terminal background; the text color is picked automatically for readability. <b>Apply now</b> recolors open Windows Terminal windows immediately and saves the choice for future launches. Pick <b>Keep my theme</b> to leave your own Windows Terminal colors untouched.</div>
+    <div class="flag-help" id="help-color" style="display:none">Sets the terminal background; the text color is picked automatically for readability. <b>Apply now</b> recolors open Windows Terminal windows immediately and saves the choice for future launches. Pick <b>Keep my theme</b> to leave your own Windows Terminal colors untouched.</div>
   </div>
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">8</span> <span id="startup-title">Startup slash commands (optional):</span></div>
+    <div class="opt-label"><span class="opt-num">8</span> <span id="startup-title">Startup slash commands (optional):</span><button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'startup-help')">?</button></div>
     <textarea id="startup-cmds" rows="3" onkeyup="updateFlagPreview()" placeholder="One per line, e.g.&#10;/voicemode:converse&#10;/model opus"></textarea>
-    <div class="flag-help" id="startup-help">Each line is typed into Claude after the session opens. Use this to auto-launch voice mode, switch to a specific model, etc. Leave empty for normal launch.</div>
+    <div class="flag-help" id="startup-help" style="display:none">Each line is typed into Claude after the session opens. Use this to auto-launch voice mode, switch to a specific model, etc. Leave empty for normal launch.</div>
   </div>
 
   <div class="option" style="margin-top:12px">
     <div class="opt-label">
-      <span class="opt-num">9</span> Environment variables (optional):
+      <span class="opt-num">9</span> Environment variables (optional):<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-env')">?</button>
       <button type="button" id="mask-toggle" style="margin-left:auto; padding:4px 10px; font-size:11px; min-width:0;" onclick="toggleMaskEnv()" title="Toggle whether env-var values are shown in the preview below. Values are always masked by default — click to reveal.">👁 show values</button>
     </div>
     <div class="env-row">
       <textarea id="env-vars" rows="3" onkeyup="updateFlagPreview()" placeholder="KEY=VAL, one per line. Lines starting with # are ignored.&#10;e.g.&#10;ANTHROPIC_API_KEY=sk-ant-...&#10;DEBUG=1"></textarea>
     </div>
-    <div class="flag-help">Per-profile environment variables passed into the Claude session. Values are masked in the preview by default for screenshot safety — click <b>👁 show values</b> above to reveal.</div>
+    <div class="flag-help" id="help-env" style="display:none">Per-profile environment variables passed into the Claude session. Values are masked in the preview by default for screenshot safety — click <b>👁 show values</b> above to reveal.</div>
   </div>
 
   <!-- The settings file lives under Advanced options (Noam, 2026-12-01), not beside Launch. -->
   <div class="config-row">
-    <button type="button" class="config" onclick="editConfig()" title="Open config.txt in Notepad for advanced settings (language, theme, BiDi tunables)">Open config.txt</button>
-    <div class="flag-help">Only for settings this window doesn't have: the reply language, which AI a right-click opens and its default options and first message, and auto-continue's limits. It opens in Notepad.</div>
+    <button type="button" class="config" onclick="editConfig()" title="Open config.txt in Notepad for advanced settings (language, theme, BiDi tunables)">Open config.txt</button><button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-config')">?</button>
+    <div class="flag-help" id="help-config" style="display:none">Only for settings this window doesn't have: the reply language, which AI a right-click opens and its default options and first message, and auto-continue's limits. It opens in Notepad.</div>
   </div>
 
   </div><!-- /advanced-body -->

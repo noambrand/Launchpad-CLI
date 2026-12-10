@@ -39,6 +39,10 @@ const profiles = d => JSON.parse(read(d, 'profiles.json')).profiles;
 const checked = (p, name) => { const r = p.radios(name).find(x => x.checked); return r ? r.value : null; };
 function pick(p, mode) { p.setRadio('flag-mode', mode); p.ctx.updateFlagPreview(); }
 function launch(d, p) { p.el('path').value = d.work; p.ctx.ok(); assert.strictEqual(p.error(), ''); }
+// 3.12.0: the Effort row opens on Extra high and the Conversation row on Continue last (REQUIREMENTS-effort.md EF2, EF4;
+// REQUIREMENTS-conversation-default.md CD1). Tests here that are not about the conversation pick Start fresh first.
+const EFFORT = '--effort xhigh';
+function fresh(p) { p.setRadio('flag-conv', ''); p.ctx.updateFlagPreview(); }
 
 test('UT_PermissionMode_Row (PM1): five choices in order with Claude Code\'s names, Auto picked, right under Model', () => {
   const p = open(sandbox('row'));
@@ -60,14 +64,16 @@ test('UT_PermissionMode_FlagEach (PM2, PM5): each choice\'s flag in the preview 
   for (const mode of Object.keys(FLAG)) {
     const d = sandbox('flag-' + mode);
     const p = open(d);
+    fresh(p);
     pick(p, mode);
-    assert.strictEqual(p.el('flag-effective').innerText, '--model opus ' + FLAG[mode], mode + ' preview');
+    // Bypass goes in the one-launch file, which comes after config.txt's flags: the effort shows first then (PM5).
+    assert.strictEqual(p.el('flag-effective').innerText, mode === 'bypass' ? '--model opus ' + EFFORT + ' ' + FLAG[mode] : '--model opus ' + FLAG[mode] + ' ' + EFFORT, mode + ' preview');
     launch(d, p);
     if (mode === 'bypass') {
-      assert.strictEqual(claudeFlags(d), '--model opus', 'bypass never in config.txt, and no other mode with it');
+      assert.strictEqual(claudeFlags(d), '--model opus ' + EFFORT, 'bypass never in config.txt, and no other mode with it');
       assert.strictEqual(read(d, 'kivun-claude-flags.txt'), '--dangerously-skip-permissions');
     } else {
-      assert.strictEqual(claudeFlags(d), '--model opus ' + FLAG[mode], mode + ' in config.txt');
+      assert.strictEqual(claudeFlags(d), '--model opus ' + FLAG[mode] + ' ' + EFFORT, mode + ' in config.txt');
       assert.strictEqual(read(d, 'kivun-claude-flags.txt'), null, mode + ': no one-launch file');
     }
   }
@@ -80,9 +86,9 @@ test('UT_PermissionMode_Order (PM2, PM5): model, mode, conversation, custom; the
   p.setRadio('flag-conv', '--continue');
   p.el('flag-custom').value = '--verbose';
   pick(p, 'plan');
-  assert.strictEqual(p.el('flag-effective').innerText, '--model sonnet --permission-mode plan --continue --verbose');
+  assert.strictEqual(p.el('flag-effective').innerText, '--model sonnet --permission-mode plan ' + EFFORT + ' --continue --verbose');
   launch(d, p);
-  assert.strictEqual(claudeFlags(d), '--model sonnet --permission-mode plan --verbose');
+  assert.strictEqual(claudeFlags(d), '--model sonnet --permission-mode plan ' + EFFORT + ' --verbose');
   assert.strictEqual(read(d, 'kivun-claude-flags.txt'), '--continue');
 });
 
@@ -91,7 +97,7 @@ test('UT_PermissionMode_BypassWithConversation (PM5): the one-launch file holds 
   const p = open(d);
   p.setRadio('flag-conv', '--resume');
   pick(p, 'bypass');
-  assert.strictEqual(p.el('flag-effective').innerText, '--model opus --dangerously-skip-permissions --resume');
+  assert.strictEqual(p.el('flag-effective').innerText, '--model opus ' + EFFORT + ' --dangerously-skip-permissions --resume');
   launch(d, p);
   assert.strictEqual(read(d, 'kivun-claude-flags.txt'), '--dangerously-skip-permissions --resume');
   assert.doesNotMatch(read(d, 'config.txt'), /dangerously|permission-mode/);
@@ -111,10 +117,11 @@ test('UT_PermissionMode_CustomWins (PM3): a mode typed in Custom is the only one
   for (const typed of ['--permission-mode plan', '--dangerously-skip-permissions']) {
     const d = sandbox('custom-' + typed.length);
     const p = open(d);
+    fresh(p);
     pick(p, 'acceptEdits');
     p.el('flag-custom').value = typed;
     p.ctx.updateFlagPreview();
-    assert.strictEqual(p.el('flag-effective').innerText, '--model opus ' + typed, typed);
+    assert.strictEqual(p.el('flag-effective').innerText, '--model opus ' + EFFORT + ' ' + typed, typed);
     launch(d, p);
     const all = claudeFlags(d) + ' ' + (read(d, 'kivun-claude-flags.txt') || '');
     assert.strictEqual((all.match(/--permission-mode|--dangerously-skip-permissions/g) || []).length, 1, all);
@@ -151,7 +158,7 @@ test('UT_PermissionMode_OldQuickOption (PM6): --permission-mode in a saved Custo
   const p = open(d);
   assert.strictEqual(checked(p, 'flag-mode'), 'acceptEdits');
   assert.strictEqual(p.el('flag-custom').value, '--verbose');
-  assert.strictEqual(p.el('flag-effective').innerText, '--model opus --permission-mode acceptEdits --verbose');
+  assert.strictEqual(p.el('flag-effective').innerText, '--model opus --permission-mode acceptEdits ' + EFFORT + ' --continue --verbose');
   assert.ok(!p.el('chip-acceptedits'), 'no "+ Auto-accept file edits" quick option');
 });
 
