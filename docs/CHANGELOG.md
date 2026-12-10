@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.11.0] - 2026-12-10
+
+### Added: the Effort choice in the picker
+
+Under Mode, **Effort** sets how hard Claude thinks before it answers: **Low (fastest)**, **Medium**,
+**High**, **Extra high**, **Max (most thorough)**, or **Default** (picked every time the picker opens),
+which sends no level, so Claude Code keeps the level saved with `/effort`, or the model's own. Higher levels
+take longer and use more of the usage limit. A named profile opens on the effort it was last launched with,
+and right-click launches use the last one picked. The quick option "+ High effort" moved into this row.
+
+### Changed: Mode uses Claude Code's own names, right under the model
+
+The Mode choices read **Auto**, **Manual**, **Plan**, **Accept edits** and **Bypass permissions**, the names
+Claude Code shows in its mode line. The rows read Model, Mode, Effort, Conversation.
+
 ## [3.10.0] - 2026-12-07
 
 ### Added: the Mode choice in the picker
