@@ -9,9 +9,10 @@
   CLAUDE_FLAGS line + emits a separate kivun-claude-startcmd.txt
   for the bash launcher to type into the running Claude session.
 
+  Effort row (docs/REQUIREMENTS-effort.md, Noam 2026-12-10): Low ... Max -> --effort; Default (picked, last) sends none.
   Mode row (docs/REQUIREMENTS-permission-mode.md, Noam 2026-12-07): Auto
-  by default, then Manual, Plan first, Auto-accept file edits and Skip all
-  permission checks. The last one (--dangerously-skip-permissions) is per
+  by default, then Manual, Plan, Accept edits and Bypass
+  permissions. The last one (--dangerously-skip-permissions) is per
   launch only: it goes in the one-launch flags file, never in config.txt
   or a profile, and a red line under the row says what it does.
 
@@ -831,12 +832,35 @@
     if (w) w.style.display = (currentMode() === "bypass") ? "block" : "none";
   }
 
+  // ---- Effort row (docs/REQUIREMENTS-effort.md) ----
+  // EF1: the five levels Claude Code takes (claude --help, 2.1.341); "" is Default (no flag).
+  var EFFORT_LEVELS = { low: 1, medium: 1, high: 1, xhigh: 1, max: 1 };
+  var EFFORT_FLAG_RE = /(^|\s)--effort\s+(\S+)/;
+  function currentEffort() {
+    var e = getRadioValue("flag-effort");
+    return EFFORT_LEVELS.hasOwnProperty(e) ? e : "";
+  }
+  // EF3: an effort typed in Custom decides, so Claude never gets two.
+  function customSetsEffort(custom) {
+    return /(^|\s)--effort(\s|=|$)/.test(custom);
+  }
+  // EF7: the row's own flag never shows in the Custom box when CLAUDE_FLAGS is read back.
+  function stripEffortFlags(s) {
+    return ("" + s).replace(/(^|\s)--effort\s+\S+/g, " ");
+  }
+  // EF2: --effort <level> after the mode; nothing for Default or when Custom sets one.
+  function pushEffort(parts, custom) {
+    var e = currentEffort();
+    if (e && !customSetsEffort(custom)) parts.push("--effort " + e);
+  }
+
   function composeFlags() {
     var parts = [];
     var model = getRadioValue("flag-model");
     if (model) parts.push("--model " + model);
     var custom = customText();
     if (!customSetsMode(custom)) parts.push(MODE_FLAGS[currentMode()]);
+    pushEffort(parts, custom);   // EF2: after the mode, as the rows read
     var conv = getRadioValue("flag-conv");
     if (conv) parts.push(conv);
     if (custom) parts.push(custom);
@@ -856,6 +880,7 @@
     var custom = customText();
     var mode = currentMode();
     if (mode !== "bypass" && !customSetsMode(custom)) parts.push(MODE_FLAGS[mode]);
+    pushEffort(parts, custom);   // EF5: right-click launches think as hard as the last picker launch
     if (custom) parts.push(custom);
     return parts.join(" ");
   }
@@ -988,6 +1013,9 @@
     // The Mode row's flag is the row's own (PM7): out of the custom field. Default opens on Auto (PM4).
     current = stripModeFlags(current);
     setRadioValue("flag-mode", "auto");
+    // The Effort row's flag is the row's own too (EF7); the Default profile opens on the Default level (EF4).
+    current = stripEffortFlags(current);
+    setRadioValue("flag-effort", "");
 
     // Whatever's left becomes the custom field
     current = current.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
@@ -1031,7 +1059,7 @@
     // prior session. Instead write it to the one-shot sidecar the launcher
     // reads, applies, and deletes on THIS launch only (claudecode-launchpad.bat
     // :run_claude). No selection => remove any stale file so nothing is applied.
-    // Skip all permission checks is per launch too (PM5): it goes here, before the conversation
+    // Bypass permissions is per launch too (PM5): it goes here, before the conversation
     // flag, so the launch runs in the order "Will run" shows.
     var parts = [];
     if (currentMode() === "bypass" && !customSetsMode(customText())) parts.push(MODE_FLAGS.bypass);
@@ -1294,7 +1322,6 @@
   function bindChips() {
     var chips = [
       ["chip-hebrew",      '--append-system-prompt "respond in Hebrew"'],
-      ["chip-effort-high", '--effort high'],
       ["chip-concise",     '--append-system-prompt "be concise; keep responses short"'],
       ["chip-stepbystep",  '--append-system-prompt "explain your reasoning step by step"'],
       ["chip-tests",       '--append-system-prompt "always include tests for any code changes"'],
@@ -1365,7 +1392,7 @@
         p.conv = "--resume";
         current = current.replace(/--resume/g, "");
       }
-      p.customFlags = stripModeFlags(current).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+      p.customFlags = stripEffortFlags(stripModeFlags(current)).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
     return p;
   }
@@ -1479,11 +1506,15 @@
     // Named project profiles remember their model as an explicit per-project choice.
     target.model       = (target.name === "Default") ? "opus" : getRadioValue("flag-model");
     // PM4: like the model, the Default profile always opens on Auto, so it keeps no mode. A named profile
-    // keeps a mode other than Auto; Skip all permission checks is never kept. Auto adds no field, so a
+    // keeps a mode other than Auto; Bypass permissions is never kept. Auto adds no field, so a
     // profile on Auto keeps exactly the fields v3.2.2 wrote.
     var keepMode = currentMode();
     if (target.name !== "Default" && keepMode !== "auto" && keepMode !== "bypass") target.mode = keepMode;
     else delete target.mode;
+    // EF4: the same for the effort: the Default profile keeps none; the Default level adds no field.
+    var keepEffort = currentEffort();
+    if (target.name !== "Default" && keepEffort) target.effort = keepEffort;
+    else delete target.effort;
     target.conv        = getRadioValue("flag-conv");
     target.customFlags = (document.getElementById("flag-custom").value || "").replace(/^\s+|\s+$/g, "");
     target.startupCmds = document.getElementById("startup-cmds").value || "";
@@ -1526,7 +1557,7 @@
     // Default profile always shows Opus — model is not persisted there.
     setRadioValue("flag-model", (p.name === "Default") ? "opus" : (p.model || "opus"));
     setRadioValue("flag-conv", p.conv || "");
-    // PM4: Default opens on Auto; a named profile on its saved mode (never Skip all permission checks).
+    // PM4: Default opens on Auto; a named profile on its saved mode (never Bypass permissions).
     var mode = (p.name !== "Default" && MODE_FLAGS.hasOwnProperty(p.mode) && p.mode !== "bypass") ? p.mode : "auto";
     // PM6: the old quick option put --permission-mode <m> in the Custom text; it moves into the row.
     var custom = p.customFlags || "";
@@ -1536,6 +1567,15 @@
       custom = custom.replace(MODE_FLAG_RE, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
     }
     setRadioValue("flag-mode", mode);
+    // EF4: the Default profile opens on the Default level; a named profile on its saved level.
+    var effort = (p.name !== "Default" && EFFORT_LEVELS.hasOwnProperty(p.effort)) ? p.effort : "";
+    // EF6: the old High effort quick option put --effort <level> in the Custom text; it moves into the row.
+    var ef = EFFORT_FLAG_RE.exec(custom);
+    if (ef && EFFORT_LEVELS.hasOwnProperty(ef[2].toLowerCase())) {
+      effort = ef[2].toLowerCase();
+      custom = custom.replace(EFFORT_FLAG_RE, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    }
+    setRadioValue("flag-effort", effort);
     document.getElementById("flag-custom").value  = custom;
     document.getElementById("startup-cmds").value = p.startupCmds || "";
     document.getElementById("env-vars").value     = p.envVars || "";
@@ -2276,6 +2316,7 @@
     setText("agent-note", info.missing ? (other ? ag.missing : "Claude Code is not installed on this PC.") : (other && ag.note ? ag.note : ""));
     showEl("claude-models", !other); showEl("claude-chips", !other);
     showEl("mode-lbl", !other); showEl("claude-mode", !other);   // the Mode row is Claude's (PM1)
+    showEl("effort-lbl", !other); showEl("claude-effort", !other);   // so is the Effort row (EF1)
     // The conversation page reads Claude Code's own files: shown with Claude only (CP9).
     showEl("read-conv-btn", !other);
     for (k in LAUNCH_AGENTS) {
@@ -2549,25 +2590,38 @@
         <div class="flag-help">Antigravity has no model list to show here. If it can't use the name you type, Antigravity says so.</div>
       </div></div>
 
+      <div class="lbl" id="mode-lbl">Mode:</div>
+      <div id="claude-mode">
+        <div class="radio-row">
+          <label title="Claude works on its own; Claude Code's safety check stops risky actions and asks you about them"><input type="radio" name="flag-mode" value="auto" onclick="updateFlagPreview()" checked /> Auto</label>
+          <label title="Claude asks before each file change and each command"><input type="radio" name="flag-mode" value="manual" onclick="updateFlagPreview()" /> Manual</label>
+          <label title="Claude reads and writes a plan; it changes nothing until you approve the plan"><input type="radio" name="flag-mode" value="plan" onclick="updateFlagPreview()" /> Plan</label>
+          <label title="Claude edits files without asking; it still asks before running commands"><input type="radio" name="flag-mode" value="acceptEdits" onclick="updateFlagPreview()" /> Accept edits</label>
+          <label title="Claude does everything without asking, for this launch only"><input type="radio" name="flag-mode" value="bypass" onclick="updateFlagPreview()" /> Bypass permissions</label>
+        </div>
+        <div class="flag-help" id="mode-warning" style="display:none; color:#b00020">Claude will change and delete files and run any command in this folder without asking, for this launch only. Use it only in a folder you can afford to lose.</div>
+        <div class="flag-help">Shift+Tab inside Claude switches the mode during the session.</div>
+      </div>
+
+      <div class="lbl" id="effort-lbl">Effort:</div>
+      <div id="claude-effort">
+        <div class="radio-row">
+          <label title="Quick answers for simple jobs"><input type="radio" name="flag-effort" value="low" onclick="updateFlagPreview()" /> Low (fastest)</label>
+          <label title="A middle setting for everyday work"><input type="radio" name="flag-effort" value="medium" onclick="updateFlagPreview()" /> Medium</label>
+          <label title="Claude thinks longer before it answers"><input type="radio" name="flag-effort" value="high" onclick="updateFlagPreview()" /> High</label>
+          <label title="Claude thinks longer still, for harder jobs"><input type="radio" name="flag-effort" value="xhigh" onclick="updateFlagPreview()" /> Extra high</label>
+          <label title="The most thinking, for the hardest jobs; the slowest"><input type="radio" name="flag-effort" value="max" onclick="updateFlagPreview()" /> Max (most thorough)</label>
+          <label title="No level is sent: Claude Code uses the level you saved with /effort, or the model's own default; the status bar shows it"><input type="radio" name="flag-effort" value="" onclick="updateFlagPreview()" checked /> Default</label>
+        </div>
+        <div class="flag-help">Higher levels think longer before answering: slower, and they use more of your usage limit. Default is the level you saved with /effort, or the model's own. /effort inside Claude changes it during the session.</div>
+      </div>
+
       <div class="lbl">Conversation:</div>
       <div class="radio-row">
         <label><input type="radio" name="flag-conv" value="" onclick="updateFlagPreview()" checked /> Start fresh</label>
         <label><input type="radio" name="flag-conv" value="--continue" onclick="updateFlagPreview()" /> Continue last</label>
         <label><input type="radio" name="flag-conv" value="--resume" onclick="updateFlagPreview()" /> Pick from history</label>
         <button type="button" class="read-conv" id="read-conv-btn" onclick="readConversation()" title="Shows this folder's latest Claude Code conversation in your browser, where Hebrew and Arabic read right to left. Nothing starts.">Read the last one as a page</button>
-      </div>
-
-      <div class="lbl" id="mode-lbl">Mode:</div>
-      <div id="claude-mode">
-        <div class="radio-row">
-          <label title="Claude works on its own; Claude Code's safety check stops risky actions and asks you about them"><input type="radio" name="flag-mode" value="auto" onclick="updateFlagPreview()" checked /> Auto</label>
-          <label title="Claude asks before each file change and each command"><input type="radio" name="flag-mode" value="manual" onclick="updateFlagPreview()" /> Manual (asks first)</label>
-          <label title="Claude reads and writes a plan; it changes nothing until you approve the plan"><input type="radio" name="flag-mode" value="plan" onclick="updateFlagPreview()" /> Plan first</label>
-          <label title="Claude edits files without asking; it still asks before running commands"><input type="radio" name="flag-mode" value="acceptEdits" onclick="updateFlagPreview()" /> Auto-accept file edits</label>
-          <label title="Claude does everything without asking, for this launch only"><input type="radio" name="flag-mode" value="bypass" onclick="updateFlagPreview()" /> Skip all permission checks</label>
-        </div>
-        <div class="flag-help" id="mode-warning" style="display:none; color:#b00020">Claude will change and delete files and run any command in this folder without asking, for this launch only. Use it only in a folder you can afford to lose.</div>
-        <div class="flag-help">Shift+Tab inside Claude switches the mode during the session.</div>
       </div>
     </div>
   </div>
@@ -2586,7 +2640,6 @@
       <div class="lbl">Quick options:</div>
       <div><div class="chip-row" id="claude-chips">
         <button type="button" class="chip" id="chip-hebrew"      title="Asks Claude to reply in Hebrew">+ Respond in Hebrew</button>
-        <button type="button" class="chip" id="chip-effort-high" title="--effort high — Claude thinks harder before answering; slower and more thorough">+ High effort</button>
         <button type="button" class="chip" id="chip-concise"     title="Tells Claude to keep replies short and to the point">+ Concise responses</button>
         <button type="button" class="chip" id="chip-stepbystep"  title="Tells Claude to explain its reasoning step by step before any conclusion">+ Step-by-step reasoning</button>
         <button type="button" class="chip" id="chip-tests"       title="Tells Claude to always include tests when writing or changing code">+ Always include tests</button>

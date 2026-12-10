@@ -40,16 +40,17 @@ const checked = (p, name) => { const r = p.radios(name).find(x => x.checked); re
 function pick(p, mode) { p.setRadio('flag-mode', mode); p.ctx.updateFlagPreview(); }
 function launch(d, p) { p.el('path').value = d.work; p.ctx.ok(); assert.strictEqual(p.error(), ''); }
 
-test('UT_PermissionMode_Row (PM1): five choices in order, Auto picked, always visible above Advanced options', () => {
+test('UT_PermissionMode_Row (PM1): five choices in order with Claude Code\'s names, Auto picked, right under Model', () => {
   const p = open(sandbox('row'));
   assert.deepStrictEqual(p.radios('flag-mode').map(r => r.value), ['auto', 'manual', 'plan', 'acceptEdits', 'bypass']);
   assert.strictEqual(checked(p, 'flag-mode'), 'auto');
   const html = fs.readFileSync(HTA, 'utf8');
   const adv = html.indexOf('<div id="advanced-body"');
   const at = html.indexOf('name="flag-mode"');
-  assert.ok(at > html.indexOf('name="flag-conv"') && at < adv, 'under Conversation, above Advanced options');
+  assert.ok(at > html.indexOf('name="flag-model"') && at < html.indexOf('name="flag-effort"') && at < html.indexOf('name="flag-conv"') && at < adv,
+    'under Model, above Effort, Conversation and Advanced options');
   const body = html.slice(html.indexOf('<body'));
-  const labels = ['Auto', 'Manual (asks first)', 'Plan first', 'Auto-accept file edits', 'Skip all permission checks'];
+  const labels = ['Auto', 'Manual', 'Plan', 'Accept edits', 'Bypass permissions'];
   let last = -1;
   for (const l of labels) { const i = body.indexOf(l, last + 1); assert.ok(i > last, l + ' in order'); last = i; }
   assert.ok(p.el('mode-lbl') && p.el('claude-mode'), 'the row');
@@ -96,7 +97,7 @@ test('UT_PermissionMode_BypassWithConversation (PM5): the one-launch file holds 
   assert.doesNotMatch(read(d, 'config.txt'), /dangerously|permission-mode/);
 });
 
-test('UT_PermissionMode_Warning (PM1): the red line shows only while Skip all permission checks is picked', () => {
+test('UT_PermissionMode_Warning (PM1): the red line shows only while Bypass permissions is picked', () => {
   const p = open(sandbox('warning'));
   assert.strictEqual(p.el('mode-warning').style.display, 'none', 'hidden on Auto');
   pick(p, 'bypass');
