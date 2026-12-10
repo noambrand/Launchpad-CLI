@@ -1,5 +1,24 @@
 # Changelog
 
+## [3.12.0] - 2026-12-10
+
+### Changed: Extra high effort and Continue last are picked when the picker opens
+
+**Effort** opens on **Extra high**, and **Conversation** on **Continue last** for Claude. A folder with no earlier
+conversation still opens Claude: it starts fresh by itself. The Effort row holds the five levels, Low to Max; a named
+profile still opens on the level it was last launched with.
+
+### Fixed: a saved profile keeps its folder until you save a new one
+
+Launching in another folder, picking one with Browse Folder Tree, switching profiles or changing the AI agent no
+longer changes a profile's saved folder. While the path box differs from the profile's folder, a **Save folder**
+button beside it saves the new one. The Default profile keeps the folder of its last launch, as before.
+
+### Changed: explanations open from a "?"
+
+The explanations under the rows and sections (and the line under the title) open from a small **?** next to them,
+so the window shows the choices. Warnings, such as the red line for Bypass permissions, stay in view.
+
 ## [3.11.0] - 2026-12-10
 
 ### Added: the Effort choice in the picker

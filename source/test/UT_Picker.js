@@ -39,14 +39,28 @@ function files(dir) {
   return out;
 }
 
-// Intended difference from v3.2.2 (docs/REQUIREMENTS-permission-mode.md, PM2, PM4, PM5; Noam, 2026-12-07: "auto mode
-// on (default)"): the Mode row opens on Auto, so CLAUDE_FLAGS carries --permission-mode auto right after the model.
-// profiles.json and every other file stay exactly as v3.2.2 wrote them.
+// Intended differences from v3.2.2, each from a requirement Noam set; every other file stays exactly as v3.2.2 wrote it:
+// - the Mode row opens on Auto and the Effort row on Extra high, so CLAUDE_FLAGS carries --permission-mode auto then
+//   --effort xhigh right after the model (docs/REQUIREMENTS-permission-mode.md PM2, PM4, PM5; REQUIREMENTS-effort.md
+//   EF2, EF4, EF5; Noam: "auto mode on (default)", "defult effrort should be extra high (xhigh)");
+// - Claude opens on Continue last, so the one-launch file holds --continue and the profile saves that choice
+//   (REQUIREMENTS-conversation-default.md CD1, CD2; Noam: "defult should be continue last");
+// - a launch keeps a named profile's saved folder (REQUIREMENTS-profile-folder.md PF1; Noam: "must save to change a
+//   path to a project").
 function withModeRow(r) {
   r.files['config.txt'] = r.files['config.txt'].replace(/^CLAUDE_FLAGS=(.*)$/m, (all, flags) => {
     const m = /^(--model \S+)?\s*(.*)$/.exec(flags);
-    return 'CLAUDE_FLAGS=' + [m[1], '--permission-mode auto', m[2]].filter(Boolean).join(' ');
+    return 'CLAUDE_FLAGS=' + [m[1], '--permission-mode auto', '--effort xhigh', m[2]].filter(Boolean).join(' ');
   });
+  r.files['kivun-claude-flags.txt'] = '--continue';
+  const prof = JSON.parse(r.files['profiles.json']);
+  const before = JSON.parse(CLAUDE_PROFILES).profiles;
+  for (const x of prof.profiles) {
+    if (x.name !== prof.active) continue;
+    x.conv = '--continue';
+    if (x.name !== 'Default') x.folder = before.find(b => b.name === x.name).folder;
+  }
+  r.files['profiles.json'] = JSON.stringify(prof, null, 2);
   return r;
 }
 

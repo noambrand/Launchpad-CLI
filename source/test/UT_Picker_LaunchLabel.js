@@ -43,10 +43,14 @@ test('UT_Picker_LaunchLabel: a profile saved on Codex opens already saying Codex
   assert.deepStrictEqual(shown(open('saved', { agent: 'codex', codex: { model: '', conv: 'fresh', customFlags: '', startupCmds: '' } })), CODEX);
 });
 
+// The hint's first words changed on purpose in 3.12.0 (docs/REQUIREMENTS-help-toggles.md HT5; Noam 2026-12-10: "choose one
+// of the options below - but is it above"): "Choose a folder in 1 or 2" instead of "Choose one of the two options
+// below". The rest of the line, with the launch label, is v3.2.2's.
 test('UT_Picker_LaunchLabel: the old wording is gone from the page, and the rest of the hint is v3.2.2\'s', () => {
   const page = f => fs.readFileSync(f, 'utf8').replace(/<[^>]+>/g, '');
   const line = t => t.split(/\r?\n/).find(l => l.includes('then click'));
   const base = page(path.join(__dirname, 'picker-baseline-v3.2.2', 'folder-picker.hta')), now = page(path.join(SOURCE, 'folder-picker.hta'));
   assert.ok(!now.includes('Launch ClaudeCode Launchpad CLI'));
-  assert.strictEqual(line(now), line(base).replace('Launch ClaudeCode Launchpad CLI', CLAUDE_LABEL));
+  assert.strictEqual(line(now), line(base).replace('Launch ClaudeCode Launchpad CLI', CLAUDE_LABEL)
+    .replace('Choose one of the two options below,', 'Choose a folder in 1 or 2,'));
 });
