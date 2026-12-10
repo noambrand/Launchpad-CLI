@@ -12,9 +12,9 @@ the sentences that explain them open only when the person asks.
 ## Invariants
 
 - HT1. Each explanation is hidden when the picker opens and has a small round **?** button (`class="help-q"`) next to
-  the title, row label or control it explains; one click shows the explanation, the next hides it. The thirteen
+  the title, row label or control it explains; one click shows the explanation, the next hides it. The fourteen
   explanations: the hint under the title (`hint`), the Copilot and the Antigravity model notes, Mode (Shift+Tab), Effort,
-  Custom (`custom-help`), Alerts, Sound alerts (global settings), Auto-continue, Terminal color, Startup commands
+  Advisor (3.14.0, docs/REQUIREMENTS-advisor.md AV1), Custom (`custom-help`), Alerts, Sound alerts (global settings), Auto-continue, Terminal color, Startup commands
   (`startup-help`) and Environment variables, and the Open config.txt note.
 - HT2. What reports a state or a risk is never behind a "?": the red Bypass permissions warning (`mode-warning`), "Voice
   alerts aren't installed" (`sound-na`), the agent notes box (`codex-notes`), errors and status texts.
