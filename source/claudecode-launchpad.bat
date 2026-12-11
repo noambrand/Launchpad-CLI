@@ -302,6 +302,7 @@ set "RESPONSE_LANGUAGE=english"
 set "TERMINAL_COLOR=kivun"
 set "CLAUDE_FLAGS="
 set "AUTO_CONTINUE=false"
+set "REOPEN_AFTER_RESTART=true"
 set "SCRIPT_DIR=%~dp0"
 if exist "!SCRIPT_DIR!config.txt" (
     for /f "usebackq tokens=1,* delims==" %%A in ("!SCRIPT_DIR!config.txt") do (
@@ -311,6 +312,7 @@ if exist "!SCRIPT_DIR!config.txt" (
             if "%%A"=="TERMINAL_COLOR" set "TERMINAL_COLOR=%%B"
             if "%%A"=="CLAUDE_FLAGS" set "CLAUDE_FLAGS=%%B"
             if "%%A"=="AUTO_CONTINUE" set "AUTO_CONTINUE=%%B"
+            if "%%A"=="REOPEN_AFTER_RESTART" set "REOPEN_AFTER_RESTART=%%B"
         )
     )
 )
@@ -368,8 +370,25 @@ REM --- Read one-time flags (written by the HTA picker on Launch) ---
 set "ONE_TIME_FLAGS="
 if exist "%~dp0kivun-claude-flags.txt" (
     for /f "usebackq delims=" %%F in ("%~dp0kivun-claude-flags.txt") do set "ONE_TIME_FLAGS=%%F"
-    del "%~dp0kivun-claude-flags.txt"
 )
+REM --- A tab Launchpad reopened after a restart gets no startup command (docs/REQUIREMENTS-reopen-after-restart.md,
+REM     RR5). reopen-tabs.js writes the mark with the one-time flags and waits until this tab has taken the flags,
+REM     so the mark is read here, before the flags file goes, and belongs to this tab.
+set "REOPENED="
+if exist "%~dp0kivun-reopen.txt" (
+    set "REOPENED=1"
+    del "%~dp0kivun-reopen.txt" >nul 2>&1
+    del "%~dp0kivun-claude-startcmd.txt" >nul 2>&1
+)
+REM --- Reopen after a restart (RR1, RR2): record this tab while its one-time choices are still here, then start
+REM     its watcher, Launchpad's own program with no window (LaunchpadPicker.exe --tab-watch). Off with
+REM     REOPEN_AFTER_RESTART=false; without the script or the program, or on any error, the launch runs as before (RR11).
+set "REOPEN_REC="
+if /i not "!REOPEN_AFTER_RESTART!"=="false" if exist "%~dp0reopen-tabs.js" (
+    for /f "usebackq delims=" %%R in (`node "%~dp0reopen-tabs.js" record 2^>nul`) do set "REOPEN_REC=%%R"
+)
+if defined REOPEN_REC if exist "%~dp0LaunchpadPicker.exe" start "" "%~dp0LaunchpadPicker.exe" --tab-watch "!REOPEN_REC!"
+if exist "%~dp0kivun-claude-flags.txt" del "%~dp0kivun-claude-flags.txt"
 set "FINAL_FLAGS=!CLAUDE_FLAGS!"
 if not "!ONE_TIME_FLAGS!"=="" set "FINAL_FLAGS=!FINAL_FLAGS! !ONE_TIME_FLAGS!"
 
@@ -386,8 +405,8 @@ if exist "!ENV_FILE!" (
     )
 )
 
-REM --- Apply default STARTUP_CMD from config if no one-time override is queued ---
-if not exist "%~dp0kivun-claude-startcmd.txt" (
+REM --- Apply default STARTUP_CMD from config if no one-time override is queued (not in a reopened tab, RR5) ---
+if not defined REOPENED if not exist "%~dp0kivun-claude-startcmd.txt" (
     if not "!STARTUP_CMD!"=="" (
         cscript //nologo "!SCRIPT_DIR!write-startcmd.js" "!STARTUP_CMD!" >nul 2>&1
     )
@@ -396,7 +415,7 @@ if not exist "%~dp0kivun-claude-startcmd.txt" (
 REM --- Spawn startup-command injector (detached) if a startup command is queued ---
 REM (File is written by the HTA picker, by the default-apply above, and cleared
 REM  by the launcher.wsf at the top of each run; injector self-deletes after firing.)
-if exist "%~dp0kivun-claude-startcmd.txt" (
+if not defined REOPENED if exist "%~dp0kivun-claude-startcmd.txt" (
     start "" /b wscript.exe //nologo "!SCRIPT_DIR!inject-startup-cmd.js"
 )
 

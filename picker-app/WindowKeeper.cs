@@ -34,7 +34,7 @@ namespace LaunchpadPicker
         }
 
         // The same order the installer uses: the usual Node folders first, then PATH, then "node.exe".
-        private static string FindNode()
+        internal static string FindNode()
         {
             string[] fixedPaths =
             {
