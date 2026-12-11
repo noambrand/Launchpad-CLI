@@ -77,6 +77,11 @@ AUTO_CONTINUE_SAFE_RESUME=true
 # (default true). Windows still sleeps when Claude finishes or waits for you, and
 # closing the lid or choosing Sleep still sleeps the PC. Set false to turn it off.
 KEEP_AWAKE=true
+# Reopen my open projects after a restart (default true). When Windows restarts, shuts
+# down or signs you out while Claude Code tabs are open, they open again at your next
+# sign-in, each in its folder and back in its last conversation; nothing is typed into
+# them. Tabs you close stay closed. Set it in the picker: Advanced options, section 6.
+REOPEN_AFTER_RESTART=true
 # Keep the 5-hour windows running (default false). In the hours below (local time,
 # HH:MM-HH:MM, may cross midnight; the same on both sides = all day), whenever no
 # 5-hour window runs, send Claude a one-word "hi" with Haiku so one starts. Each "hi"

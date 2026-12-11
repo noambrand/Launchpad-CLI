@@ -348,6 +348,19 @@ COPILOT_FLAGS=                # Copilot options for every Copilot launch, e.g. -
 ANTIGRAVITY_FLAGS=            # Antigravity options for every Antigravity launch, e.g. --mode plan
 ```
 
+## Your open projects come back after a restart (Windows)
+
+When Windows restarts (an update restart at night included), shuts down or signs you out while Claude Code tabs are
+open, they open again at your next sign-in: each in its folder, with the same model, mode, effort and advisor, back in
+its last conversation, waiting for you. Nothing is typed into them, so nothing runs until you say so. Tabs you close
+yourself stay closed, and a folder that was moved is skipped. On by default; turn it off with **Reopen my open projects
+after a restart** (folder picker → **Advanced options**, section 6) or `REOPEN_AFTER_RESTART=false` in `config.txt`.
+
+Each tab is watched by Launchpad's own signed program with no window, and the sign-in entry is your own
+(Task Manager, Startup apps, "ClaudeCode Launchpad reopen"). What was reopened or skipped is in
+`%LOCALAPPDATA%\LaunchpadAI\reopen.log`. Tabs open while Launchpad itself is updated are not reopened after the next
+restart; tabs opened after the update are. Codex, GitHub Copilot and Antigravity tabs aren't reopened.
+
 ## Auto-continue after the 5-hour limit resets (opt-in)
 
 **Most people can leave this off.** Claude Code (v2.1.234 or later, signed in with a claude.ai

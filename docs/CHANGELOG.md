@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.15.0] - 2026-12-12
+
+### Added: your open projects come back after a restart (Windows)
+
+When Windows restarts (an update restart at night included), shuts down or signs you out while Claude Code tabs are
+open, they open again at your next sign-in: each in its folder, with the same choices, back in its last conversation,
+waiting for you. Nothing is typed into them. Tabs you close yourself stay closed. It's on by default: **Advanced
+options**, section 6, **Reopen my open projects after a restart**, or `REOPEN_AFTER_RESTART` in `config.txt`. Each tab
+is watched by Launchpad's own signed program with no window, and the sign-in entry is your own (Task Manager, Startup
+apps). The log is `%LOCALAPPDATA%\LaunchpadAI\reopen.log`.
+
 ## [3.14.0] - 2026-12-10
 
 ### Added: the Advisor choice

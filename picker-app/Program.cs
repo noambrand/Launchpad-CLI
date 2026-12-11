@@ -25,6 +25,18 @@ namespace LaunchpadPicker
                 KeepAwake.Run(args);
                 return;
             }
+            // "--tab-watch <record>" and "--reopen": no window. Reopen the open projects after a restart (TabWatch.cs,
+            // docs/REQUIREMENTS-reopen-after-restart.md): the watcher of one Claude Code tab, and the sign-in step.
+            if (args != null && args.Length >= 2 && args[0] == "--tab-watch")
+            {
+                TabWatch.Run(args);
+                return;
+            }
+            if (args != null && args.Length >= 1 && args[0] == "--reopen")
+            {
+                TabWatch.Reopen();
+                return;
+            }
             // "--window-keeper": no window. The scheduled task's check (WindowKeeper.cs, docs/REQUIREMENTS-window-keeper.md).
             if (args != null && args.Length >= 1 && args[0] == "--window-keeper")
             {

@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.14.0"
+!define PRODUCT_VERSION "3.15.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.14.0.0"
+VIProductVersion "3.15.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.14.0.0"
+VIAddVersionKey "FileVersion" "3.15.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -520,6 +520,9 @@ Section "!Core Components (Required)" SecCore
   ; v3.13.0: keep the 5-hour windows running in the hours the person picks (docs\REQUIREMENTS-window-keeper.md).
   File "source\window-keeper.js"
   File "source\configure-window-keeper.js"
+  ; v3.15.0: reopen the open projects after a restart (docs\REQUIREMENTS-reopen-after-restart.md).
+  ; The launcher records each Claude Code tab; LaunchpadPicker.exe --tab-watch and --reopen do the rest.
+  File "source\reopen-tabs.js"
   ; v3.14.0: the rules for when Claude asks its advisor (docs\REQUIREMENTS-advisor.md, AV3).
   File "source\advisor-prompt.txt"
   ; v3.3.0: Codex setup, launch and uninstall (Node built-ins only).
@@ -696,6 +699,9 @@ Section "!Core Components (Required)" SecCore
   FileWrite $0 "# Keep the PC awake while Claude works or waits for its 5-hour limit to reset$\r$\n"
   FileWrite $0 "# (default true). Closing the lid or choosing Sleep still sleeps the PC.$\r$\n"
   FileWrite $0 "KEEP_AWAKE=true$\r$\n"
+  FileWrite $0 "# Reopen my open projects after a restart (default true): tabs open when Windows$\r$\n"
+  FileWrite $0 "# restarts come back at the next sign-in, in their last conversation. Set it in the picker.$\r$\n"
+  FileWrite $0 "REOPEN_AFTER_RESTART=true$\r$\n"
   FileWrite $0 "# Keep the 5-hour windows running (default false): in the hours below, when no window$\r$\n"
   FileWrite $0 "# runs, send Claude a one-word hi with Haiku so one starts. Set it in the picker.$\r$\n"
   FileWrite $0 "WINDOW_KEEPER=false$\r$\n"
@@ -942,6 +948,11 @@ Section "!Install Claude Code (Required)" SecClaudeCode
   ${Else}
     DetailPrint "WARNING: Could not add the keep-awake hooks (exit code: $0)"
   ${EndIf}
+
+  ; v3.15.0: reopen the open projects after a restart (docs\REQUIREMENTS-reopen-after-restart.md, RR10).
+  ; Sets the person's own sign-in entry when REOPEN_AFTER_RESTART is on; never changes that choice.
+  nsExec::ExecToLog '"$NodeExe" "$INSTDIR\reopen-tabs.js" install'
+  Pop $0
 
   ; Register the bundled plugins folder with Claude Code and turn on rtl-terminal.
   ; Both commands are idempotent (an upgrade re-runs them harmlessly) and need no
@@ -1646,6 +1657,12 @@ Section "Uninstall"
     Call un.ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-keep-awake.js" uninstall'
     Pop $0
+    ; v3.15.0: remove the sign-in entry and every record of the reopen-after-restart feature, before the script goes
+    ; (docs\REQUIREMENTS-reopen-after-restart.md, RR12). Node was found just above.
+    ${If} ${FileExists} "$INSTDIR\reopen-tabs.js"
+      nsExec::ExecToLog '"$NodeExe" "$INSTDIR\reopen-tabs.js" uninstall'
+      Pop $0
+    ${EndIf}
   ${EndIf}
 
   ; Unregister the bundled plugins BEFORE their folder is deleted, so Claude
