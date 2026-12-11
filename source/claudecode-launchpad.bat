@@ -388,6 +388,8 @@ if /i not "!REOPEN_AFTER_RESTART!"=="false" if exist "%~dp0reopen-tabs.js" (
     for /f "usebackq delims=" %%R in (`node "%~dp0reopen-tabs.js" record 2^>nul`) do set "REOPEN_REC=%%R"
 )
 if defined REOPEN_REC if exist "%~dp0LaunchpadPicker.exe" start "" "%~dp0LaunchpadPicker.exe" --tab-watch "!REOPEN_REC!"
+REM     These values stay out of Claude Code's environment: Claude starts exactly as before (golden comparison, A1).
+set "REOPEN_AFTER_RESTART=" & set "REOPEN_REC="
 if exist "%~dp0kivun-claude-flags.txt" del "%~dp0kivun-claude-flags.txt"
 set "FINAL_FLAGS=!CLAUDE_FLAGS!"
 if not "!ONE_TIME_FLAGS!"=="" set "FINAL_FLAGS=!FINAL_FLAGS! !ONE_TIME_FLAGS!"
@@ -418,6 +420,7 @@ REM  by the launcher.wsf at the top of each run; injector self-deletes after fir
 if not defined REOPENED if exist "%~dp0kivun-claude-startcmd.txt" (
     start "" /b wscript.exe //nologo "!SCRIPT_DIR!inject-startup-cmd.js"
 )
+set "REOPENED="
 
 REM --- Launch Claude Code ---
 REM Resume-flag safety net (v2.7.6): if FINAL_FLAGS asks to resume a previous

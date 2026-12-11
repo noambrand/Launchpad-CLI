@@ -48,6 +48,8 @@ the person. Tabs the person closed stay closed.
   person's own startup entry (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, value `ClaudeCode Launchpad reopen`),
   so it shows in Task Manager's Startup apps. When anything goes wrong (the watcher cannot see its tab, a record cannot be
   read), that tab is not reopened: Launchpad never reopens a tab that was not open, and a failure never stops a launch.
+  Claude Code itself starts exactly as before: the launcher's reopen values are cleared before Claude starts, so its
+  arguments, folder and environment match the golden comparison (REQUIREMENTS-codex-option.md, A1).
 - RR12. **Uninstall** removes the sign-in entry and every record. **An install or update** stops every running copy of
   Launchpad's program before it replaces it, the watchers included, so it removes the records of the tabs open at that
   moment: a record whose watcher is gone could bring back a tab the person closes later (RR2). Those tabs are not
