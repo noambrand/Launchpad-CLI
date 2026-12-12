@@ -29,13 +29,31 @@ function setup(envText, encrypt) {
   };
 }
 const claudeEnvs = r => r.standIns.filter(x => x.name === 'claude').map(x => x.env);
-const output = r => [r.phase1, r.phase2].filter(Boolean).map(p => (p.stdout || '') + (p.stderr || '')).join('\n');
+// h.runCase keeps only each launcher run's exit code. For what the launcher prints (SE5), the same two phases run
+// here with their output kept: phase 1, then phase 2 as Windows Terminal would start it from the wt.exe arguments.
+function runWithOutput(id, setupFn) {
+  const d = h.makeSandbox(id, LAUNCHER);
+  fs.copyFileSync(path.join(h.buildStandIns(), 'wt.exe'), path.join(d.bin, 'wt.exe'));
+  fs.copyFileSync(path.join(h.buildStandIns(), 'claude.exe'), path.join(d.bin, 'claude.exe'));
+  setupFn(d);
+  const run = (bat, args, cwd) => {
+    const env = h.baseEnv(d);
+    const line = '/d /s /c ""' + bat + '"' + args.map(a => ' "' + a + '"').join('') + '"';
+    const r = cp.spawnSync(env.ComSpec, [line], { cwd, env, input: 'exit\r\n\r\n\r\n', windowsVerbatimArguments: true,
+      windowsHide: true, encoding: 'utf8', timeout: 60000 });
+    return (r.stdout || '') + (r.stderr || '');
+  };
+  let out = run(path.join(d.kivun, 'claudecode-launchpad.bat'), ['READFILE'], d.user);
+  const wt = h.readStandIns(d.log).find(x => x.name === 'wt');
+  if (wt) { const a = wt.args, i = a.indexOf('-d'), j = a.indexOf('--'); out += run(a[j + 1], a.slice(j + 2), a[i + 1]); }
+  return { out, standIns: h.readStandIns(d.log) };
+}
 const ENV_TEXT = 'ANTHROPIC_API_KEY=' + SECRET + '\nLP_GREETING=hello world\n';
 
 test('UT_ProtectedEnv_Launch_Encrypted (SE4): Claude Code gets the values of an encrypted kivun-env.txt', () => {
   const r = h.runCase({ id: 'SE4-encrypted', setup: setup(ENV_TEXT, true), args: () => ['READFILE'] }, LAUNCHER);
   const envs = claudeEnvs(r);
-  assert.strictEqual(envs.length, 1, JSON.stringify(output(r)));
+  assert.strictEqual(envs.length, 1, JSON.stringify(r.standIns));
   assert.strictEqual(envs[0].ANTHROPIC_API_KEY, SECRET);
   assert.strictEqual(envs[0].LP_GREETING, 'hello world');
 });
@@ -73,9 +91,9 @@ test('UT_ProtectedEnv_Launch_NoFileUnchanged (SE6): without saved values, nothin
 
 test('UT_ProtectedEnv_Launch_OtherAccount (SE5): values this account can\'t read: one line, and Claude Code still starts', () => {
   const foreign = 'dpapi:' + crypto.randomBytes(160).toString('base64') + '\n';
-  const r = h.runCase({ id: 'SE5-foreign', setup: setup(foreign, false), args: () => ['READFILE'] }, LAUNCHER);
+  const r = runWithOutput('SE5-foreign', setup(foreign, false));
   const envs = claudeEnvs(r);
   assert.strictEqual(envs.length, 1, 'Claude Code started');
   assert.ok(!('ANTHROPIC_API_KEY' in envs[0]));
-  assert.match(output(r), /could not read[^\n]*saved environment values[^\n]*Windows account/i);
+  assert.match(r.out, /could not read[^\n]*saved environment values[^\n]*Windows account/i);
 });
