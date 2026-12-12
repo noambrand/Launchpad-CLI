@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.15.1] - 2026-12-12
+
+### Changed: installing or updating keeps your open sessions running (Windows)
+
+Installing or updating Launchpad leaves Windows Terminal and every session in it running: Claude Code carries on with
+its task while the update installs. Launchpad writes its Windows Terminal settings only when one of them needs a change,
+and open windows pick the change up by themselves. The installer goes straight to its first step, with no request to
+close your sessions first.
+
+### Changed: section 6 of Advanced options is called Auto-continue when limit resets, sleep and restarts
+
+It holds **Keep the PC awake while Claude works or waits for its limit**, **Reopen my open projects after a restart**,
+**Keep my 5-hour windows running** and **Auto-type continue after the 5-hour limit resets**.
+
 ## [3.15.0] - 2026-12-12
 
 ### Added: your open projects come back after a restart (Windows)

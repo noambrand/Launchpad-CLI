@@ -6,8 +6,6 @@
 2. Run it and follow the wizard - no administrator rights needed. It asks which AI agent to set up: Claude Code, Codex, GitHub Copilot or Antigravity (Google)
 3. Double-click the "ClaudeCode Launchpad CLI" desktop shortcut
 
-> **Note:** The installer may close open terminal windows during setup. Save your work before running.
-
 > **SmartScreen / antivirus:** this installer is **digitally signed** by its verified publisher. A brand-new signature still has to build reputation with Microsoft SmartScreen, so for a short while you may still see *"Windows protected your PC"* (click **More info**, then **Run anyway**); this fades as more people install. Launchpad CLI is open-source (MIT) and installs only official tools, with no `certutil`/`bitsadmin` download tricks. See [TROUBLESHOOTING](https://github.com/noambrand/launchpad-cli/blob/main/TROUBLESHOOTING.md#antivirus-or-smartscreen-flags-the-installer-false-positive).
 
 ## macOS

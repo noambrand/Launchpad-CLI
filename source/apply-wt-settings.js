@@ -1,7 +1,10 @@
 // ClaudeCode Launchpad CLI - Apply Windows Terminal profile keys (NON-color)
-// Closes WT first (it overwrites settings while running), then ensures the
-// ClaudeCode Launchpad profile carries the right keys (commandline, cursor,
-// font, etc.). The terminal COLOR is owned separately by apply-terminal-color.js
+// Ensures the ClaudeCode Launchpad profile carries the right keys (commandline,
+// cursor, font, etc.) and writes settings.json only when one of them differs.
+// It never closes Windows Terminal: open windows reload settings.json by
+// themselves, as the terminal color already relies on (apply-terminal-color.js),
+// and an install or update leaves every running session alone
+// (docs/REQUIREMENTS-update-keeps-sessions.md, UK1-UK4). The terminal COLOR is owned separately by apply-terminal-color.js
 // (which reads TERMINAL_COLOR from config.txt); this script no longer touches
 // colorScheme so the two can't fight over settings.json.
 //
@@ -15,12 +18,11 @@
 // is inherently idempotent (setting a key that already has the right value is a
 // no-op) and collapses any pre-existing duplicate keys.
 //
-// Bails safely (leaves the file untouched) if settings.json can't be parsed,
-// after taking a timestamped backup first.
+// Bails safely (leaves the file untouched) if settings.json can't be parsed;
+// a timestamped backup is taken before any write.
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 
 // Parse Windows Terminal's JSONC settings. Fast path: strict JSON.parse. If that
 // throws, strip // line and /* */ block comments (skipping any that live INSIDE a
@@ -70,29 +72,10 @@ if (!fs.existsSync(settingsPath)) {
   process.exit(0);
 }
 
-// Close Windows Terminal so it doesn't overwrite our changes
-try {
-  execSync('taskkill /f /im WindowsTerminal.exe', { stdio: 'ignore' });
-} catch (e) {
-  // WT may not be running
-}
-
-// Brief pause for WT to fully close
-try {
-  execSync('timeout /t 1 /nobreak', { stdio: 'ignore' });
-} catch (e) {}
-
 // Read + strip a UTF-8 BOM if present (JSON.parse chokes on it)
 let raw = fs.readFileSync(settingsPath, 'utf8');
 if (raw.charCodeAt(0) === 0xfeff) raw = raw.slice(1);
 
-// Back up before touching anything
-const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
-try {
-  fs.copyFileSync(settingsPath, settingsPath + '.backup_' + stamp);
-} catch (e) {
-  // non-fatal; continue
-}
 
 let settings;
 try {
@@ -161,6 +144,13 @@ if (list) {
 
 // --- Write back as UTF-8 (no BOM), the encoding Windows Terminal expects ---
 if (changed) {
+  // Back up before the write (UK4); nothing is copied when nothing changes (UK2).
+  const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+  try {
+    fs.copyFileSync(settingsPath, settingsPath + '.backup_' + stamp);
+  } catch (e) {
+    // non-fatal; continue
+  }
   fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 4), { encoding: 'utf8' });
   console.log('Settings saved');
 } else {
