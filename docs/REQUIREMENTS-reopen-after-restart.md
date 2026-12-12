@@ -20,7 +20,9 @@ the person. Tabs the person closed stay closed.
 
 - RR1. **Record.** Every Claude Code tab Launchpad opens (from the picker, from Open several, or from a folder's right-click
   menu) is recorded as it starts: its folder, the launch's own choices as the launcher received them (model, Mode, Effort,
-  Advisor, conversation, the profile's environment variables), and the time. One record per tab, a folder of its own under
+  Advisor, conversation, the profile's environment variables), and the time. The choices are whole: the settings the
+  launcher read from config.txt and the one-time choices (REQUIREMENTS-project-history.md, PH8; 3.15.x recorded only
+  the one-time part, so a reopened tab took the model of the last picker launch). One record per tab, a folder of its own under
   `%LOCALAPPDATA%\LaunchpadAI\open-tabs\`.
 - RR2. **Closed by the person: never back.** A tab that ends while Windows is not shutting down, restarting or signing the
   person out (its tab closed, the whole window closed, `exit` typed, the launcher's window ended) loses its record within
@@ -29,7 +31,8 @@ the person. Tabs the person closed stay closed.
   person out while a tab is open, that tab's record stays. The same after a crash or a power cut, when nothing runs at all.
 - RR4. **Reopen at sign-in.** At the next sign-in Launchpad reopens every kept tab: in its folder, with its recorded choices,
   and with the conversation set to continue the last one in that folder (whatever conversation choice the record holds,
-  a specific earlier conversation included). The tabs open one at a time in the one Launchpad window, the way Open several
+  a specific earlier conversation included), and with those choices only, not the settings of the last picker launch
+  (PH8). The tabs open one at a time in the one Launchpad window, the way Open several
   opens them. A kept record goes away once its tab has opened; the reopened tab gets a record of its own (RR1).
 - RR5. **Nothing typed.** No startup command, no prompt and no "continue" is sent into a reopened tab. Claude waits for the
   person in the last conversation. A folder with no earlier conversation starts fresh, as Continue last does.
