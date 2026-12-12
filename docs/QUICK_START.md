@@ -58,6 +58,8 @@ Tip: save a folder + options combo as a **named profile** using the chip row at 
 
 **Several projects at once:** click **Open several...** next to the profiles, tick the ones you want, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, exactly as it opens alone. When Claude waits for you in a tab you aren't looking at, that tab shows a bell and the taskbar button flashes (no sound; untick **Mark the tab that needs me** under Advanced options → Sound alerts to turn it off).
 
+**Project history:** click **Project history** next to the profiles to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
+
 **Read a whole conversation:** pick the folder, then click **Read the last one as a page** next to the conversation choices (Start fresh, Continue last, Pick from history). The folder's latest Claude Code conversation opens as a page in your browser, where Hebrew and Arabic read right to left and copy in the right order. The page is a file on your computer; nothing is sent anywhere.
 
 **Choose which alerts speak:** under Advanced options → Sound alerts → **Alerts**, untick the ones you don't want to hear (Done, Error, Permission, Waiting for you, Do it by hand). The rest keep speaking.

@@ -80,6 +80,8 @@ The desktop shortcut opens this picker: pick a profile from the chip row at the 
 
 **Several projects at once:** click **Open several...** next to the profiles, tick the ones you work on, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, in the order of the chips, exactly as it opens alone: its agent, folder, model, conversation choice, flags, startup text and environment. Everything is checked first (a missing folder, an agent that isn't installed, the same folder twice), and nothing opens until it all checks out.
 
+**Project history:** click **Project history** next to the profiles to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
+
 ## Launchpad or Kivun Terminal?
 
 **Launchpad is the recommended choice.** [Kivun Terminal](https://github.com/noambrand/kivun-terminal-wsl), by the same author, runs Claude Code in a Konsole window inside Ubuntu (WSL2) on Windows, or on Linux. Choose it only when one of these is a must:

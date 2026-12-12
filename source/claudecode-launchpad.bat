@@ -393,6 +393,9 @@ set "REOPEN_AFTER_RESTART=" & set "REOPEN_REC="
 if exist "%~dp0kivun-claude-flags.txt" del "%~dp0kivun-claude-flags.txt"
 set "FINAL_FLAGS=!CLAUDE_FLAGS!"
 if not "!ONE_TIME_FLAGS!"=="" set "FINAL_FLAGS=!FINAL_FLAGS! !ONE_TIME_FLAGS!"
+REM A tab Launchpad opens for you (after a restart, or from Project history) gets its own whole choices in the one-time
+REM flags, so the settings of the last picker launch are not added (docs/REQUIREMENTS-project-history.md, PH8).
+if defined REOPENED set "FINAL_FLAGS=!ONE_TIME_FLAGS!"
 
 REM --- Read per-profile env vars from kivun-env.txt (written by HTA picker
 REM     on Launch). Each KEY=VAL becomes an env var visible to the claude

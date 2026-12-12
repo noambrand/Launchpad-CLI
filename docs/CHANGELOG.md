@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.16.0] - 2026-12-12
+
+### Added: Project history
+
+**Project history** next to the profiles lists the project folders you worked in with Claude Code, newest first, with
+when each was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab of the
+Launchpad window, in its last conversation, with the choices it had (model, Mode, Effort, Advisor, the profile's
+environment variables). A project whose tab is open right now says **open now**. Nothing is typed into the tabs.
+
+### Changed: each project comes back after a restart with its own choices
+
+A tab that opens again after a restart, or from Project history, starts with its own model, Mode, Effort and Advisor,
+whatever profile you launched last.
+
 ## [3.15.1] - 2026-12-12
 
 ### Changed: installing or updating keeps your open sessions running (Windows)
