@@ -229,6 +229,31 @@ Details: [Quick Start](docs/QUICK_START.md#claude-hands-work-to-codex) and [Trou
 
 > **First time?** You'll need an account for your agent: a Claude Pro, Max, Ultra or Team plan or an [Anthropic API key](https://console.anthropic.com) for Claude Code, a ChatGPT account or OpenAI API key for Codex, a GitHub account with a Copilot plan (a free plan works) for GitHub Copilot, or a Google account (a free one works, with a weekly limit) for Antigravity.
 
+### Check your download
+
+Every release carries `SHA256SUMS.txt`: the SHA-256 of each of its files, made after the Windows installer is signed.
+
+**Windows installer.** Right-click `ClaudeCode_Launchpad_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
+signer is **Noam Brand** (a Certum code-signing certificate). Or in PowerShell, in the folder you downloaded it to:
+
+```powershell
+Get-AuthenticodeSignature .\ClaudeCode_Launchpad_CLI_Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\ClaudeCode_Launchpad_CLI_Setup.exe -Algorithm SHA256
+```
+
+`Status` reads `Valid`, the certificate's subject names Noam Brand, and the hash equals the installer's line in
+`SHA256SUMS.txt`.
+
+**macOS package.** Check its SHA-256 and its GitHub build attestation, which shows the package was built by this
+repository's release workflow on GitHub (the second command needs the [GitHub CLI](https://cli.github.com)):
+
+```bash
+shasum -a 256 ClaudeCode_Launchpad_CLI_Setup_mac.pkg
+gh attestation verify ClaudeCode_Launchpad_CLI_Setup_mac.pkg --repo noambrand/Launchpad-CLI
+```
+
+The first prints the hash in `SHA256SUMS.txt`; the second ends with a line that the verification succeeded.
+
 ## Want a hand with your first real task?
 
 Launchpad gets Claude Code running. If you'd like someone beside you for the first real piece of work, Noam Brand, who makes Launchpad, runs guided Zoom sessions for people who live in Excel and don't code, one for an individual and one for a company. Claude Code works on a copy of your own file, and you approve every step. Details and prices: [Claude Code for Excel](https://excel-claude-code.netlify.app/en?utm_source=github&utm_medium=owned&utm_campaign=20261017-launchpad-1&utm_content=20261017-launchpad-1)
@@ -349,6 +374,24 @@ CODEX_FLAGS=                  # Codex options for every Codex launch, e.g. --sea
 COPILOT_FLAGS=                # Copilot options for every Copilot launch, e.g. --add-dir C:\docs
 ANTIGRAVITY_FLAGS=            # Antigravity options for every Antigravity launch, e.g. --mode plan
 ```
+
+## Where Launchpad keeps your settings (Windows)
+
+Everything Launchpad saves on Windows is in its install folder in your user profile,
+`%LOCALAPPDATA%\LaunchpadAI`:
+
+- `config.txt`: the defaults every launch starts from (language, color, model, Mode, Effort, sounds).
+- `profiles.json`: your profiles (folder, model, conversation choice, flags, first message).
+- A profile's **environment variables** (an API key, for example) are stored **encrypted with Windows Data Protection
+  (DPAPI) for your Windows account**, in `profiles.json` and in every file Launchpad hands them over in when an agent
+  starts (`kivun-env.txt`, `launch\<id>\launch.json`) or keeps to reopen your projects (`open-tabs\`,
+  `project-history.json`). An encrypted value is written as `dpapi:` followed by base64. Launchpad decrypts the values
+  in memory only when Claude Code, Codex, GitHub Copilot or Antigravity starts, and passes them to that agent as
+  environment variables. Installing or updating Launchpad, and opening the picker, encrypt any value found in plain
+  text in these files.
+- Encrypted values belong to your Windows account on this PC: on another PC or account the picker shows the field
+  empty and you enter them again.
+- In the picker, the preview line hides the values until you click **show values**.
 
 ## Your open projects come back after a restart (Windows)
 

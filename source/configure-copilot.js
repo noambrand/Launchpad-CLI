@@ -342,10 +342,12 @@ function launchFromConfig(launch, env) {
 function plan(id, env, relaunch) {
   env = env || process.env;
   const p = paths(env);
-  const launch = launchFromConfig(readLaunch(id, env), env);
+  const raw = CC.openLaunchEnv(readLaunch(id, env));   // SE4, SE5 (docs/REQUIREMENTS-protected-env.md)
+  const launch = launchFromConfig(raw, env);
   const runEnv = Object.assign({}, env, launch.env || {});
   const sessionId = launch.conv === 'last' ? findConversation(launch.workdir, runEnv) : null;
   const c = AH.composeCopilot(Object.assign({}, launch, { sessionId, relaunch: !!relaunch }));
+  if (raw.envUnreadable) c.notices.push(CC.ENV_UNREADABLE);
   if (launch.conv === 'last' && !sessionId && !relaunch) c.notices.push('No earlier Copilot conversation in this folder, so this starts a new one.');
   const line = AH.copilotLanguageLine(launch.language);
   if (line) {

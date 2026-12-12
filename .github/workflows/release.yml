@@ -45,6 +45,12 @@ jobs:
     # Intel Mac: GitHub's Apple-chip Macs (macos-latest) were too short of capacity on 2026-12-02 (jobs
     # cancelled after 15 minutes in the queue). The .pkg holds only scripts, so it is the same either way.
     runs-on: macos-15-intel
+    # The package gets a GitHub build attestation, so anyone can check it came from this workflow
+    # (gh attestation verify; docs/REQUIREMENTS-protected-env.md, SE8).
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -72,6 +78,11 @@ jobs:
         run: |
           ls -lh ClaudeCode_Launchpad_CLI_Setup_mac.pkg
           pkgutil --check-signature ClaudeCode_Launchpad_CLI_Setup_mac.pkg || true
+
+      - name: Attest the package
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ClaudeCode_Launchpad_CLI_Setup_mac.pkg
 
       - name: Upload artifact
         uses: actions/upload-artifact@v5

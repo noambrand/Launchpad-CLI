@@ -22,6 +22,33 @@
 
 ---
 
+## Check your download
+
+Every release carries `SHA256SUMS.txt`: the SHA-256 of each of its files, made after the Windows installer is signed.
+
+**Windows installer.** Right-click `ClaudeCode_Launchpad_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
+signer is **Noam Brand** (a Certum code-signing certificate). Or in PowerShell, in the folder you downloaded it to:
+
+```powershell
+Get-AuthenticodeSignature .\ClaudeCode_Launchpad_CLI_Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\ClaudeCode_Launchpad_CLI_Setup.exe -Algorithm SHA256
+```
+
+`Status` reads `Valid`, the certificate's subject names Noam Brand, and the hash equals the installer's line in
+`SHA256SUMS.txt`.
+
+**macOS package.** Check its SHA-256 and its GitHub build attestation, which shows the package was built by this
+repository's release workflow on GitHub (the second command needs the [GitHub CLI](https://cli.github.com)):
+
+```bash
+shasum -a 256 ClaudeCode_Launchpad_CLI_Setup_mac.pkg
+gh attestation verify ClaudeCode_Launchpad_CLI_Setup_mac.pkg --repo noambrand/Launchpad-CLI
+```
+
+The first prints the hash in `SHA256SUMS.txt`; the second ends with a line that the verification succeeded.
+
+---
+
 ## What's new in TAG_PLACEHOLDER
 
 <!-- Fill in release-specific changes here -->

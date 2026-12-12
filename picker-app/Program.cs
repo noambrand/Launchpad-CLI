@@ -37,6 +37,23 @@ namespace LaunchpadPicker
                 TabWatch.Reopen();
                 return;
             }
+            // "--protect-saved [folder]", "--env-read <file>", "--unprotect": no window. A profile's environment values
+            // stay encrypted for this Windows account (EnvProtect.cs, docs/REQUIREMENTS-protected-env.md).
+            if (args != null && args.Length >= 1 && args[0] == "--protect-saved")
+            {
+                EnvProtect.ProtectSaved(args.Length >= 2 ? args[1] : AppDomain.CurrentDomain.BaseDirectory);
+                return;
+            }
+            if (args != null && args.Length >= 2 && args[0] == "--env-read")
+            {
+                Environment.ExitCode = EnvProtect.EnvRead(args[1]);
+                return;
+            }
+            if (args != null && args.Length >= 1 && args[0] == "--unprotect")
+            {
+                Environment.ExitCode = EnvProtect.UnprotectStdin();
+                return;
+            }
             // "--window-keeper": no window. The scheduled task's check (WindowKeeper.cs, docs/REQUIREMENTS-window-keeper.md).
             if (args != null && args.Length >= 1 && args[0] == "--window-keeper")
             {
@@ -56,6 +73,12 @@ namespace LaunchpadPicker
             bool createdNew;
             _instanceMutex = new Mutex(true, "ClaudeCodeLaunchpad_" + page.Replace('.', '_'), out createdNew);
             if (!createdNew) return; // this tool is already running
+
+            // Values an earlier version saved in plain text are encrypted before the picker reads them (SE3).
+            if (page == "folder-picker.html")
+            {
+                try { EnvProtect.ProtectSaved(AppDomain.CurrentDomain.BaseDirectory); } catch { }
+            }
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
