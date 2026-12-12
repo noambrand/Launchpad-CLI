@@ -86,9 +86,10 @@ namespace LaunchpadPicker
                 // Decode as UTF-8; strip a BOM if one is present so callers get
                 // the same text the ADODB.Stream utf-8 reader returned.
                 byte[] bytes = File.ReadAllBytes(path);
+                // A profile's environment values come back as typed (EnvProtect.cs, SE4).
                 if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
-                    return new UTF8Encoding(false).GetString(bytes, 3, bytes.Length - 3);
-                return new UTF8Encoding(false).GetString(bytes);
+                    return EnvProtect.ForRead(path, new UTF8Encoding(false).GetString(bytes, 3, bytes.Length - 3));
+                return EnvProtect.ForRead(path, new UTF8Encoding(false).GetString(bytes));
             }
             catch { return ""; }
         }
@@ -104,7 +105,8 @@ namespace LaunchpadPicker
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                     Directory.CreateDirectory(dir);
-                File.WriteAllText(path, content ?? "", new UTF8Encoding(false));
+                // A profile's environment values are written encrypted, never in plain text (EnvProtect.cs, SE1).
+                File.WriteAllText(path, EnvProtect.ForWrite(path, content ?? ""), new UTF8Encoding(false));
             }
             catch (Exception ex)
             {

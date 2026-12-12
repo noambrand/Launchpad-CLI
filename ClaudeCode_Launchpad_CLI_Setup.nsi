@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.16.0"
+!define PRODUCT_VERSION "3.17.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.16.0.0"
+VIProductVersion "3.17.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.16.0.0"
+VIAddVersionKey "FileVersion" "3.17.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -490,6 +490,10 @@ Section "!Core Components (Required)" SecCore
   File "source\Microsoft.Web.WebView2.Core.dll"
   File "source\Microsoft.Web.WebView2.WinForms.dll"
   File "source\WebView2Loader.dll"
+  ; v3.17.0: a profile's environment values (API keys among them) are stored encrypted for this Windows account;
+  ; values an earlier version saved in plain text are encrypted now (docs/REQUIREMENTS-protected-env.md, SE3).
+  nsExec::Exec '"$INSTDIR\LaunchpadPicker.exe" --protect-saved "$INSTDIR"'
+  Pop $0
   File "source\write-path.js"
   File "source\write-startcmd.js"
   File "source\inject-startup-cmd.js"

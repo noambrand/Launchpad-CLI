@@ -317,6 +317,7 @@ Key files:
 - `LaunchpadPicker.exe` - The signed folder picker (this is what the desktop / Start-menu / taskbar shortcut opens)
 - `claudecode-launchpad.bat` - Main launcher (opens Claude Code in a folder)
 - `config.txt` - Your configuration
+- `profiles.json` - Your profiles; their environment variables (an API key, for example) are stored encrypted for your Windows account
 - `post-install.bat` - Re-runs Claude Code installation if needed
 
 ## Troubleshooting

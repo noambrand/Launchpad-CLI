@@ -99,6 +99,28 @@ if errorlevel 1 (
   goto :fail
 )
 
+REM ---- SHA256SUMS.txt: the SHA-256 of every file of the release, the signed installer included ----
+REM (docs/REQUIREMENTS-protected-env.md, SE8). Made from the files as published, after signing.
+echo(
+echo Making SHA256SUMS.txt for release %TAG% ...
+mkdir "%WORK%\all"
+gh release download "%TAG%" -R %REPO% -D "%WORK%\all"
+if errorlevel 1 (
+  echo DOWNLOAD FOR THE CHECKSUMS FAILED.
+  goto :fail
+)
+node "%~dp0tools\sha256sums.js" "%WORK%\all" > "%WORK%\SHA256SUMS.txt"
+if errorlevel 1 (
+  echo CHECKSUMS FAILED.
+  goto :fail
+)
+type "%WORK%\SHA256SUMS.txt"
+gh release upload "%TAG%" "%WORK%\SHA256SUMS.txt" -R %REPO% --clobber
+if errorlevel 1 (
+  echo UPLOAD OF SHA256SUMS.txt FAILED.
+  goto :fail
+)
+
 REM ---- publish: only now does the draft become the public "latest" release ----
 if /i "%IS_DRAFT%"=="true" (
   echo Publishing release %TAG% as the latest release...

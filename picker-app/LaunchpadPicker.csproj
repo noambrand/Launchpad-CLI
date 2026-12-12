@@ -34,8 +34,8 @@
     <Product>ClaudeCode Launchpad CLI</Product>
     <AssemblyTitle>ClaudeCode Launchpad CLI Folder Picker</AssemblyTitle>
     <Description>Folder picker and launch options for ClaudeCode Launchpad CLI.</Description>
-    <Version>3.13.0</Version>
-    <FileVersion>3.13.0.0</FileVersion>
+    <Version>3.17.0</Version>
+    <FileVersion>3.17.0.0</FileVersion>
     <!-- Keep the assembly self-contained in one output folder for easy packaging. -->
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -43,6 +43,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Windows Data Protection (ProtectedData) and a JSON string reader, both part of .NET Framework 4.8. -->
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.Extensions" />
   </ItemGroup>
 
 </Project>

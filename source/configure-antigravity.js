@@ -172,8 +172,10 @@ function userHasStatusLine(env) {
 function plan(id, env, relaunch) {
   env = env || process.env;
   const p = paths(env);
-  const launch = launchFromConfig(readLaunch(id, env), env);
+  const raw = CC.openLaunchEnv(readLaunch(id, env));   // SE4, SE5 (docs/REQUIREMENTS-protected-env.md)
+  const launch = launchFromConfig(raw, env);
   const c = AH.composeAntigravity(Object.assign({}, launch, { statusLine: !userHasStatusLine(env), relaunch: !!relaunch }));
+  if (raw.envUnreadable) c.notices.push(CC.ENV_UNREADABLE);
   const runEnv = Object.assign({}, env, launch.env || {});
   runEnv.KIVUN_ANTIGRAVITY = '1';
   for (const k of Object.keys(runEnv)) if (k.toUpperCase() === 'KIVUN_ANTIGRAVITY_LANGUAGE_LINE') delete runEnv[k];

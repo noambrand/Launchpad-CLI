@@ -505,6 +505,26 @@ function createLaunch(data, env) {
   }
 }
 function readLaunch(id, env) { return JSON.parse(fs.readFileSync(path.join(launchDir(paths(env), id), 'launch.json'), 'utf8')); }
+
+// The profile's environment values of a launch are stored encrypted for this Windows account
+// (docs/REQUIREMENTS-protected-env.md, SE1). Decrypted here, in memory only, by Launchpad's own signed program (SE4);
+// values this account can't read count as empty and the run says so (SE5). Returns the launch with env as an object.
+const ENV_UNREADABLE = 'Launchpad could not read this profile\'s saved environment values on this Windows account, so they are not used. Enter them again in the folder picker.';
+function openLaunchEnv(launch) {
+  if (typeof launch.env !== 'string') return launch;
+  let plain = null;
+  if (/^dpapi:/.test(launch.env)) {
+    try {
+      const r = cp.spawnSync(path.join(__dirname, 'LaunchpadPicker.exe'), ['--unprotect'],
+        { input: launch.env, encoding: 'utf8', windowsHide: true, timeout: 30000 });
+      if (r.status === 0) plain = r.stdout;
+    } catch (e) { plain = null; }
+  }
+  let obj = null;
+  try { obj = plain == null ? null : JSON.parse(plain); } catch (e) { obj = null; }
+  if (!obj || typeof obj !== 'object') return Object.assign({}, launch, { env: {}, envUnreadable: true });
+  return Object.assign({}, launch, { env: obj });
+}
 function isAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
 // Delete a launch folder only when it is over 24 hours old AND its owning tab (the phase-2
@@ -544,7 +564,8 @@ function socketPath(env) { return path.join(paths(env).codexHome, 'app-server-co
 // Everything `run` decides, without starting anything: used by `compose` (picker preview, tests)
 // and by `run`, so the preview always matches what starts.
 function plan(id, env, relaunch, codex) {
-  const launch = launchFromConfig(readLaunch(id, env), env);
+  const raw = openLaunchEnv(readLaunch(id, env));
+  const launch = launchFromConfig(raw, env);
   const runEnv = Object.assign({}, env, launch.env || {});
   let userTokens = [];
   try { userTokens = tokenize(launch.codexFlags).concat(tokenize(launch.customFlags)); } catch (e) { userTokens = []; }
@@ -557,6 +578,7 @@ function plan(id, env, relaunch, codex) {
   try { models = JSON.parse(fs.readFileSync(paths(env).models, 'utf8')); } catch (e) { models = null; }
   const modelGone = AH.modelUnavailable(launch.model, models);
   const c = compose(Object.assign({}, launch, { model: modelGone ? null : launch.model, skipLanguage, noDaemon, relaunch: !!relaunch }));
+  if (raw.envUnreadable) c.notices.push(ENV_UNREADABLE);
   if (modelGone) c.notices.push('The model saved in this profile is no longer offered. Codex will use its default model.');
   if (skipLanguage) c.notices.push('Your Codex settings already contain your own instructions, so Launchpad didn\'t add the language line. Codex follows your instructions.');
   if (noDaemon) c.notices.push('Codex runs without its background server: its settings folder path is too long for it.');
@@ -798,7 +820,7 @@ module.exports = {
   loadRecord, reconcile, install, uninstall,
   npmCandidate, discover, resolveCodex, parseModels, refreshModels,
   promptInputHasUserInstructions, tomlHasInstructions, gitRoot, hasExistingInstructions,
-  createLaunch, readLaunch, cleanupLaunches, launchFromConfig, socketPath, plan, run, workFolder, prepare, commit, main,
+  createLaunch, readLaunch, openLaunchEnv, ENV_UNREADABLE, cleanupLaunches, launchFromConfig, socketPath, plan, run, workFolder, prepare, commit, main,
   nodeTooOld, chooseVersion, installCodex,
   // Used by configure-copilot.js, so the two agents share this code instead of copying it.
   readIfExists, log, fileStamp, hostArch, npm, npmCommand, testPause, say, UPDATE_CHECK_TIMEOUT,

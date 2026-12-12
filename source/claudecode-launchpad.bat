@@ -403,12 +403,31 @@ REM     process spawned below. Unlike kivun-terminal-wsl, there is NO WSL
 REM     boundary here — `set` in cmd is enough; no WSLENV plumbing needed.
 REM     Schema: KEY=VAL one per line, # comments allowed. KEY validated by
 REM     the picker as ^[A-Za-z_][A-Za-z0-9_]*$ before being written.
+REM     The picker writes the file encrypted for this Windows account (docs/REQUIREMENTS-protected-env.md, SE1):
+REM     Launchpad's own signed program decrypts it in memory and prints the KEY=VAL lines here (SE4). A file in plain
+REM     text (an earlier version, or written by hand) is read as before (SE6). Values this account can't read are left
+REM     out, with one line saying so (SE5). ENV_FIRST and ENV_UNREADABLE are cleared before Claude starts (A1).
 set "ENV_FILE=%~dp0kivun-env.txt"
 if exist "!ENV_FILE!" (
-    for /f "usebackq eol=# tokens=1,* delims==" %%a in ("!ENV_FILE!") do (
-        if not "%%a"=="" set "%%a=%%b"
+    set "ENV_FIRST="
+    set /p "ENV_FIRST=" < "%~dp0kivun-env.txt"
+    if /i "!ENV_FIRST:~0,6!"=="dpapi:" (
+        set "ENV_UNREADABLE=1"
+        for /f "usebackq eol=# tokens=1,* delims==" %%a in (`""%~dp0LaunchpadPicker.exe" --env-read "%~dp0kivun-env.txt" 2^>nul"`) do (
+            if "%%a"==":unreadable" (set "ENV_UNREADABLE=1") else if not "%%a"=="" (set "%%a=%%b" & set "ENV_UNREADABLE=")
+        )
+    ) else (
+        for /f "usebackq eol=# tokens=1,* delims==" %%a in ("!ENV_FILE!") do (
+            if not "%%a"=="" set "%%a=%%b"
+        )
     )
 )
+if defined ENV_UNREADABLE (
+    echo(
+    echo   Launchpad could not read this profile's saved environment values on this Windows account, so they are not used. Enter them again in the folder picker.
+    echo(
+)
+set "ENV_FIRST=" & set "ENV_UNREADABLE="
 
 REM --- Apply default STARTUP_CMD from config if no one-time override is queued (not in a reopened tab, RR5) ---
 if not defined REOPENED if not exist "%~dp0kivun-claude-startcmd.txt" (

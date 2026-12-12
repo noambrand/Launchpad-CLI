@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.17.0] - 2026-12-13
+
+### Security: a profile's environment variables are stored encrypted (Windows)
+
+A profile's environment variables (an API key, for example) are stored encrypted with Windows Data Protection (DPAPI)
+for your Windows account: in `profiles.json`, in the files Launchpad hands them over in when an agent starts, and in
+the records it keeps to reopen your projects. Launchpad decrypts them in memory only when Claude Code, Codex, GitHub
+Copilot or Antigravity starts. Installing or updating Launchpad, and opening the picker, encrypt any value found in
+plain text in these files. The README and SECURITY.md say where Launchpad keeps your settings.
+
+### Added: check your download
+
+Every release carries `SHA256SUMS.txt` with the SHA-256 of each of its files, made after the Windows installer is
+signed, and the macOS package carries a GitHub build attestation (`gh attestation verify`). The README, SECURITY.md
+and the release notes show how to check the Windows installer's signature and each file's hash.
+
 ## [3.16.0] - 2026-12-12
 
 ### Added: Project history
