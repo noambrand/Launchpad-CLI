@@ -8,8 +8,6 @@ ClaudeCode Launchpad CLI is a Claude Code installer for Windows and macOS. It se
 
 ### Windows
 
-> **Note:** The installer may close open terminal windows (Windows Terminal, cmd.exe) during setup- particularly when installing Git or Windows Terminal. Save your work in any open terminals before running the installer.
-
 1. Double-click `ClaudeCode_Launchpad_CLI_Setup.exe` (no admin needed - it installs just for you)
 2. Follow the wizard:
    - Enter your name

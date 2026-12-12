@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.15.0"
+!define PRODUCT_VERSION "3.15.1"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.15.0.0"
+VIProductVersion "3.15.1.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.15.0.0"
+VIAddVersionKey "FileVersion" "3.15.1.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -166,11 +166,8 @@ Function .onInit
     continueOldWindows:
   ${EndIf}
 
-  MessageBox MB_OKCANCEL|MB_ICONINFORMATION \
-    "Before installing ${PRODUCT_NAME}:$\r$\n$\r$\nIf you have any active Claude Code or terminal (CLI) sessions running, it is strongly advised to finish your work and close them now.$\r$\n$\r$\nThe installer may update Claude Code, Node.js, or Windows Terminal, which can interrupt running sessions and close terminal windows.$\r$\n$\r$\n  - Click OK to continue the installation.$\r$\n  - Click Cancel to abort so you can save your work first." \
-    /SD IDOK IDOK continueInstall
-  Abort
-  continueInstall:
+  ; v3.15.1: no box asking to close the open sessions first: an install or update keeps them running
+  ; (docs\REQUIREMENTS-update-keeps-sessions.md, UK1, UK6).
 
   ; v3.8.0: bring the user's settings over from the old folder before anything below reads them.
   Call CopyFromOldFolder
