@@ -390,7 +390,7 @@ turned off. With both on, they can overlap: the watcher types its message 1 to 2
 reset, when Claude Code may already be working again.
 
 Turn on **Auto-type continue after the 5-hour limit resets**
-(folder picker → **Advanced options**, section 6, **Sleep, limit resets and restarts**, or set `AUTO_CONTINUE=true` in `config.txt`) and a small
+(folder picker → **Advanced options**, section 6, **Auto-continue when limit resets, sleep and restarts**, or set `AUTO_CONTINUE=true` in `config.txt`) and a small
 background watcher waits until the limit's real reset time passes, focuses this tab, and resumes
 your work once so it continues on its own. By default it doesn't type a bare `continue` — it asks
 Claude to re-check its own git/file state first (see **Mid-edit resume** below).

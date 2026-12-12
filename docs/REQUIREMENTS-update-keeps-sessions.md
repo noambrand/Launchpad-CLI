@@ -25,8 +25,8 @@ restart?": the tick sits in section 6, whose heading named only the limit reset,
   reload of `settings.json`, as the terminal color already does (`apply-terminal-color.js`); new tabs use it.
 - UK4. **Same safety as before.** A `settings.json` that cannot be read stays untouched, and a timestamped backup is made
   before any write.
-- UK5. **Section 6 names what it holds.** The heading of Advanced options section 6 names sleep, limit resets and
-  restarts, so the tick "Reopen my open projects after a restart" is found under a heading that says restarts.
+- UK5. **Section 6 names what it holds.** The heading of Advanced options section 6 names auto-continue at the limit
+  reset, sleep and restarts, so the tick "Reopen my open projects after a restart" is found under a heading that says restarts.
 - UK6. **No request to close sessions.** The installer, the quick start and the release notes don't ask the person to
   close their sessions before installing: they keep running (UK1).
 

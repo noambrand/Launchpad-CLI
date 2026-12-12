@@ -9,7 +9,7 @@ its task while the update installs. Launchpad writes its Windows Terminal settin
 and open windows pick the change up by themselves. The installer goes straight to its first step, with no request to
 close your sessions first.
 
-### Changed: section 6 of Advanced options is called Sleep, limit resets and restarts
+### Changed: section 6 of Advanced options is called Auto-continue when limit resets, sleep and restarts
 
 It holds **Keep the PC awake while Claude works or waits for its limit**, **Reopen my open projects after a restart**,
 **Keep my 5-hour windows running** and **Auto-type continue after the 5-hour limit resets**.
