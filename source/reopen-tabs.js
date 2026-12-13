@@ -33,6 +33,7 @@ const FILES = {
   startcmd: 'kivun-claude-startcmd.txt', config: 'config.txt', log: 'reopen.log', records: 'open-tabs',
   bat: 'claudecode-launchpad.bat', exe: 'LaunchpadPicker.exe',
   history: 'project-history.json', view: 'project-history-view.json', request: 'kivun-open-history.json',
+  moved: 'moved-folders.json', found: 'moved-found.json',
 };
 const HISTORY_KEEP = 50;   // PH5
 const LIST_SHOW = 30;      // PH1
@@ -251,6 +252,9 @@ function reopen(opts) {
     log(dir, 'skipped ' + (s.r.tab ? s.r.tab.folder : path.basename(s.r.dir)) + ': ' + s.why, now);
     result.skipped.push({ folder: s.r.tab && s.r.tab.folder, why: s.why });
   }
+  // MF7: a tab not reopened because its folder is gone is kept for the picker's "moved" line.
+  const gone = result.skipped.filter(x => x.folder && x.why === 'folder not found').map(x => x.folder);
+  if (gone.length) { try { addMoved(dir, gone, now); } catch (e) { /* the picker simply shows nothing */ } }
   for (const r of p.open) {
     if (!openTab(dir, r.tab, o)) break;   // the rest stay for the next sign-in
     rmrf(r.dir);
@@ -258,6 +262,102 @@ function reopen(opts) {
     result.opened.push(r.tab.folder);
   }
   return result;
+}
+
+// ---- A saved project folder that moved (docs/REQUIREMENTS-moved-folder.md) -------------------------------------------
+
+const MOVED_KEEP = 10, MOVED_DAYS_MS = 30 * 24 * 3600 * 1000;
+const FIND_MAX_FOLDERS = 5000, FIND_MAX_MS = 3000;
+const FIND_SKIP = /^(node_modules|appdata|windows|program files|program files \(x86\)|\$recycle\.bin|system volume information)$/i;
+
+function readMoved(dir) {
+  try {
+    const j = JSON.parse(readText(path.join(dir, FILES.moved)));
+    return Array.isArray(j && j.folders) ? j.folders.filter(e => e && typeof e.folder === 'string' && e.folder) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function writeMoved(dir, list) {
+  fs.writeFileSync(path.join(dir, FILES.moved), JSON.stringify({ folders: list }, null, 2));
+}
+
+// MF7: one entry per folder, newest first, at most 10, none older than 30 days.
+function addMoved(dir, folders, now) {
+  const keys = new Set(folders.map(folderKey));
+  let list = readMoved(dir).filter(e => !keys.has(folderKey(e.folder)) && now - (+e.when || 0) <= MOVED_DAYS_MS);
+  const added = folders.map(f => ({ folder: f, name: path.basename(String(f).replace(/[\\/]+$/, '')), when: now }));
+  list = added.concat(list).sort((a, b) => (+b.when || 0) - (+a.when || 0)).slice(0, MOVED_KEEP);
+  writeMoved(dir, list);
+}
+function forgetMoved(dir, old) {
+  const k = folderKey(old);
+  const list = readMoved(dir), left = list.filter(e => folderKey(e.folder) !== k);
+  if (left.length !== list.length) writeMoved(dir, left);
+}
+
+// MF3: folders with the old one's name, near the old place first, then in the person's own folders; two levels down.
+function findMoved(old, opts) {
+  opts = opts || {};
+  const home = opts.home || process.env.USERPROFILE || os.homedir();
+  const name = path.basename(String(old).replace(/[\\/]+$/, '')).toLowerCase();
+  const oldKey = folderKey(old);
+  const started = Date.now(), maxMs = opts.maxMs || FIND_MAX_MS, maxFolders = opts.maxFolders || FIND_MAX_FOLDERS;
+  const roots = [];
+  let cur = path.resolve(String(old));
+  for (;;) {
+    const up = path.dirname(cur);
+    if (up === cur) break;
+    cur = up;
+    if (isFolder(cur)) { roots.push(cur); break; }
+  }
+  for (const sub of ['Desktop', 'Documents', 'Downloads', 'OneDrive']) roots.push(path.join(home, sub));
+  roots.push(home);
+  const found = [], seen = new Set();
+  let read = 0;
+  const done = () => read >= maxFolders || Date.now() - started > maxMs;
+  const children = dirPath => {
+    read++;
+    try {
+      return fs.readdirSync(dirPath, { withFileTypes: true })
+        .filter(e => e.isDirectory() && !e.isSymbolicLink() && e.name[0] !== '.' && !FIND_SKIP.test(e.name))
+        .map(e => path.join(dirPath, e.name));
+    } catch (e) {
+      return [];
+    }
+  };
+  const take = f => {
+    const k = folderKey(f);
+    if (k === oldKey || seen.has(k)) return;
+    seen.add(k);
+    found.push(f);
+  };
+  for (const root of roots) {
+    if (done()) break;
+    if (!isFolder(root)) continue;
+    for (const one of children(root)) {
+      if (path.basename(one).toLowerCase() === name) take(one);
+      if (done()) break;
+      for (const two of children(one)) if (path.basename(two).toLowerCase() === name) take(two);
+    }
+  }
+  return found;
+}
+
+// MF6: the old place's history entry moves to the new place with its choices; its restart notice goes.
+function relocate(dir, old, to) {
+  const ko = folderKey(old), kn = folderKey(to);
+  const list = readHistory(dir);
+  if (list.some(e => folderKey(e.folder) === ko)) {
+    const out = [];
+    for (const e of list) {
+      const k = folderKey(e.folder);
+      if (k === kn) continue;                                   // replaced by the moved entry
+      out.push(k === ko ? Object.assign({}, e, { folder: to }) : e);
+    }
+    fs.writeFileSync(path.join(dir, FILES.history), JSON.stringify({ projects: out.slice(0, HISTORY_KEEP) }, null, 2));
+  }
+  forgetMoved(dir, old);
 }
 
 // ---- Project history (docs/REQUIREMENTS-project-history.md) ----------------------------------------------------------
@@ -374,6 +474,14 @@ function main(argv) {
       fs.writeFileSync(path.join(dir, FILES.view), JSON.stringify({ projects: historyList({ dir, now: Date.now() }) }));
     } else if (cmd === 'open-history') {
       openHistory({ dir, now: Date.now() });
+    } else if (cmd === 'find-moved') {
+      let matches = [];
+      try { matches = findMoved(argv[1] || ''); } catch (e) { matches = []; }
+      fs.writeFileSync(path.join(dir, FILES.found), JSON.stringify({ old: argv[1] || '', matches }));
+    } else if (cmd === 'relocate') {
+      if (argv[1] && argv[2]) relocate(dir, argv[1], argv[2]);
+    } else if (cmd === 'forget-moved') {
+      if (argv[1]) forgetMoved(dir, argv[1]);
     } else if (cmd === 'on') {
       setConfig(dir, true);
       entryOn(dir);
@@ -397,6 +505,6 @@ function main(argv) {
 }
 
 module.exports = { RUN_KEY, RUN_VALUE, FRESH_MS, isOn, setConfig, record, seen, readRecord, continueFlags, plan, reopen, log,
-  historyList, openHistory };
+  historyList, openHistory, findMoved, relocate, forgetMoved, addMoved };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.18.0] - 2026-12-13
+
+### Added: a project folder that moved is found (Windows)
+
+When a profile's folder is no longer where it was saved, Launch, Open several and "Read the last one as a page" keep
+their message and add a line with **Find it**. Find it looks for a folder with the same name near the old place and in
+your Desktop, Documents, Downloads, OneDrive and home folder: one found asks **Use this?**, two to five are offered as
+buttons, otherwise the folder browser opens. The folder you pick is saved in every profile that had the old place and
+in Project history. A tab skipped after a restart because its folder was gone shows the same line the next time the
+picker opens, with **Find it** and **Forget it**; the other tabs open as before.
+
 ## [3.17.0] - 2026-12-13
 
 ### Security: a profile's environment variables are stored encrypted (Windows)
