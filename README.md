@@ -82,6 +82,8 @@ The desktop shortcut opens this picker: pick a profile from the chip row at the 
 
 **Project history:** click **Project history** next to the profiles to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
 
+**A project that moved:** when a profile's folder is no longer where it was saved, the picker says so and offers **Find it**. It looks near the old place, and in your Desktop, Documents, Downloads, OneDrive and home folder, for a folder with the same name: with one, it asks **Use this?**; with a few, you click the right one; otherwise you pick the folder once. The new place is saved in every profile that had the old one and in Project history, and your other projects open as usual. A moved project starts a fresh conversation in its new place.
+
 ## Launchpad or Kivun Terminal?
 
 **Launchpad is the recommended choice.** [Kivun Terminal](https://github.com/noambrand/kivun-terminal-wsl), by the same author, runs Claude Code in a Konsole window inside Ubuntu (WSL2) on Windows, or on Linux. Choose it only when one of these is a must:
@@ -398,7 +400,8 @@ Everything Launchpad saves on Windows is in its install folder in your user prof
 When Windows restarts (an update restart at night included), shuts down or signs you out while Claude Code tabs are
 open, they open again at your next sign-in: each in its folder, with the same model, mode, effort and advisor, back in
 its last conversation, waiting for you. Nothing is typed into them, so nothing runs until you say so. Tabs you close
-yourself stay closed, and a folder that was moved is skipped. On by default; turn it off with **Reopen my open projects
+yourself stay closed. A tab whose folder was moved is skipped, and the next time you open the picker it says so, with
+**Find it** (below). On by default; turn it off with **Reopen my open projects
 after a restart** (folder picker → **Advanced options**, section 6) or `REOPEN_AFTER_RESTART=false` in `config.txt`.
 
 Each tab is watched by Launchpad's own signed program with no window, and the sign-in entry is your own

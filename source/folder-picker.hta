@@ -296,6 +296,11 @@
     border-top: 1px solid #d8d8d8;
   }
   .actions .right { display: flex; gap: 10px; }
+  /* MF1-MF7 (docs/REQUIREMENTS-moved-folder.md): a saved project folder that moved */
+  .moved-panel { margin: 8px 0 0 0; padding: 8px 10px; background: #fff8e1; border: 1px solid #f0c36d; border-radius: 6px; font-size: 13px; }
+  .moved-line { margin: 4px 0; }
+  .moved-line button { margin: 2px 0 2px 6px; padding: 2px 10px; font-size: 12px; }
+  .moved-line .moved-path { font-family: Consolas, monospace; }
   .err {
     color: #b00020;
     font-size: 13px;
@@ -750,6 +755,155 @@
 
   function writePath(p) { writeUtf8NoBom(resultFile, p); }
 
+  // ---- A saved project folder that moved (docs/REQUIREMENTS-moved-folder.md) ------------------------------------------
+  // Each line: { old, name, kind: "profile" | "restart", state: "ask" | "found" | "saved", matches, saved }.
+  var movedLines = [];
+
+  function movedKey(f) { return String(f == null ? "" : f).replace(/\//g, "\\").replace(/^\s+|\s+$/g, "").replace(/^"+|"+$/g, "").replace(/\\+$/, "").toLowerCase(); }
+  function movedArg(f) { return String(f).replace(/\\+$/, ""); }
+
+  // MF1: one line per moved place; the same place is never listed twice.
+  function addMovedLine(old, name, kind) {
+    var k = movedKey(old);
+    if (!k) return;
+    for (var i = 0; i < movedLines.length; i++) if (movedKey(movedLines[i].old) === k) return;
+    movedLines.push({ old: movedArg(old), name: name || movedArg(old).replace(/^.*\\/, ""), kind: kind, state: "ask", matches: [], saved: "" });
+  }
+
+  // MF1 a: only the active profile's saved folder counts as moved; a path typed by hand does not (MF2).
+  function noteMovedProfileFolder(p) {
+    try {
+      var a = getActiveProfile();
+      if (a && a.folder && movedKey(a.folder) === movedKey(p)) { addMovedLine(a.folder, a.name, "profile"); renderMoved(); }
+    } catch (e) {}
+  }
+
+  function movedButton(label, call) { return "<button type=\"button\" onclick=\"" + call + "\">" + htmlText(label) + "</button>"; }
+
+  function renderMoved() {
+    var panel = document.getElementById("moved-panel");
+    if (!panel) return;
+    var html = [];
+    for (var i = 0; i < movedLines.length; i++) {
+      var m = movedLines[i], where = "<span class=\"moved-path\">" + htmlText(m.old) + "</span>";
+      if (m.state === "saved") {
+        html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> is saved at <span class=\"moved-path\">" + htmlText(m.saved) + "</span>.</div>");
+      } else if (m.state === "found" && m.matches.length === 1) {
+        html.push("<div class=\"moved-line\">Found it at <span class=\"moved-path\">" + htmlText(m.matches[0]) +
+          "</span>. Use this?" + movedButton("Use this", "useMoved(" + i + ", 0)") + movedButton("Pick another folder", "pickMoved(" + i + ")") + "</div>");
+      } else if (m.state === "found") {
+        var b = [];
+        for (var j = 0; j < m.matches.length; j++) b.push(movedButton(m.matches[j], "useMoved(" + i + ", " + j + ")"));
+        html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> is in " + m.matches.length + " places. Which one?" + b.join("") +
+          movedButton("Pick another folder", "pickMoved(" + i + ")") + "</div>");
+      } else if (m.kind === "restart") {
+        html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> was not reopened after the restart: it is not at " + where + " any more." +
+          movedButton("Find it", "findMoved(" + i + ")") + movedButton("Forget it", "forgetMoved(" + i + ")") + "</div>");
+      } else {
+        html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> is not at " + where + " any more." + movedButton("Find it", "findMoved(" + i + ")") + "</div>");
+      }
+    }
+    panel.innerHTML = html.join("");
+    panel.style.display = html.length ? "" : "none";
+    try { autoSizeToContent(); } catch (e) {}
+  }
+
+  function runReopenTabs(args) {
+    var js = kivunDir + "\\reopen-tabs.js";
+    if (!fso.FileExists(js)) return false;
+    wshShell.Run("node \"" + js + "\" " + args, 0, true);
+    return true;
+  }
+
+  // MF3-MF5, MF8: the look-around runs in reopen-tabs.js; one to five found are offered, else the browser opens.
+  function findMoved(i) {
+    var m = movedLines[i];
+    if (!m) return;
+    clearError();
+    var matches = null;
+    try {
+      if (runReopenTabs("find-moved \"" + movedArg(m.old) + "\"")) {
+        var d = JSON.parse(readUtf8(kivunDir + "\\moved-found.json"));
+        if (d && movedKey(d.old) === movedKey(m.old) && d.matches && d.matches.length >= 0) matches = d.matches;
+      }
+    } catch (e) { matches = null; }
+    if (matches && matches.length >= 1 && matches.length <= 5) {
+      m.matches = matches;
+      m.state = "found";
+      renderMoved();
+      return;
+    }
+    pickMoved(i);
+  }
+
+  function nearestExisting(f) {
+    var cur = movedArg(f);
+    for (var n = 0; n < 40; n++) {
+      var up = fso.GetParentFolderName(cur);
+      if (!up || up === cur) return "";
+      cur = up;
+      if (fso.FolderExists(cur)) return cur;
+    }
+    return "";
+  }
+
+  function pickMoved(i) {
+    var m = movedLines[i];
+    if (!m) return;
+    var start = nearestExisting(m.old) || wshShell.ExpandEnvironmentStrings("%USERPROFILE%");
+    var folder = null;
+    try { folder = shell.BrowseForFolder(0, "Where is " + m.name + " now?", 0x50, start); } catch (e) { folder = null; }
+    if (folder != null) saveMoved(i, folder.Self.Path);   // MF5: cancelling changes nothing
+  }
+
+  function useMoved(i, j) {
+    var m = movedLines[i];
+    if (!m || !m.matches || j < 0 || j >= m.matches.length) return;
+    saveMoved(i, m.matches[j]);
+  }
+
+  // MF6: only now, after the person's pick: every profile that had the old place, the path box, the history, the notice.
+  function saveMoved(i, to) {
+    var m = movedLines[i];
+    if (!m || !to) return;
+    if (!fso.FolderExists(to)) { showError("Folder does not exist: " + to); return; }
+    var ko = movedKey(m.old);
+    for (var k = 0; k < profilesState.profiles.length; k++) {
+      var pr = profilesState.profiles[k];
+      if (pr && pr.folder && movedKey(pr.folder) === ko) pr.folder = to;
+    }
+    saveProfiles();
+    var box = document.getElementById("path");
+    if (box && movedKey(box.value) === ko) box.value = to;
+    try { runReopenTabs("relocate \"" + movedArg(m.old) + "\" \"" + movedArg(to) + "\""); } catch (e) {}
+    m.state = "saved";
+    m.saved = to;
+    clearError();
+    renderMoved();
+  }
+
+  // MF7: Forget it removes that notice and nothing else.
+  function forgetMoved(i) {
+    var m = movedLines[i];
+    if (!m) return;
+    try { runReopenTabs("forget-moved \"" + movedArg(m.old) + "\""); } catch (e) {}
+    movedLines.splice(i, 1);
+    renderMoved();
+  }
+
+  // MF7: the tabs not reopened after a restart because their folder was gone, shown when the picker opens.
+  function loadRestartMoved() {
+    try {
+      var d = JSON.parse(readUtf8(kivunDir + "\\moved-folders.json") || "{}");
+      var list = (d && d.folders) || [];
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        if (e && e.folder && !fso.FolderExists(e.folder)) addMovedLine(e.folder, e.name, "restart");
+      }
+    } catch (e) {}
+    renderMoved();
+  }
+
   function clearError() { document.getElementById("err").innerText = ""; }
   function showError(msg) { document.getElementById("err").innerText = msg; }
 
@@ -1178,6 +1332,7 @@
     }
     if (!fso.FolderExists(p.length == 2 ? p + "\\" : p)) {
       showError("Folder does not exist: " + p);
+      noteMovedProfileFolder(p);
       document.getElementById("path").focus();
       return;
     }
@@ -1215,6 +1370,7 @@
     }
     if (!fso.FolderExists(p)) {
       showError("Folder does not exist: " + p);
+      noteMovedProfileFolder(p);
       document.getElementById("path").focus();
       return;
     }
@@ -1320,7 +1476,7 @@
       var info = AgentHelpers.resolveAgent(p.agent, installed);
       var ag = launchAgent(info.agent);
       if (f == "") problems.push(p.name + ": no folder");
-      else if (!fso.FolderExists(f)) problems.push(p.name + ": the folder does not exist (" + f + ")");
+      else if (!fso.FolderExists(f)) { problems.push(p.name + ": the folder does not exist (" + f + ")"); addMovedLine(f, p.name, "profile"); }
       else if (info.missing) problems.push(p.name + ": " + (ag ? ag.name : "Claude Code") + " is not installed");
       else {
         var key = f.replace(/\\+$/, "").toLowerCase();
@@ -1330,7 +1486,7 @@
       queue.push(p);
     }
     if (!queue.length) { showError("Tick the profiles to open."); return; }
-    if (problems.length) { showError("Nothing opened. " + problems.join("; ") + "."); return; }
+    if (problems.length) { showError("Nothing opened. " + problems.join("; ") + "."); renderMoved(); return; }
     window.__ccLaunched = true;
     multiRun = { queue: queue, next: 0, wait: null, opened: [] };
     multiStep();
@@ -2871,6 +3027,7 @@
       try { var ka = document.getElementById("keep-awake"); if (ka) ka.checked = (readKeepAwake() === "true"); } catch (_) {}
       try { var rr = document.getElementById("reopen-after-restart"); if (rr) rr.checked = (readReopen() === "true"); } catch (_) {}
       try { applyWindowKeeperToUI(); } catch (_) {}
+      try { loadRestartMoved(); } catch (_) {}
       autoSizeToContent();
       var p = document.getElementById("path");
       if (p && p.focus) p.focus();
@@ -3189,6 +3346,7 @@
       <button type="button" class="primary ok" id="launch-btn" onclick="ok()">Launch ClaudeCode CLI</button>
     </div>
   </div>
+  <div id="moved-panel" class="moved-panel" style="display:none"></div>
   <p class="err" id="err"></p>
 </body>
 </html>
