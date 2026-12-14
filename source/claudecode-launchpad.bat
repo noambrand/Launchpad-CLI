@@ -54,6 +54,7 @@ set "TERMINAL_COLOR=kivun"
 set "CLAUDE_FLAGS="
 set "STARTUP_CMD="
 set "AUTO_CONTINUE=false"
+set "WAITING_ORDER=true"
 set "SCRIPT_DIR=%~dp0"
 
 if exist "!SCRIPT_DIR!config.txt" (
@@ -65,6 +66,7 @@ if exist "!SCRIPT_DIR!config.txt" (
             if "%%A"=="CLAUDE_FLAGS" set "CLAUDE_FLAGS=%%B"
             if "%%A"=="STARTUP_CMD" set "STARTUP_CMD=%%B"
             if "%%A"=="AUTO_CONTINUE" set "AUTO_CONTINUE=%%B"
+            if "%%A"=="WAITING_ORDER" set "WAITING_ORDER=%%B"
         )
     )
 )
@@ -277,13 +279,19 @@ REM first launch creates it, and every later launch adds a NEW TAB to that
 REM same window instead of opening a separate window — so you can work on
 REM several projects side by side. --maximized only applies when the window
 REM is first created; it's ignored when a tab is added to an existing window.
+REM The tabs that wait for you are numbered, with the hour they started waiting (docs/REQUIREMENTS-waiting-order.md,
+REM WO6, WO8, WO9): the Claude tab lets its programs set its name (--useApplicationTitle), so waiting-order.js can
+REM show "13:05 (1) name" in it. Off with WAITING_ORDER=false; without waiting-order.js the tab opens as before.
+set "WO_TAB="
+if /i not "!WAITING_ORDER!"=="false" if exist "!SCRIPT_DIR!waiting-order.js" set "WO_TAB= --useApplicationTitle"
+set "WAITING_ORDER="
 REM Windows Terminal reads a ";" anywhere in its arguments as the start of another command, even
 REM inside quotes, and "\;" as a plain ";" (checked on Windows Terminal: tab title, -d folder and
 REM the arguments after "--"). ";" is legal in a folder name, so the title and the folder are
 REM passed escaped, inline, so no extra variable reaches Windows Terminal's environment. WT_TAB and
 REM WORK_DIR stay as they are for auto-continue.js and dedupe-launch-tab.js, which match the title
 REM Windows Terminal shows. Same for every agent below.
-start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "​!WT_TAB:;=\;!​" -p "ClaudeCode Launchpad CLI" -d "!WORK_DIR:;=\;!" -- "!SCRIPT_DIR!claudecode-launchpad.bat" --run
+start "" wt.exe -w "ClaudeCodeLaunchpad" --maximized new-tab --title "​!WT_TAB:;=\;!​"!WO_TAB! -p "ClaudeCode Launchpad CLI" -d "!WORK_DIR:;=\;!" -- "!SCRIPT_DIR!claudecode-launchpad.bat" --run
 exit /b 0
 
 :fallback_cmd
@@ -295,7 +303,20 @@ REM ========================================
 REM   Phase 2: Apply colors + launch Claude
 REM ========================================
 :run_claude
-title ClaudeCode Launchpad CLI
+REM The tab's own name (docs/REQUIREMENTS-waiting-order.md, WO6): in a Windows Terminal tab that may be renamed, the
+REM title is the name phase 1 gave the tab (the folder's last part between two invisible U+200B marks), so the tab
+REM never shows "ClaudeCode Launchpad CLI". WO_NAME is taken with delayed expansion off, so a "!" in it stays.
+set "WO_NAME="
+if not "%~1"=="--run" goto :wo_name_done
+if not exist "%~dp0waiting-order.js" goto :wo_name_done
+set "WO_NAME=!CD!"
+if "!WO_NAME:~-1!"=="\" set "WO_NAME=!WO_NAME:~0,-1!"
+setlocal disabledelayedexpansion
+for %%I in ("%WO_NAME%") do set "WO_NAME=%%~nxI"
+setlocal enabledelayedexpansion
+if not defined WO_NAME set "WO_NAME=ClaudeCode Launchpad CLI"
+:wo_name_done
+if defined WO_NAME (title ​!WO_NAME!​) else (title ClaudeCode Launchpad CLI)
 
 REM Re-read config (needed when launched via --run inside Windows Terminal)
 set "RESPONSE_LANGUAGE=english"
@@ -303,6 +324,7 @@ set "TERMINAL_COLOR=kivun"
 set "CLAUDE_FLAGS="
 set "AUTO_CONTINUE=false"
 set "REOPEN_AFTER_RESTART=true"
+set "WAITING_ORDER=true"
 set "SCRIPT_DIR=%~dp0"
 if exist "!SCRIPT_DIR!config.txt" (
     for /f "usebackq tokens=1,* delims==" %%A in ("!SCRIPT_DIR!config.txt") do (
@@ -313,9 +335,19 @@ if exist "!SCRIPT_DIR!config.txt" (
             if "%%A"=="CLAUDE_FLAGS" set "CLAUDE_FLAGS=%%B"
             if "%%A"=="AUTO_CONTINUE" set "AUTO_CONTINUE=%%B"
             if "%%A"=="REOPEN_AFTER_RESTART" set "REOPEN_AFTER_RESTART=%%B"
+            if "%%A"=="WAITING_ORDER" set "WAITING_ORDER=%%B"
         )
     )
 )
+
+REM --- The tabs that wait for you are numbered (docs/REQUIREMENTS-waiting-order.md, WO6, WO9): Claude Code keeps its
+REM     own tab names off, and the hooks (waiting-order.js) get this tab's plain name. Only in a tab phase 1 opened for it.
+if defined WO_NAME if /i not "!WAITING_ORDER!"=="false" (
+    set "CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1"
+    set "LAUNCHPAD_TAB_TITLE=​!WO_NAME!​"
+)
+REM Cleared, like the other settings used here, so the programs started below get exactly the environment they got before.
+set "WAITING_ORDER=" & set "WO_NAME="
 
 REM --- Resolve TERMINAL_COLOR into RGB for the instant ANSI paint below.
 REM     The authoritative color is the Windows Terminal scheme written by

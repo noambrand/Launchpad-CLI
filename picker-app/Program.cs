@@ -54,6 +54,18 @@ namespace LaunchpadPicker
                 Environment.ExitCode = EnvProtect.UnprotectStdin();
                 return;
             }
+            // "--tab-of <number>", "--tab-titles <file>": no window. Number the tabs that wait for the person
+            // (TabTitles.cs, docs/REQUIREMENTS-waiting-order.md). Without their argument they exit, never open the picker.
+            if (args != null && args.Length >= 1 && args[0] == "--tab-of")
+            {
+                Environment.ExitCode = TabTitles.TabOf(args.Length >= 2 ? args[1] : null);
+                return;
+            }
+            if (args != null && args.Length >= 1 && args[0] == "--tab-titles")
+            {
+                Environment.ExitCode = TabTitles.SetTitles(args.Length >= 2 ? args[1] : null);
+                return;
+            }
             // "--window-keeper": no window. The scheduled task's check (WindowKeeper.cs, docs/REQUIREMENTS-window-keeper.md).
             if (args != null && args.Length >= 1 && args[0] == "--window-keeper")
             {

@@ -324,6 +324,11 @@ Claude Code's own `"preferredNotifChannel": "terminal_bell"` when you have no va
 and puts it back when you uninstall. Untick **Mark the tab that needs me** under Sound alerts to
 turn it off.
 
+**The tabs that wait for you, in order** (Windows) — every tab where Claude waits for you shows the hour it started
+waiting and its place in line before the project's name: `13:05 (1) reports`, `13:20 (2) website`. (1) has waited
+longest; when you answer it, the others move up. Untick **Number the tabs that wait for me** under Sound alerts to turn
+it off. Tabs opened before the update keep their plain name until you open them again.
+
 Controls: double-click **Sound ON/OFF**, **Regular/Funny Sounds ON**, **Choose Voice**, **Test Sounds** in
 `~/.claude/sounds/`, or `node ~/.claude/sounds/voice.js on|off|mode <m>|voice <name>|alert <name> on|off|repeat on|off|status`.
 Full details: `~/.claude/sounds/README.md`.
