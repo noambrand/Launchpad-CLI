@@ -284,6 +284,7 @@ REM WO6, WO8, WO9): the Claude tab lets its programs set its name (--useApplicat
 REM show "13:05 (1) name" in it. Off with WAITING_ORDER=false; without waiting-order.js the tab opens as before.
 set "WO_TAB="
 if /i not "!WAITING_ORDER!"=="false" if exist "!SCRIPT_DIR!waiting-order.js" set "WO_TAB= --useApplicationTitle"
+set "WAITING_ORDER="
 REM Windows Terminal reads a ";" anywhere in its arguments as the start of another command, even
 REM inside quotes, and "\;" as a plain ";" (checked on Windows Terminal: tab title, -d folder and
 REM the arguments after "--"). ";" is legal in a folder name, so the title and the folder are
@@ -345,6 +346,8 @@ if defined WO_NAME if /i not "!WAITING_ORDER!"=="false" (
     set "CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1"
     set "LAUNCHPAD_TAB_TITLE=​!WO_NAME!​"
 )
+REM Cleared, like the other settings used here, so the programs started below get exactly the environment they got before.
+set "WAITING_ORDER=" & set "WO_NAME="
 
 REM --- Resolve TERMINAL_COLOR into RGB for the instant ANSI paint below.
 REM     The authoritative color is the Windows Terminal scheme written by
