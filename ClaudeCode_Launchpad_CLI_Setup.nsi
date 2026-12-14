@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.18.0"
+!define PRODUCT_VERSION "3.19.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.18.0.0"
+VIProductVersion "3.19.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.18.0.0"
+VIAddVersionKey "FileVersion" "3.19.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -518,6 +518,10 @@ Section "!Core Components (Required)" SecCore
   ; The hooks run keep-awake.js; the request itself comes from LaunchpadPicker.exe --keep-awake.
   File "source\keep-awake.js"
   File "source\configure-keep-awake.js"
+  ; v3.19.0: the tabs that wait for you show the hour and their place in line (docs\REQUIREMENTS-waiting-order.md).
+  ; The hooks run waiting-order.js; the renames come from LaunchpadPicker.exe --tab-of / --tab-titles.
+  File "source\waiting-order.js"
+  File "source\configure-waiting-order.js"
   ; v3.13.0: keep the 5-hour windows running in the hours the person picks (docs\REQUIREMENTS-window-keeper.md).
   File "source\window-keeper.js"
   File "source\configure-window-keeper.js"
@@ -700,6 +704,9 @@ Section "!Core Components (Required)" SecCore
   FileWrite $0 "# Keep the PC awake while Claude works or waits for its 5-hour limit to reset$\r$\n"
   FileWrite $0 "# (default true). Closing the lid or choosing Sleep still sleeps the PC.$\r$\n"
   FileWrite $0 "KEEP_AWAKE=true$\r$\n"
+  FileWrite $0 "# Number the tabs that wait for me (default true): a tab where Claude waits shows the hour$\r$\n"
+  FileWrite $0 "# it started waiting and its place in line, like 13:05 (1). Set it in the picker.$\r$\n"
+  FileWrite $0 "WAITING_ORDER=true$\r$\n"
   FileWrite $0 "# Reopen my open projects after a restart (default true): tabs open when Windows$\r$\n"
   FileWrite $0 "# restarts come back at the next sign-in, in their last conversation. Set it in the picker.$\r$\n"
   FileWrite $0 "REOPEN_AFTER_RESTART=true$\r$\n"
@@ -948,6 +955,14 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "The PC stays awake while Claude works or waits for its limit"
   ${Else}
     DetailPrint "WARNING: Could not add the keep-awake hooks (exit code: $0)"
+  ${EndIf}
+
+  ; v3.19.0: number the tabs that wait for you (docs\REQUIREMENTS-waiting-order.md, WO13).
+  ; Adds Launchpad's waiting-order hooks to Claude Code's settings; every other setting stays.
+  nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-waiting-order.js" install'
+  Pop $0
+  ${If} $0 != 0
+    DetailPrint "WARNING: Could not add the waiting-order hooks (exit code: $0)"
   ${EndIf}
 
   ; v3.15.0: reopen the open projects after a restart (docs\REQUIREMENTS-reopen-after-restart.md, RR10).
@@ -1658,6 +1673,11 @@ Section "Uninstall"
     Call un.ResolveNodeExe
     nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-keep-awake.js" uninstall'
     Pop $0
+    ; v3.19.0: take the waiting-order hooks out too (docs\REQUIREMENTS-waiting-order.md, WO13). Node was found just above.
+    ${If} ${FileExists} "$INSTDIR\configure-waiting-order.js"
+      nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-waiting-order.js" uninstall'
+      Pop $0
+    ${EndIf}
     ; v3.15.0: remove the sign-in entry and every record of the reopen-after-restart feature, before the script goes
     ; (docs\REQUIREMENTS-reopen-after-restart.md, RR12). Node was found just above.
     ${If} ${FileExists} "$INSTDIR\reopen-tabs.js"

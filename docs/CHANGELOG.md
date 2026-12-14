@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.19.0] - 2026-12-14
+
+### Added: the tabs that wait for you show the hour and their place in line (Windows)
+
+Every Launchpad tab where Claude waits for you (its turn ended, it asks for a permission, a question or a plan approval)
+shows the hour it started waiting and its place in line before the project's name: `13:05 (1) reports`,
+`13:20 (2) website`. (1) has waited longest, so it is the next one to look at; when you answer it, the others move up,
+and a tab where Claude works again shows its plain name. A turn that ends on the usage limit gets no number, since that
+tab waits for the limit, not for you. Claude Code's own tab names stay off in these tabs, so each tab keeps the
+project's name. Turn it off with **Number the tabs that wait for me** under Sound alerts; tabs opened before the update
+keep their plain name until they are opened again.
+
 ## [3.18.0] - 2026-12-13
 
 ### Added: a project folder that moved is found (Windows)

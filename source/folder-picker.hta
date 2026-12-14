@@ -2307,6 +2307,40 @@
     flashSoundStatus();
   }
 
+  // ---- Number the tabs that wait for me (WAITING_ORDER in config.txt; docs/REQUIREMENTS-waiting-order.md, WO8) ----
+  // On unless config.txt says WAITING_ORDER=false. The launcher and waiting-order.js (run by Claude Code's hooks) read
+  // the same line. Unticking also puts the open tabs' names back without their number (waiting-order.js clear).
+  function readWaitOrder() {
+    var content = readUtf8(configFile);
+    var m = content ? content.match(/^[ \t]*WAITING_ORDER[ \t]*=(.*)$/m) : null;
+    var v = m ? m[1].replace(/^\s+|\s+$/g, "").toLowerCase() : "true";
+    return (v === "false") ? "false" : "true";
+  }
+  function writeWaitOrderToConfig(val) {
+    var content = readUtf8(configFile);
+    if (!content) return;
+    if (/^[ \t]*WAITING_ORDER[ \t]*=.*$/m.test(content)) {
+      content = content.replace(/^[ \t]*WAITING_ORDER[ \t]*=.*$/m, "WAITING_ORDER=" + val);
+    } else {
+      var nl = (content.indexOf("\r\n") >= 0) ? "\r\n" : "\n";
+      if (content.length && content.charAt(content.length - 1) !== "\n") content += nl;
+      content += "WAITING_ORDER=" + val + nl;
+    }
+    writeUtf8NoBom(configFile, content);
+  }
+  function onWaitOrderChange() {
+    var box = document.getElementById("snd-waitorder");
+    var on = !!(box && box.checked);
+    try { writeWaitOrderToConfig(on ? "true" : "false"); } catch (e) {}
+    if (!on) {
+      try {
+        var js = installDir + "\\waiting-order.js";
+        if (fso.FileExists(js)) wshShell.Run("node \"" + js + "\" clear", 0, false);
+      } catch (e) {}
+    }
+    flashSoundStatus();
+  }
+
   // ---- Voice (Sound alerts > Voice) ------------------------------------
   // voices\voices.json lists the voices (id, label, gender, description) and the
   // defaults: "default" (Jon) for no pick and Male, "default_female" (Jessica) for
@@ -3026,6 +3060,7 @@
       applyAutoContinueToUI(readAutoContinue());
       try { var ka = document.getElementById("keep-awake"); if (ka) ka.checked = (readKeepAwake() === "true"); } catch (_) {}
       try { var rr = document.getElementById("reopen-after-restart"); if (rr) rr.checked = (readReopen() === "true"); } catch (_) {}
+      try { var wo = document.getElementById("snd-waitorder"); if (wo) wo.checked = (readWaitOrder() === "true"); } catch (_) {}
       try { applyWindowKeeperToUI(); } catch (_) {}
       try { loadRestartMoved(); } catch (_) {}
       autoSizeToContent();
@@ -3258,6 +3293,11 @@
         <div class="check-row">
           <label><input type="checkbox" id="snd-tabmark" onclick="onTabMarkChange()" /> Mark the tab that needs me</label>
           <span style="color:#707070">(a bell on that tab and a flashing taskbar button, no sound)</span>
+        </div>
+        <div class="lbl"></div>
+        <div class="check-row">
+          <label title="Each tab where Claude waits for you shows the hour it started waiting and its place in line, like 13:05 (1). (1) has waited longest; when you answer it, the others move up."><input type="checkbox" id="snd-waitorder" onclick="onWaitOrderChange()" /> Number the tabs that wait for me</label>
+          <span style="color:#707070">(the hour it started waiting and its place in line, like 13:05 (1))</span>
         </div>
 
         <div class="lbl"></div>

@@ -77,6 +77,10 @@ AUTO_CONTINUE_SAFE_RESUME=true
 # (default true). Windows still sleeps when Claude finishes or waits for you, and
 # closing the lid or choosing Sleep still sleeps the PC. Set false to turn it off.
 KEEP_AWAKE=true
+# Number the tabs that wait for me (default true): a tab where Claude waits for you shows
+# the hour it started waiting and its place in line, like 13:05 (1); (1) has waited longest.
+# Set false to turn it off.
+WAITING_ORDER=true
 # Reopen my open projects after a restart (default true). When Windows restarts, shuts
 # down or signs you out while Claude Code tabs are open, they open again at your next
 # sign-in, each in its folder and back in its last conversation; nothing is typed into
