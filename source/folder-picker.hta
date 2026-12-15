@@ -787,7 +787,8 @@
     for (var i = 0; i < movedLines.length; i++) {
       var m = movedLines[i], where = "<span class=\"moved-path\">" + htmlText(m.old) + "</span>";
       if (m.state === "saved") {
-        html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> is saved at <span class=\"moved-path\">" + htmlText(m.saved) + "</span>.</div>");
+        html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> is saved at <span class=\"moved-path\">" + htmlText(m.saved) + "</span>" +
+          (m.copied > 0 ? ", with its " + m.copied + (m.copied === 1 ? " conversation" : " conversations") : "") + ".</div>");
       } else if (m.state === "found" && m.matches.length === 1) {
         html.push("<div class=\"moved-line\">Found it at <span class=\"moved-path\">" + htmlText(m.matches[0]) +
           "</span>. Use this?" + movedButton("Use this", "useMoved(" + i + ", 0)") + movedButton("Pick another folder", "pickMoved(" + i + ")") + "</div>");
@@ -803,9 +804,74 @@
         html.push("<div class=\"moved-line\"><b>" + htmlText(m.name) + "</b> is not at " + where + " any more." + movedButton("Find it", "findMoved(" + i + ")") + "</div>");
       }
     }
+    // CF5: earlier conversations of the folder being launched, saved under a place that no longer exists.
+    for (var c = 0; c < convLines.length; c++) {
+      var cl = convLines[c];
+      html.push("<div class=\"moved-line\">Earlier conversations of " + htmlText(movedArg(convFor).replace(/^.*\\/, "")) +
+        " are saved under <span class=\"moved-path\">" + htmlText(cl.old) + "</span> (" + cl.count + (cl.count === 1 ? " conversation" : " conversations") +
+        ", the last on " + htmlText(convDate(cl.last)) + ")." + movedButton("Bring them here and launch", "bringConversations(" + c + ")") +
+        movedButton("Launch without them", "skipConversations(" + c + ")") + "</div>");
+    }
     panel.innerHTML = html.join("");
     panel.style.display = html.length ? "" : "none";
     try { autoSizeToContent(); } catch (e) {}
+  }
+
+  // ---- A moved project keeps its conversations (docs/REQUIREMENTS-conversations-follow.md, CF5) ----
+  // Launch on a folder with no saved conversations of its own asks reopen-tabs.js for same-name places that are gone
+  // and have some; the person brings them here or launches without them (remembered for that folder and place).
+  var convLines = [], convFor = "", convDone = "";
+  function claudeProjectsDir() {
+    var c = "";
+    try { c = wshShell.ExpandEnvironmentStrings("%CLAUDE_CONFIG_DIR%"); } catch (e) { c = ""; }
+    if (!c || c.indexOf("%") >= 0) c = wshShell.ExpandEnvironmentStrings("%USERPROFILE%") + "\\.claude";
+    return c + "\\projects";
+  }
+  function convName(f) { var x = movedArg(f); if (/^[A-Za-z]:$/.test(x)) x += "\\"; return x.replace(/[^A-Za-z0-9]/g, "-"); }
+  function convDate(ms) {
+    var t = new Date(Number(ms) || 0), mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return t.getDate() + " " + mon[t.getMonth()] + " " + t.getFullYear();
+  }
+  // True when it showed the line (nothing launches yet).
+  function convOffer(p) {
+    var k = movedKey(p);
+    if (convDone === k) return false;
+    try { if (fso.FolderExists(claudeProjectsDir() + "\\" + convName(p))) return false; } catch (e) { return false; }
+    var places = [];
+    try {
+      if (!runReopenTabs("find-conversations \"" + movedArg(p) + "\"")) return false;
+      var d = JSON.parse(readUtf8(kivunDir + "\\conversations-found.json") || "{}");
+      if (d && movedKey(d.folder) === k && d.places && d.places.length) places = d.places;
+    } catch (e) { return false; }
+    if (!places.length) return false;
+    convLines = places.slice(0, 3);
+    convFor = movedArg(p);
+    renderMoved();
+    return true;
+  }
+  function bringConversations(i) {
+    var c = convLines[i];
+    if (!c || !convFor) return;
+    try { runReopenTabs("bring-conversations \"" + movedArg(c.old) + "\" \"" + convFor + "\""); } catch (e) {}
+    convDone = movedKey(convFor);
+    convLines = [];
+    renderMoved();
+    ok();
+  }
+  function skipConversations(i) {
+    var c = convLines[i];
+    if (!c || !convFor) return;
+    try {
+      var f = kivunDir + "\\conversations-declined.json", d = {};
+      try { d = JSON.parse(readUtf8(f) || "{}") || {}; } catch (e) { d = {}; }
+      if (!d.pairs || typeof d.pairs.length !== "number") d.pairs = [];
+      d.pairs.push({ folder: convFor, old: movedArg(c.old) });
+      writeUtf8NoBom(f, JSON.stringify(d));
+    } catch (e) {}
+    convDone = movedKey(convFor);
+    convLines = [];
+    renderMoved();
+    ok();
   }
 
   function runReopenTabs(args) {
@@ -876,6 +942,11 @@
     var box = document.getElementById("path");
     if (box && movedKey(box.value) === ko) box.value = to;
     try { runReopenTabs("relocate \"" + movedArg(m.old) + "\" \"" + movedArg(to) + "\""); } catch (e) {}
+    m.copied = 0;
+    try {   // CF1: how many conversations came along
+      var cc = JSON.parse(readUtf8(kivunDir + "\\conversations-copied.json") || "{}");
+      if (cc && movedKey(cc.old) === ko && movedKey(cc["new"]) === movedKey(to)) m.copied = Number(cc.copied) || 0;
+    } catch (e) {}
     m.state = "saved";
     m.saved = to;
     clearError();
@@ -1376,6 +1447,8 @@
     }
     // Codex (v3.3.0), Copilot and Antigravity: their own launch folder, never Claude's hand-off files (D19).
     if (launchAgent(currentAgent)) { launchCodex(p); return; }
+    // CF5: earlier conversations of this folder saved under a place that no longer exists are offered first.
+    if (convOffer(p)) return;
     // Persist current dialog state to the active profile + write the
     // sidecar files the launcher consumes (startup cmds, env vars).
     try {

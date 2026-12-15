@@ -33,6 +33,7 @@ const FILES = {
   startcmd: 'kivun-claude-startcmd.txt', config: 'config.txt', log: 'reopen.log', records: 'open-tabs',
   bat: 'claudecode-launchpad.bat', exe: 'LaunchpadPicker.exe',
   history: 'project-history.json', view: 'project-history-view.json', request: 'kivun-open-history.json',
+  convFound: 'conversations-found.json', copied: 'conversations-copied.json', declined: 'conversations-declined.json',
   moved: 'moved-folders.json', found: 'moved-found.json',
 };
 const HISTORY_KEEP = 50;   // PH5
@@ -360,6 +361,145 @@ function relocate(dir, old, to) {
   forgetMoved(dir, old);
 }
 
+// ---- A moved project keeps its conversations (docs/REQUIREMENTS-conversations-follow.md) ----------------------------
+// Claude Code keeps a project's conversations in <config>\projects\<the place with every character that is not a letter
+// or a digit turned into "-">. When the folder moves, they are copied (never moved) to the new place's folder.
+const CONV_SCAN_MAX = 400, CONV_SCAN_MS = 2000, CONV_PROBE = 64 * 1024, CONV_FIND_MAX = 3;   // CF6, CF5
+const claudeConfigDir = () => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+function placeOf(f) {
+  let p = path.resolve(String(f).replace(/\//g, '\\'));
+  const root = path.parse(p).root;
+  while (p.length > root.length && /[\\/]$/.test(p)) p = p.slice(0, -1);
+  return p;
+}
+const convName = place => placeOf(place).replace(/[^A-Za-z0-9]/g, '-');
+const convDirOf = place => path.join(claudeConfigDir(), 'projects', convName(place));
+const isInside = (f, base) => { const k = folderKey(f), b = folderKey(base); return k === b || k.startsWith(b + '\\'); };
+
+// The folder a conversation file belongs to: the first "cwd" in its first 64 KB, else in its last 64 KB; null if none.
+function cwdIn(text) {
+  for (const line of text.split('\n')) {
+    if (line.indexOf('"cwd"') < 0) continue;
+    try { const j = JSON.parse(line); if (typeof j.cwd === 'string') return j.cwd; } catch (e) { /* a cut line */ }
+  }
+  return null;
+}
+function readPart(file, start, length) {
+  const fd = fs.openSync(file, 'r');
+  try { const b = Buffer.alloc(length); const n = fs.readSync(fd, b, 0, length, start); return b.slice(0, n).toString('utf8'); }
+  finally { fs.closeSync(fd); }
+}
+function convCwd(file) {
+  try {
+    const size = fs.statSync(file).size;
+    const head = cwdIn(readPart(file, 0, Math.min(size, CONV_PROBE)));
+    if (head || size <= CONV_PROBE) return head;
+    return cwdIn(readPart(file, size - CONV_PROBE, CONV_PROBE));
+  } catch (e) { return null; }
+}
+const jsonlIn = dir => { try { return fs.readdirSync(dir).filter(n => /\.jsonl$/i.test(n)); } catch (e) { return []; } };
+
+// CF4: written under a temporary name, renamed when complete.
+function writeWhole(target, data, mtime) {
+  const tmp = target + '.' + process.pid + '.tmp';
+  try {
+    fs.writeFileSync(tmp, data);
+    if (mtime) fs.utimesSync(tmp, mtime, mtime);
+    fs.renameSync(tmp, target);
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch (_) { /* none */ }
+    throw e;
+  }
+}
+// CF3: every "cwd" value that is the old place or a folder inside it names the same folder under the new place.
+function moveCwds(text, old, to) {
+  return text.replace(/("cwd"\s*:\s*)("(?:[^"\\]|\\.)*")/g, (m, key, lit) => {
+    let v;
+    try { v = JSON.parse(lit); } catch (e) { return m; }
+    if (typeof v !== 'string' || !isInside(v, old)) return m;
+    return key + JSON.stringify(placeOf(to) + placeOf(v).slice(placeOf(old).length));
+  });
+}
+// CF2: a file already there is never overwritten.
+function copyTree(src, dst) {
+  let names = [];
+  try { names = fs.readdirSync(src); } catch (e) { return; }
+  fs.mkdirSync(dst, { recursive: true });
+  for (const n of names) {
+    const a = path.join(src, n), b = path.join(dst, n);
+    let st;
+    try { st = fs.lstatSync(a); } catch (e) { continue; }
+    if (st.isSymbolicLink()) continue;
+    if (st.isDirectory()) copyTree(a, b);
+    else if (st.isFile() && !fs.existsSync(b)) writeWhole(b, fs.readFileSync(a), st.mtime);
+  }
+}
+// CF1-CF4, CF7: copies the old place's conversations to the new place; returns how many conversation files were copied.
+function bringConversations(old, to) {
+  const from = convDirOf(old), dest = convDirOf(to);
+  if (folderKey(from) === folderKey(dest)) return 0;                                        // CF7
+  let copied = 0;
+  for (const n of jsonlIn(from)) {
+    const src = path.join(from, n);
+    let st;
+    try { st = fs.statSync(src); } catch (e) { continue; }
+    if (!st.isFile()) continue;
+    const cwd = convCwd(src);
+    if (cwd != null && !isInside(cwd, old)) continue;                                       // another place's
+    fs.mkdirSync(dest, { recursive: true });
+    const target = path.join(dest, n);
+    if (!fs.existsSync(target)) {
+      writeWhole(target, moveCwds(fs.readFileSync(src, 'utf8'), old, to), st.mtime);
+      copied++;
+    }
+    const own = path.join(from, n.replace(/\.jsonl$/i, ''));
+    if (isFolder(own)) copyTree(own, path.join(dest, path.basename(own)));
+  }
+  return copied;
+}
+
+function readDeclined(dir) {
+  try {
+    const j = JSON.parse(readText(path.join(dir, FILES.declined)));
+    return Array.isArray(j && j.pairs) ? j.pairs.filter(p => p && typeof p.folder === 'string' && typeof p.old === 'string') : [];
+  } catch (e) { return []; }
+}
+
+// CF5, CF6: gone places with the same last folder name whose conversations are saved, newest first, at most 3; none when
+// the folder has conversations of its own.
+function findConversations(dir, folder) {
+  if (jsonlIn(convDirOf(folder)).length) return [];
+  const name = path.basename(placeOf(folder));
+  if (!name) return [];
+  const tail = ('-' + name.replace(/[^A-Za-z0-9]/g, '-')).toLowerCase();
+  const declined = new Set(readDeclined(dir).filter(p => folderKey(p.folder) === folderKey(folder)).map(p => folderKey(p.old)));
+  const base = path.join(claudeConfigDir(), 'projects');
+  let dirs = [];
+  try { dirs = fs.readdirSync(base); } catch (e) { return []; }
+  const t0 = Date.now(), out = [];
+  for (let i = 0; i < dirs.length && i < CONV_SCAN_MAX && Date.now() - t0 < CONV_SCAN_MS; i++) {
+    const d = dirs[i];
+    if (!d.toLowerCase().endsWith(tail)) continue;
+    const full = path.join(base, d);
+    let place = null, count = 0, last = 0;
+    const files = jsonlIn(full).map(n => path.join(full, n));
+    for (const f of files) { const c = convCwd(f); if (c && convName(c) === d) { place = placeOf(c); break; } }
+    if (!place || path.basename(place).toLowerCase() !== name.toLowerCase()) continue;
+    if (isFolder(place) || folderKey(place) === folderKey(folder) || declined.has(folderKey(place))) continue;
+    for (const f of files) {
+      const c = convCwd(f);
+      if (c != null && !isInside(c, place)) continue;
+      count++;
+      try { last = Math.max(last, fs.statSync(f).mtimeMs); } catch (e) { /* gone */ }
+    }
+    if (count) out.push({ old: place, count, last });
+  }
+  out.sort((a, b) => b.last - a.last);
+  return out.slice(0, CONV_FIND_MAX);
+}
+const writeCopied = (dir, old, to, copied) =>
+  fs.writeFileSync(path.join(dir, FILES.copied), JSON.stringify({ old, new: to, copied }));
+
 // ---- Project history (docs/REQUIREMENTS-project-history.md) ----------------------------------------------------------
 
 function readHistory(dir) {
@@ -479,7 +619,22 @@ function main(argv) {
       try { matches = findMoved(argv[1] || ''); } catch (e) { matches = []; }
       fs.writeFileSync(path.join(dir, FILES.found), JSON.stringify({ old: argv[1] || '', matches }));
     } else if (cmd === 'relocate') {
-      if (argv[1] && argv[2]) relocate(dir, argv[1], argv[2]);
+      if (argv[1] && argv[2]) {
+        relocate(dir, argv[1], argv[2]);
+        let copied = 0;
+        try { copied = bringConversations(argv[1], argv[2]); } catch (e) { copied = 0; }   // CF1
+        writeCopied(dir, argv[1], argv[2], copied);
+      }
+    } else if (cmd === 'bring-conversations') {
+      if (argv[1] && argv[2]) {
+        let copied = 0;
+        try { copied = bringConversations(argv[1], argv[2]); } catch (e) { copied = 0; }
+        writeCopied(dir, argv[1], argv[2], copied);
+      }
+    } else if (cmd === 'find-conversations') {
+      let places = [];
+      try { places = findConversations(dir, argv[1] || ''); } catch (e) { places = []; }
+      fs.writeFileSync(path.join(dir, FILES.convFound), JSON.stringify({ folder: argv[1] || '', places }));
     } else if (cmd === 'forget-moved') {
       if (argv[1]) forgetMoved(dir, argv[1]);
     } else if (cmd === 'on') {
@@ -505,6 +660,6 @@ function main(argv) {
 }
 
 module.exports = { RUN_KEY, RUN_VALUE, FRESH_MS, isOn, setConfig, record, seen, readRecord, continueFlags, plan, reopen, log,
-  historyList, openHistory, findMoved, relocate, forgetMoved, addMoved };
+  historyList, openHistory, findMoved, relocate, forgetMoved, addMoved, bringConversations, findConversations };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
