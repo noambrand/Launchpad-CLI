@@ -33,11 +33,11 @@ function open(name, config) {
 }
 const BASE = 'RESPONSE_LANGUAGE=english\r\nTERMINAL_COLOR=kivun\r\nCLAUDE_FLAGS=\r\nAUTO_CONTINUE=false\r\n';
 
-test('UT_ReopenTabs_Picker_Place (RR10): the tick sits in section 6 with its words', () => {
+test('UT_ReopenTabs_Picker_Place (RR10, PO1): the tick sits in section 5 with its words', () => {
   assert.ok(TAG && /type="checkbox"/.test(TAG), 'a checkbox with id reopen-after-restart');
   assert.ok(HANDLER, 'it acts when clicked');
-  const six = BODY.slice(BODY.indexOf('<span class="opt-num">6</span>'), BODY.indexOf('<span class="opt-num">7</span>'));
-  assert.ok(six.includes('id="reopen-after-restart"'), 'in section 6');
+  const six = BODY.slice(BODY.indexOf('<span class="opt-num">5</span>'), BODY.indexOf('<span class="opt-num">6</span>'));
+  assert.ok(six.includes('id="reopen-after-restart"'), 'in section 5');
   assert.match(six.replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), /Reopen my open projects after a restart/);
 });
 
