@@ -31,11 +31,11 @@ function open(name, config) {
 }
 const BASE = 'RESPONSE_LANGUAGE=english\r\nTERMINAL_COLOR=kivun\r\nCLAUDE_FLAGS=\r\nAUTO_CONTINUE=false\r\n';
 
-test('UT_KeepAwake_Picker_Place (KA7): the tick sits in section 6 with its words', () => {
+test('UT_KeepAwake_Picker_Place (KA7, PO1): the tick sits in section 5 with its words', () => {
   assert.ok(TAG && /type="checkbox"/.test(TAG), 'a checkbox with id keep-awake');
   assert.ok(HANDLER, 'it acts when clicked');
-  const six = BODY.slice(BODY.indexOf('<span class="opt-num">6</span>'), BODY.indexOf('<span class="opt-num">7</span>'));
-  assert.ok(six.includes('id="keep-awake"'), 'in section 6');
+  const six = BODY.slice(BODY.indexOf('<span class="opt-num">5</span>'), BODY.indexOf('<span class="opt-num">6</span>'));
+  assert.ok(six.includes('id="keep-awake"'), 'in section 5');
   assert.match(six.replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), /Keep the PC awake while Claude works or waits for its limit/);
 });
 

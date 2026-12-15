@@ -12,8 +12,9 @@ const HTA = path.join(SOURCE, 'folder-picker.hta');
 const HELPERS = path.join(SOURCE, 'agent-helpers.js');
 const HTML = fs.readFileSync(HTA, 'utf8');
 const BODY = HTML.slice(HTML.indexOf('<body'));
-// HT1: the fourteen explanations, by the id of the element that holds each (help-advisor from 3.14.0, REQUIREMENTS-advisor AV1).
-const HELP = ['help-hint', 'help-copilot-model', 'help-antigravity-model', 'help-mode', 'help-effort', 'help-advisor', 'custom-help', 'help-alerts',
+// HT1: the fifteen explanations, by the id of the element that holds each (help-advisor from 3.14.0, REQUIREMENTS-advisor AV1;
+// help-readconv from 3.20.0, "Read the last one as a page").
+const HELP = ['help-hint', 'help-copilot-model', 'help-antigravity-model', 'help-mode', 'help-effort', 'help-advisor', 'help-readconv', 'custom-help', 'help-alerts',
   'help-sounds', 'help-autocontinue', 'help-color', 'startup-help', 'help-env', 'help-config'];
 const STAYS = ['mode-warning', 'sound-na', 'codex-notes'];
 const buttons = () => (BODY.match(/<button\b[^>]*class="help-q"[^>]*>/g) || []);

@@ -89,10 +89,10 @@ test('UT_UpdateKeepsSessions_Unreadable (UK4): a settings.json that cannot be re
   assert.strictEqual(fs.readFileSync(s.file, 'utf8'), text);
 });
 
-test('UT_UpdateKeepsSessions_Section6 (UK5): section 6 is headed by sleep, limit resets and restarts, and holds the reopen tick', () => {
+test('UT_UpdateKeepsSessions_Section6 (UK5, PO1): the section headed by sleep, limit resets and restarts (number 5 since 3.20.0) holds the reopen tick', () => {
   const hta = fs.readFileSync(path.join(SOURCE, 'folder-picker.hta'), 'utf8');
-  const start = hta.search(/<span class="opt-num">6<\/span>/);
-  assert.ok(start >= 0, 'section 6');
+  const start = hta.search(/<span class="opt-num">5<\/span>/);
+  assert.ok(start >= 0, 'section 5');
   const next = hta.slice(start + 1).search(/<span class="opt-num">\d+<\/span>/);
   const section = next < 0 ? hta.slice(start) : hta.slice(start, start + 1 + next);
   const heading = section.slice(0, section.indexOf('<button'));

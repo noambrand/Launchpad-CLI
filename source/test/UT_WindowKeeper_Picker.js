@@ -33,9 +33,9 @@ function open(name, config) {
 const BASE = 'RESPONSE_LANGUAGE=english\r\nTERMINAL_COLOR=kivun\r\nCLAUDE_FLAGS=\r\nAUTO_CONTINUE=false\r\n';
 const HOURS = Array.from({ length: 24 }, (_, h) => (h < 10 ? '0' : '') + h + ':00');
 
-test('UT_WindowKeeper_Picker_Place (WK1): a row in section 6 with a tick and two hour lists, 00:00 to 23:00', () => {
-  const six = BODY.slice(BODY.indexOf('<span class="opt-num">6</span>'), BODY.indexOf('<span class="opt-num">7</span>'));
-  for (const id of ['window-keeper', 'wk-from', 'wk-to']) assert.ok(six.includes('id="' + id + '"'), id + ' in section 6');
+test('UT_WindowKeeper_Picker_Place (WK1, PO1): a row in section 5 with a tick and two hour lists, 00:00 to 23:00', () => {
+  const six = BODY.slice(BODY.indexOf('<span class="opt-num">5</span>'), BODY.indexOf('<span class="opt-num">6</span>'));
+  for (const id of ['window-keeper', 'wk-from', 'wk-to']) assert.ok(six.includes('id="' + id + '"'), id + ' in section 5');
   assert.match(tag('window-keeper'), /type="checkbox"/);
   assert.doesNotMatch(tag('window-keeper'), /\schecked\b/, 'unticked in the page');
   assert.match(six.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), /Keep my 5-hour windows running from .* to /);

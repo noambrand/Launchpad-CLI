@@ -1,6 +1,7 @@
-// The picker's layout (Noam, 2026-11-15 and 2026-11-26): the AI's model and conversation choice are
-// always visible, right under the folder; Advanced options holds the rest, the most used first and the
-// developer tools (startup slash commands, environment variables) last. Numbers run in order, no gaps.
+// The picker's layout (Noam, 2026-11-15 and 2026-11-26; docs/REQUIREMENTS-picker-order.md): the AI's model and
+// conversation choice are always visible, right under the folder; Advanced options holds the rest, the most used
+// first; Quick options and custom flags after the terminal color (Noam, 2026-12-15: "after part 7"), then the
+// developer tools (startup slash commands, environment variables). Numbers run in order, no gaps.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
@@ -20,9 +21,9 @@ function sections() {
   return out;
 }
 
-test('UT_PickerOrder_MostUsedFirst: folder, the AI\'s model and conversation, then the advanced sections from most to least used', () => {
+test('UT_PickerOrder_MostUsedFirst (PO1): folder, the AI\'s model and conversation, then sound, auto-continue, color, quick options, the developer tools', () => {
   const titles = sections().map(s => s.title);
-  const want = [/^Type or paste/, /^Pick a folder/, /model and conversation/, /^Quick options/, /Sound alerts/, /Auto-continue/, /Terminal color/, /^Startup slash commands/, /^Environment variables/];
+  const want = [/^Type or paste/, /^Pick a folder/, /model and conversation/, /Sound alerts/, /Auto-continue/, /Terminal color/, /^Quick options/, /^Startup slash commands/, /^Environment variables/];
   assert.strictEqual(titles.length, want.length, titles.join(' | '));
   want.forEach((re, i) => assert.match(titles[i], re, 'section ' + (i + 1) + ': ' + titles.join(' | ')));
 });
