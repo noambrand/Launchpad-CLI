@@ -85,6 +85,28 @@ settings.hooks = settings.hooks || {};
   }
 );
 
+// The voice set before Launchpad's also hooked other events (PreToolUse for AskUserQuestion, SessionStart, ...), and
+// those hooks kept playing the old voice after an update (docs/REQUIREMENTS-old-voice-hooks.md, OV1-OV3). On every
+// event, a hook that runs notify.py or reminder.py from Claude Code's sounds folder is taken out; the rest of its group
+// stays, and a group or an event left empty goes.
+const isOldVoice = (h) =>
+  h && typeof h.command === 'string' && /[\\/]\.claude[\\/]sounds[\\/](notify|reminder)\.py"/i.test(h.command);
+Object.keys(settings.hooks).forEach((ev) => {
+  const list = settings.hooks[ev];
+  if (!Array.isArray(list)) return;
+  const keep = [];
+  let changed = false;
+  for (const g of list) {
+    if (!g || !Array.isArray(g.hooks)) { keep.push(g); continue; }
+    const rest = g.hooks.filter((h) => !isOldVoice(h));
+    if (rest.length === g.hooks.length) { keep.push(g); continue; }
+    changed = true;
+    if (rest.length) keep.push(Object.assign({}, g, { hooks: rest }));
+  }
+  if (!changed) return;
+  if (keep.length) settings.hooks[ev] = keep; else delete settings.hooks[ev];
+});
+
 // NOTE: 'done' and 'save' are on-demand only — the assistant runs `node play.js done` /
 // `node play.js save` when it has genuinely finished or needs you to act by hand. They are
 // deliberately NOT wired to a hook: 'Stop' fires at the end of EVERY turn, not at true task
