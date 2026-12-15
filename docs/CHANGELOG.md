@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.21.0] - 2026-12-15
+
+### Added: each agent choice shows its maker's mark (Windows)
+
+When more than one agent is set up, the agent row in the picker shows the Claude mark next to Claude Code, the OpenAI
+mark next to Codex, the Copilot mark next to Copilot and the Antigravity mark next to Antigravity, so you see at a
+glance which agent each choice opens. The marks are drawn inside the picker and nothing is loaded from the internet;
+THIRD-PARTY-NOTICES.md, installed beside the README, names where each one comes from.
+
 ## [3.20.0] - 2026-12-15
 
 ### Added: a moved project keeps its conversations (Windows)
