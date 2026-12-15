@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.20.0"
+!define PRODUCT_VERSION "3.21.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.20.0.0"
+VIProductVersion "3.21.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.20.0.0"
+VIAddVersionKey "FileVersion" "3.21.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -570,6 +570,7 @@ Section "!Core Components (Required)" SecCore
   ; Copy documentation
   File "source\FIX_WT_ICON_README.txt"
   File "README.md"
+  File "THIRD-PARTY-NOTICES.md"
   File "docs\QUICK_START.md"
   File "docs\CHANGELOG.md"
 
