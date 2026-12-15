@@ -1,5 +1,25 @@
 # Changelog
 
+## [3.20.0] - 2026-12-15
+
+### Added: a moved project keeps its conversations (Windows)
+
+When Find it saves a project's new place, its saved Claude Code conversations are copied there, so Continue last and
+"Read the last one as a page" pick up where the last conversation ended; the line says how many came along, and the old
+copies stay. Launch on a folder with no conversations of its own, when earlier conversations of a folder with the same
+name are saved under a place that no longer exists, offers **Bring them here and launch** or **Launch without them**.
+
+### Changed: the picker's Advanced options
+
+Sound alerts, the auto-continue, sleep and restart settings and the terminal color come first (sections 4 to 6); Quick
+options and custom flags, with the Advisor, follow as section 7. "Read the last one as a page" has a **?** that says
+what it does.
+
+### Fixed: one voice
+
+The sound setup removes the hooks of the voice set used before Launchpad's voices on every event, so a question from
+Claude plays the voice you picked.
+
 ## [3.19.0] - 2026-12-14
 
 ### Added: the tabs that wait for you show the hour and their place in line (Windows)

@@ -3228,12 +3228,13 @@
         <label><input type="radio" name="flag-conv" value="" onclick="updateFlagPreview()" /> Start fresh</label>
         <label><input type="radio" name="flag-conv" value="--continue" onclick="updateFlagPreview()" checked /> Continue last</label>
         <label><input type="radio" name="flag-conv" value="--resume" onclick="updateFlagPreview()" /> Pick from history</label>
-        <button type="button" class="read-conv" id="read-conv-btn" onclick="readConversation()" title="Shows this folder's latest Claude Code conversation in your browser, where Hebrew and Arabic read right to left. Nothing starts.">Read the last one as a page</button>
+        <button type="button" class="read-conv" id="read-conv-btn" onclick="readConversation()" title="Shows this folder's latest Claude Code conversation in your browser, where Hebrew and Arabic read right to left. Nothing starts.">Read the last one as a page</button><button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-readconv')">?</button>
       </div>
+      <div class="flag-help" id="help-readconv" style="display:none"><b>Read the last one as a page</b> opens this folder's latest Claude Code conversation as a page in your browser: read it again, search it or copy from it, with Hebrew and Arabic shown right to left. Claude doesn't start and nothing is sent.</div>
     </div>
   </div>
 
-  <button type="button" id="advanced-toggle" class="advanced-toggle" title="Click to expand: advisor, quick options and custom flags, sound alerts and voice, auto-continue, terminal color, startup slash commands, environment variables" onclick="toggleAdvanced()">
+  <button type="button" id="advanced-toggle" class="advanced-toggle" title="Click to expand: sound alerts and voice, auto-continue, terminal color, advisor, quick options and custom flags, startup slash commands, environment variables" onclick="toggleAdvanced()">
     <span class="arrow">▶</span>
     <span>Advanced options</span>
     <span class="sub">— advisor, quick options, sounds and voice, auto-continue, terminal color, and more</span>
@@ -3241,57 +3242,7 @@
   <div id="advanced-body" class="advanced-body">
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">4</span> Quick options and custom flags (optional):</div>
-    <div class="flag-grid">
-
-      <div class="lbl" id="advisor-lbl">Advisor:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-advisor')">?</button></div>
-      <div id="claude-advisor">
-        <div class="radio-row">
-          <label title="Launchpad adds no advisor"><input type="radio" name="flag-advisor" value="" onclick="updateFlagPreview()" checked /> None</label>
-          <label title="Claude asks Opus for advice at key moments"><input type="radio" name="flag-advisor" value="opus" onclick="updateFlagPreview()" /> Opus</label>
-          <label title="Claude asks Fable for advice at key moments; your account needs Fable access"><input type="radio" name="flag-advisor" value="fable" onclick="updateFlagPreview()" /> Fable (needs Fable access)</label>
-        </div>
-        <div class="flag-help" id="help-advisor" style="display:none">A second, stronger model Claude asks for advice at key moments: before it settles on an approach, when an error comes back, and before it says the task is done. Each time, the advisor reads the whole conversation, so it uses more of your plan (a Fable advisor bills to usage credits on some plans). Usual pairs: Sonnet with an Opus advisor for routine work, Opus with a Fable advisor for hard work. An advisor weaker than the model is skipped. With None, an advisor you set with /advisor inside Claude still applies.</div>
-      </div>
-
-      <div class="lbl">Quick options:</div>
-      <div><div class="chip-row" id="claude-chips">
-        <button type="button" class="chip" id="chip-hebrew"      title="Asks Claude to reply in Hebrew">+ Respond in Hebrew</button>
-        <button type="button" class="chip" id="chip-concise"     title="Tells Claude to keep replies short and to the point">+ Concise responses</button>
-        <button type="button" class="chip" id="chip-stepbystep"  title="Tells Claude to explain its reasoning step by step before any conclusion">+ Step-by-step reasoning</button>
-        <button type="button" class="chip" id="chip-tests"       title="Tells Claude to always include tests when writing or changing code">+ Always include tests</button>
-        <button type="button" class="chip" id="chip-readonly"    title="Disable Edit/Write/MultiEdit tools — Claude can read and explain code but can't modify files">+ Read-only (no file edits)</button>
-        <button type="button" class="chip" id="chip-fallback"    title="--fallback-model sonnet — if Opus is at capacity at launch, auto-switch to Sonnet so the session still starts">+ Don't fail if Opus is busy</button>
-        <button type="button" class="chip" id="chip-confirm"     title="Tells Claude to describe planned changes before making them">+ Confirm before changes</button>
-      </div><div class="chip-row" id="codex-chips" style="display:none">
-        <button type="button" class="chip" id="chip-cx-search"   title="--search: lets Codex search the web">+ Web search</button>
-        <button type="button" class="chip" id="chip-cx-readonly" title="-s read-only: Codex can read and explain files but can't change them">+ Read-only (no file edits)</button>
-        <button type="button" class="chip" id="chip-cx-adddir"   title="--add-dir: lets Codex also work in another folder you pick">+ Extra folder...</button>
-      </div><div class="chip-row" id="copilot-chips" style="display:none">
-        <button type="button" class="chip" id="chip-cp-adddir"   title="--add-dir: lets Copilot also work in another folder you pick">+ Extra folder...</button>
-      </div><div class="chip-row" id="antigravity-chips" style="display:none">
-      </div></div>
-
-      <div class="lbl">Custom:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'custom-help')">?</button></div>
-      <div>
-        <input type="text" id="flag-custom" onkeyup="updateFlagPreview()" placeholder="" />
-        <div class="flag-help" id="custom-help" style="display:none">Anything in this box is appended verbatim to the Claude command. Chips above append into here; you can also edit freely.</div>
-      </div>
-    </div>
-
-    <div class="flag-preview">
-      <span class="label">Will run:</span>
-      <div class="cmd-line">
-        <div class="arg-line">$ <span id="preview-cmd">claude</span> <span id="flag-effective">(none)</span></div>
-        <div class="secondary" id="preview-startup" style="display:none"></div>
-        <div class="secondary" id="preview-env" style="display:none"></div>
-      </div>
-    </div>
-    <div class="flag-help" id="codex-notes" style="display:none"></div>
-  </div>
-
-  <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">5</span> 🔊 Sound alerts (voice):<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-sounds')">?</button></div>
+    <div class="opt-label"><span class="opt-num">4</span> 🔊 Sound alerts (voice):<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-sounds')">?</button></div>
     <div id="sound-na" class="flag-help" style="display:none">Voice alerts aren't installed for this user yet, so there's nothing to configure here. (They install automatically the first time you launch.)</div>
     <div id="sound-block" style="display:none">
       <div class="flag-grid">
@@ -3366,7 +3317,7 @@
   </div>
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">6</span> ⏳ Auto-continue when limit resets, sleep and restarts:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-autocontinue')">?</button></div>
+    <div class="opt-label"><span class="opt-num">5</span> ⏳ Auto-continue when limit resets, sleep and restarts:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-autocontinue')">?</button></div>
     <div class="check-row">
       <label title="While Claude works, or waits for its 5-hour limit to reset, Windows doesn't go to sleep by itself, so Claude Code carries on after the reset. Closing the lid or choosing Sleep still sleeps the PC."><input type="checkbox" id="keep-awake" checked onclick="onKeepAwakeToggle()" /> Keep the PC awake while Claude works or waits for its limit</label>
       <span class="status" id="keepawake-status" style="margin-left:10px;"></span>
@@ -3388,7 +3339,7 @@
   </div>
 
   <div class="option" style="margin-top:12px">
-    <div class="opt-label"><span class="opt-num">7</span> 🎨 Terminal color:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-color')">?</button></div>
+    <div class="opt-label"><span class="opt-num">6</span> 🎨 Terminal color:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-color')">?</button></div>
     <div class="flag-grid">
       <div class="lbl">Background:</div>
       <div class="radio-row">
@@ -3408,6 +3359,56 @@
       </div>
     </div>
     <div class="flag-help" id="help-color" style="display:none">Sets the terminal background; the text color is picked automatically for readability. <b>Apply now</b> recolors open Windows Terminal windows immediately and saves the choice for future launches. Pick <b>Keep my theme</b> to leave your own Windows Terminal colors untouched.</div>
+  </div>
+
+  <div class="option" style="margin-top:12px">
+    <div class="opt-label"><span class="opt-num">7</span> Quick options and custom flags (optional):</div>
+    <div class="flag-grid">
+
+      <div class="lbl" id="advisor-lbl">Advisor:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-advisor')">?</button></div>
+      <div id="claude-advisor">
+        <div class="radio-row">
+          <label title="Launchpad adds no advisor"><input type="radio" name="flag-advisor" value="" onclick="updateFlagPreview()" checked /> None</label>
+          <label title="Claude asks Opus for advice at key moments"><input type="radio" name="flag-advisor" value="opus" onclick="updateFlagPreview()" /> Opus</label>
+          <label title="Claude asks Fable for advice at key moments; your account needs Fable access"><input type="radio" name="flag-advisor" value="fable" onclick="updateFlagPreview()" /> Fable (needs Fable access)</label>
+        </div>
+        <div class="flag-help" id="help-advisor" style="display:none">A second, stronger model Claude asks for advice at key moments: before it settles on an approach, when an error comes back, and before it says the task is done. Each time, the advisor reads the whole conversation, so it uses more of your plan (a Fable advisor bills to usage credits on some plans). Usual pairs: Sonnet with an Opus advisor for routine work, Opus with a Fable advisor for hard work. An advisor weaker than the model is skipped. With None, an advisor you set with /advisor inside Claude still applies.</div>
+      </div>
+
+      <div class="lbl">Quick options:</div>
+      <div><div class="chip-row" id="claude-chips">
+        <button type="button" class="chip" id="chip-hebrew"      title="Asks Claude to reply in Hebrew">+ Respond in Hebrew</button>
+        <button type="button" class="chip" id="chip-concise"     title="Tells Claude to keep replies short and to the point">+ Concise responses</button>
+        <button type="button" class="chip" id="chip-stepbystep"  title="Tells Claude to explain its reasoning step by step before any conclusion">+ Step-by-step reasoning</button>
+        <button type="button" class="chip" id="chip-tests"       title="Tells Claude to always include tests when writing or changing code">+ Always include tests</button>
+        <button type="button" class="chip" id="chip-readonly"    title="Disable Edit/Write/MultiEdit tools — Claude can read and explain code but can't modify files">+ Read-only (no file edits)</button>
+        <button type="button" class="chip" id="chip-fallback"    title="--fallback-model sonnet — if Opus is at capacity at launch, auto-switch to Sonnet so the session still starts">+ Don't fail if Opus is busy</button>
+        <button type="button" class="chip" id="chip-confirm"     title="Tells Claude to describe planned changes before making them">+ Confirm before changes</button>
+      </div><div class="chip-row" id="codex-chips" style="display:none">
+        <button type="button" class="chip" id="chip-cx-search"   title="--search: lets Codex search the web">+ Web search</button>
+        <button type="button" class="chip" id="chip-cx-readonly" title="-s read-only: Codex can read and explain files but can't change them">+ Read-only (no file edits)</button>
+        <button type="button" class="chip" id="chip-cx-adddir"   title="--add-dir: lets Codex also work in another folder you pick">+ Extra folder...</button>
+      </div><div class="chip-row" id="copilot-chips" style="display:none">
+        <button type="button" class="chip" id="chip-cp-adddir"   title="--add-dir: lets Copilot also work in another folder you pick">+ Extra folder...</button>
+      </div><div class="chip-row" id="antigravity-chips" style="display:none">
+      </div></div>
+
+      <div class="lbl">Custom:<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'custom-help')">?</button></div>
+      <div>
+        <input type="text" id="flag-custom" onkeyup="updateFlagPreview()" placeholder="" />
+        <div class="flag-help" id="custom-help" style="display:none">Anything in this box is appended verbatim to the Claude command. Chips above append into here; you can also edit freely.</div>
+      </div>
+    </div>
+
+    <div class="flag-preview">
+      <span class="label">Will run:</span>
+      <div class="cmd-line">
+        <div class="arg-line">$ <span id="preview-cmd">claude</span> <span id="flag-effective">(none)</span></div>
+        <div class="secondary" id="preview-startup" style="display:none"></div>
+        <div class="secondary" id="preview-env" style="display:none"></div>
+      </div>
+    </div>
+    <div class="flag-help" id="codex-notes" style="display:none"></div>
   </div>
 
   <div class="option" style="margin-top:12px">

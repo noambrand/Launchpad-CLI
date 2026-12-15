@@ -82,7 +82,7 @@ The desktop shortcut opens this picker: pick a profile from the chip row at the 
 
 **Project history:** click **Project history** next to the profiles to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
 
-**A project that moved:** when a profile's folder is no longer where it was saved, the picker says so and offers **Find it**. It looks near the old place, and in your Desktop, Documents, Downloads, OneDrive and home folder, for a folder with the same name: with one, it asks **Use this?**; with a few, you click the right one; otherwise you pick the folder once. The new place is saved in every profile that had the old one and in Project history, and your other projects open as usual. A moved project starts a fresh conversation in its new place.
+**A project that moved:** when a profile's folder is no longer where it was saved, the picker says so and offers **Find it**. It looks near the old place, and in your Desktop, Documents, Downloads, OneDrive and home folder, for a folder with the same name: with one, it asks **Use this?**; with a few, you click the right one; otherwise you pick the folder once. The new place is saved in every profile that had the old one and in Project history, and your other projects open as usual. Its saved Claude Code conversations come along to the new place, so **Continue last** picks up where it ended (the old copies stay). When you launch a folder that has no conversations of its own and earlier conversations of a folder with the same name are saved under a place that no longer exists, the picker offers **Bring them here and launch** or **Launch without them**.
 
 ## Launchpad or Kivun Terminal?
 
@@ -407,7 +407,7 @@ open, they open again at your next sign-in: each in its folder, with the same mo
 its last conversation, waiting for you. Nothing is typed into them, so nothing runs until you say so. Tabs you close
 yourself stay closed. A tab whose folder was moved is skipped, and the next time you open the picker it says so, with
 **Find it** (below). On by default; turn it off with **Reopen my open projects
-after a restart** (folder picker → **Advanced options**, section 6) or `REOPEN_AFTER_RESTART=false` in `config.txt`.
+after a restart** (folder picker → **Advanced options**, section 5) or `REOPEN_AFTER_RESTART=false` in `config.txt`.
 
 Each tab is watched by Launchpad's own signed program with no window, and the sign-in entry is your own
 (Task Manager, Startup apps, "ClaudeCode Launchpad reopen"). What was reopened or skipped is in
@@ -426,10 +426,10 @@ that sleep, Claude Code shows `Press enter to continue` and waits for you.
 its 5-hour limit to reset, Windows doesn't go to sleep by its own timer; when Claude finishes or waits
 for you, the PC sleeps as usual. Closing the lid or choosing Sleep still sleeps the PC. Turn it off with
 **Keep the PC awake while Claude works or waits for its limit** (folder picker → **Advanced options**,
-section 6) or `KEEP_AWAKE=false` in `config.txt`.
+section 5) or `KEEP_AWAKE=false` in `config.txt`.
 
 **Keep my 5-hour windows running** (Windows, off by default). In the hours you pick (folder picker →
-**Advanced options**, section 6), whenever no 5-hour window is running, Launchpad sends Claude a one-word
+**Advanced options**, section 5), whenever no 5-hour window is running, Launchpad sends Claude a one-word
 "hi" with Haiku so a window starts: when you sit down, part of a window has already passed and the next one
 comes sooner. Each "hi" uses a small part of your plan. A scheduled task of yours checks every 10 minutes
 while you're signed in; the PC has to be on and awake, and Windows doesn't start it on battery. The log is
@@ -443,7 +443,7 @@ turned off. With both on, they can overlap: the watcher types its message 1 to 2
 reset, when Claude Code may already be working again.
 
 Turn on **Auto-type continue after the 5-hour limit resets**
-(folder picker → **Advanced options**, section 6, **Auto-continue when limit resets, sleep and restarts**, or set `AUTO_CONTINUE=true` in `config.txt`) and a small
+(folder picker → **Advanced options**, section 5, **Auto-continue when limit resets, sleep and restarts**, or set `AUTO_CONTINUE=true` in `config.txt`) and a small
 background watcher waits until the limit's real reset time passes, focuses this tab, and resumes
 your work once so it continues on its own. By default it doesn't type a bare `continue` — it asks
 Claude to re-check its own git/file state first (see **Mid-edit resume** below).
