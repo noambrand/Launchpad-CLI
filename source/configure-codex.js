@@ -33,7 +33,8 @@ const ID_RE = /^[0-9a-f]{32}$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SOCKET_LIMIT = 108;     // Codex's background-server connection file must be shorter (Gate 0)
 const MAX_PATH = 260;         // Node can't start an exe whose full path is longer (Gate 0)
-const STATUS_LINE = 'status_line = ["model-with-reasoning","context-used","used-tokens","five-hour-limit","weekly-limit","current-dir"]';
+const LEGACY_STATUS_LINE = 'status_line = ["model-with-reasoning","context-used","used-tokens","five-hour-limit","weekly-limit","current-dir"]';
+const STATUS_LINE = 'status_line = ["model-with-reasoning","profile","provider","context-used","used-tokens","five-hour-limit","weekly-limit","current-dir"]';
 // Codex silently ignores unknown event names, so every name we write is checked against this list.
 const HOOK_EVENTS = ['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse', 'PreCompact',
   'PostCompact', 'SubagentStart', 'SubagentStop', 'Stop', 'Interrupt', 'PreModelRequest', 'PostModelRequest', 'SessionEnd'];
@@ -230,8 +231,33 @@ function tuiOutsideTable(text) {
   return false;
 }
 
+// Upgrade only the exact default Launchpad previously wrote. A user-edited status_line, even one
+// that still resembles our default, remains theirs and is never rewritten.
+function migrateLegacyStatusLine(text) {
+  if (text == null) return null;
+  const lines = String(text).split(/(?<=\n)/);
+  let table = '';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const bare = line.replace(/\r?\n$/, '');
+    const t = tomlTable(bare);
+    if (t !== null) { table = t; continue; }
+    if (table !== 'tui') continue;
+    const match = /^([ \t]*)status_line[ \t]*=[ \t]*.*$/.exec(bare);
+    if (!match || bare.trim() !== LEGACY_STATUS_LINE) continue;
+    const ending = line.endsWith('\r\n') ? '\r\n' : line.endsWith('\n') ? '\n' : '';
+    lines[i] = match[1] + STATUS_LINE + ending;
+    return { text: lines.join(''), added: { kind: 'status_line', line: STATUS_LINE, table: false } };
+  }
+  return null;
+}
+
 // Add the default status line only when the user has none (handout 7.5).
 function ensureStatusLine(text) {
+  if (!tuiOutsideTable(text)) {
+    const migrated = migrateLegacyStatusLine(text);
+    if (migrated) return migrated;
+  }
   if (hasStatusLine(text) || tuiOutsideTable(text)) return { text, added: null };
   text = text || '';
   const bom = text.startsWith('\uFEFF') ? '\uFEFF' : '';
@@ -812,7 +838,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  MIN_VERSION, STATUS_LINE, HOOK_EVENTS, LANGUAGES, ID_RE,
+  MIN_VERSION, STATUS_LINE, LEGACY_STATUS_LINE, HOOK_EVENTS, LANGUAGES, ID_RE,
   paths, atomicWrite, compareVersions, parseConfig, setConfigValue, effectiveAgent, setAgent,
   tokenize, startupText, languageLine, languageArg, compose,
   hookCommand, hookGroup, ensureHooks, hookPresent, removeHook,
