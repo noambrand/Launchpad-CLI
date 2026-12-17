@@ -21,15 +21,15 @@ function sections() {
   return out;
 }
 
-test('UT_PickerOrder_MostUsedFirst (PO1): folder, the AI\'s model and conversation, then sound, auto-continue, color, quick options, the developer tools', () => {
+test('UT_PickerOrder_MostUsedFirst (PO1): folder, the AI\'s model and conversation, then sound, auto-continue, color, quick options, developer tools and usage statusline', () => {
   const titles = sections().map(s => s.title);
-  const want = [/^Type or paste/, /^Pick a folder/, /model and conversation/, /Sound alerts/, /Auto-continue/, /Terminal color/, /^Quick options/, /^Startup slash commands/, /^Environment variables/];
+  const want = [/^Type or paste/, /^Pick a folder/, /model and conversation/, /Sound alerts/, /Auto-continue/, /Terminal color/, /^Quick options/, /^Startup slash commands/, /^Environment variables/, /^Detailed usage statusline/];
   assert.strictEqual(titles.length, want.length, titles.join(' | '));
   want.forEach((re, i) => assert.match(titles[i], re, 'section ' + (i + 1) + ': ' + titles.join(' | ')));
 });
 
-test('UT_PickerOrder_NumbersInOrder: the section badges read 1 to 9 down the page', () => {
-  assert.deepStrictEqual(sections().map(s => s.num), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+test('UT_PickerOrder_NumbersInOrder: the section badges read 1 to 10 down the page', () => {
+  assert.deepStrictEqual(sections().map(s => s.num), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 });
 
 test('UT_PickerOrder_ModelAlwaysVisible: model and conversation sit above Advanced options; quick options and custom flags inside it', () => {
