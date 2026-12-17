@@ -2715,6 +2715,23 @@
     writeUtf8NoBom(configFile, content);
   }
 
+  function applyUsageStatuslineToUI() {
+    var cb = document.getElementById("statusline-usage-details");
+    if (cb) cb.checked = readConfigValue("STATUSLINE_USAGE_DETAILS", "false").toLowerCase() === "true";
+  }
+
+  function onUsageStatuslineToggle() {
+    var cb = document.getElementById("statusline-usage-details");
+    var on = !!(cb && cb.checked);
+    try { writeConfigValue("STATUSLINE_USAGE_DETAILS", on ? "true" : "false"); } catch (e) {}
+    var s = document.getElementById("statusline-usage-status");
+    if (s) {
+      s.className = "status saved";
+      s.innerText = "✓ saved";
+      try { setTimeout(function () { try { s.innerText = ""; s.className = "status"; } catch (_) {} }, 1600); } catch (_) {}
+    }
+  }
+
   function windowKeeperHours() {
     var m = /^(\d\d):00-(\d\d):00$/.exec(readConfigValue("WINDOW_KEEPER_HOURS", ""));
     if (m && +m[1] < 24 && +m[2] < 24) return [m[1] + ":00", m[2] + ":00"];
@@ -3136,6 +3153,7 @@
       try { var rr = document.getElementById("reopen-after-restart"); if (rr) rr.checked = (readReopen() === "true"); } catch (_) {}
       try { var wo = document.getElementById("snd-waitorder"); if (wo) wo.checked = (readWaitOrder() === "true"); } catch (_) {}
       try { applyWindowKeeperToUI(); } catch (_) {}
+      try { applyUsageStatuslineToUI(); } catch (_) {}
       try { loadRestartMoved(); } catch (_) {}
       autoSizeToContent();
       var p = document.getElementById("path");
@@ -3445,6 +3463,15 @@
       <textarea id="env-vars" rows="3" onkeyup="updateFlagPreview()" placeholder="KEY=VAL, one per line. Lines starting with # are ignored.&#10;e.g.&#10;ANTHROPIC_API_KEY=sk-ant-...&#10;DEBUG=1"></textarea>
     </div>
     <div class="flag-help" id="help-env" style="display:none">Per-profile environment variables passed into the Claude session. They are saved encrypted for your Windows account on this PC (Windows Data Protection) and decrypted only when the session starts. Values are masked in the preview by default for screenshot safety — click <b>👁 show values</b> above to reveal.</div>
+  </div>
+
+  <div class="option" style="margin-top:12px">
+    <div class="opt-label"><span class="opt-num">10</span> Detailed usage statusline (optional):</div>
+    <div class="check-row">
+      <label title="Adds locally tracked usage estimates, consumption rates, time-to-limit estimates and projected usage at reset to Claude's statusline. The simple statusline stays on unless you turn this on."><input type="checkbox" id="statusline-usage-details" onclick="onUsageStatuslineToggle()" /> Show detailed usage rates and forecasts</label>
+      <span class="status" id="statusline-usage-status" style="margin-left:10px;"></span>
+    </div>
+    <div class="flag-help">This setting applies to Claude Code on this PC. The PC usage amount is an estimate from account-wide changes and can include usage from other computers or sessions.</div>
   </div>
 
   <!-- The settings file lives under Advanced options (Noam, 2026-12-01), not beside Launch. -->

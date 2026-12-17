@@ -6,6 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
+import { fileURLToPath } from 'url';
 
 const C = {
   g: '\x1b[32m',
@@ -25,6 +26,15 @@ const truthy = v => /^(1|true|yes|on)$/i.test(String(v || ''));
 const SHOW_COST  = truthy(process.env.KIVUN_SL_COST);
 const SHOW_CACHE = truthy(process.env.KIVUN_SL_CACHE);
 const SHOW_TPM   = truthy(process.env.KIVUN_SL_TPM);
+
+// Detailed usage intelligence is an opt-in setting in Launchpad's Advanced options.
+// Missing config preserves the original simple statusline.
+const STATUSLINE_CONFIG = path.join(path.dirname(fileURLToPath(import.meta.url)), 'config.txt');
+let ADVANCED_USAGE = false;
+try {
+  const config = fs.readFileSync(STATUSLINE_CONFIG, 'utf8');
+  ADVANCED_USAGE = /^[ \t]*STATUSLINE_USAGE_DETAILS[ \t]*=\s*true\s*$/im.test(config);
+} catch {}
 
 // Risk is evaluated against the remaining allowance, never against a fixed consumption rate.
 // Operators can tune the projected fraction of remaining allowance that triggers a warning.
@@ -428,13 +438,14 @@ function sessionResetAt(d) {
 function fieldUsage5h(d) {
   const rl = d.rate_limits?.five_hour;
   if (!rl) {
-    if (planLabel(readAccount()) === 'Ultra') return `${C.session}Session${C.n} ${C.g}unlimited${C.n}`;
-    return `${C.session}Session${C.n} ${C.d}-- rate data unavailable --${C.n}`;
+    if (planLabel(readAccount()) === 'Ultra') return ADVANCED_USAGE ? `${C.session}Session${C.n} ${C.g}unlimited${C.n}` : `Session ${C.g}unlimited${C.n}`;
+    return ADVANCED_USAGE ? `${C.session}Session${C.n} ${C.d}-- rate data unavailable --${C.n}` : `Session ${C.d}-- undefined --${C.n}`;
   }
   const pct = Math.round(rl.used_percentage || 0);
   const rst = resetLabel(sessionResetAt(d));
-  const details = consumptionDetails('five_hour');
-  return `${C.session}Session${C.n} ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${details ? ' | ' + details : ''}`;
+  const label = ADVANCED_USAGE ? `${C.session}Session${C.n}` : 'Session';
+  const details = ADVANCED_USAGE ? consumptionDetails('five_hour') : '';
+  return `${label} ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${details ? ' | ' + details : ''}`;
 }
 
 // ── Account (plan, trial end) ─────────
@@ -482,11 +493,12 @@ function trialNote(weeklyResetSec) {
 // ── 7-Day Usage ───────────────────────
 function fieldUsage7d(d) {
   const rl = d.rate_limits?.seven_day;
-  if (!rl) return `${C.weekly}Weekly${C.n} ${C.d}-- rate data unavailable --${C.n}${trialNote(null)}`;
+  if (!rl) return ADVANCED_USAGE ? `${C.weekly}Weekly${C.n} ${C.d}-- rate data unavailable --${C.n}${trialNote(null)}` : `Weekly ${C.d}-- undefined --${C.n}${trialNote(null)}`;
   const pct = Math.round(rl.used_percentage || 0);
   const rst = resetLabel(rl.resets_at);
-  const details = consumptionDetails('seven_day');
-  return `${C.weekly}Weekly${C.n} ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${details ? ' | ' + details : ''}${trialNote(rl.resets_at)}`;
+  const label = ADVANCED_USAGE ? `${C.weekly}Weekly${C.n}` : 'Weekly';
+  const details = ADVANCED_USAGE ? consumptionDetails('seven_day') : '';
+  return `${label} ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${details ? ' | ' + details : ''}${trialNote(rl.resets_at)}`;
 }
 
 // ── Plan (start of line 2) and Claude Code version (end of line 2) ──
@@ -529,7 +541,7 @@ process.stdin.on('data', chunk => { raw += chunk; });
 process.stdin.on('end', () => {
   try {
     const data = JSON.parse(raw);
-    trackUsage(data);
+    if (ADVANCED_USAGE) trackUsage(data);
     writeRateLimitState(data);   // persist 5h usage for the auto-continue watcher (best-effort)
     const sep = `${C.d}|${C.n}`;
     const top = LINE1.map(fn => fn(data)).filter(Boolean).join(` ${sep} `);

@@ -4,7 +4,8 @@ Feature: `source/statusline.mjs`. Tests: `source/test/UT_Statusline_UsageIntelli
 
 ## Requirements
 
-- SU1. Keep the existing two-line statusline, context, plan, token, and reset information. Show Session and Weekly labels in distinct ANSI colors.
+- SU1. New installs default to the current simple statusline (`STATUSLINE_USAGE_DETAILS=false`). The detailed usage view is opt-in through a new checkbox in the Launchpad picker’s Advanced options. Keep the existing two-line statusline, context, plan, token, and reset information in both modes.
+- SU1a. When detailed usage is enabled, show Session and Weekly labels in distinct ANSI colors. The option is global to Launchpad's installed statusline and applies on its next render; it does not affect non-Claude agents.
 - SU2. For each available `rate_limits.five_hour` and `rate_limits.seven_day` window, persist timestamped `used_percentage` samples locally under the Claude config directory. Do not make network/API calls.
 - SU3. Calculate separate rates in percentage points per hour from samples within each window's rolling five-hour or seven-day observation period. Smooth short-term variation with a least-squares trend. Require at least three samples spanning ten minutes; otherwise show no rate or forecast.
 - SU4. Discard history on a reset-time change, timestamp rollback, or usage decrease. Prune samples outside the observation period. Do not report a negative rate or forecast from stale/missing data.

@@ -715,6 +715,7 @@ Section "!Core Components (Required)" SecCore
   FileWrite $0 "# runs, send Claude a one-word hi with Haiku so one starts. Set it in the picker.$\r$\n"
   FileWrite $0 "WINDOW_KEEPER=false$\r$\n"
   FileWrite $0 "WINDOW_KEEPER_HOURS=00:00-08:00$\r$\n"
+  FileWrite $0 "STATUSLINE_USAGE_DETAILS=false$\r$\n"
 
   FileClose $0
   ${EndIf}

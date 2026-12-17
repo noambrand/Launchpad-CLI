@@ -6,17 +6,21 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const fx = require('./codex-fixture');
 
-function run(name, used, resetOffsetSec, seed, extraEnv, account) {
+function run(name, used, resetOffsetSec, seed, extraEnv, account, mode = 'advanced') {
   const d = fx.makeEnv('slusage-' + name, { fakeCodex: false });
   const claudeDir = path.join(d.home, '.claude');
   fs.mkdirSync(claudeDir, { recursive: true });
   if (account) fs.writeFileSync(path.join(d.home, '.claude.json'), JSON.stringify({ oauthAccount: account }));
+  const installDir = path.join(d.root, 'installed');
+  fs.mkdirSync(installDir, { recursive: true });
+  fs.copyFileSync(path.join(fx.SOURCE, 'statusline.mjs'), path.join(installDir, 'statusline.mjs'));
+  fs.writeFileSync(path.join(installDir, 'config.txt'), `STATUSLINE_USAGE_DETAILS=${mode === 'advanced' ? 'true' : 'false'}\n`);
   const now = Math.floor(Date.now() / 1000);
   if (seed) fs.writeFileSync(path.join(claudeDir, 'statusline-usage-history.json'), JSON.stringify(seed(now)));
   const limits = {};
   if (used.session !== undefined) limits.five_hour = { used_percentage: used.session, resets_at: resetOffsetSec.session == null ? undefined : now + resetOffsetSec.session };
   if (used.weekly !== undefined) limits.seven_day = { used_percentage: used.weekly, resets_at: resetOffsetSec.weekly == null ? undefined : now + resetOffsetSec.weekly };
-  const r = cp.spawnSync(process.execPath, [path.join(fx.SOURCE, 'statusline.mjs')], {
+  const r = cp.spawnSync(process.execPath, [path.join(installDir, 'statusline.mjs')], {
     input: JSON.stringify({ rate_limits: limits }),
     env: Object.assign({}, d.env, { TZ: 'UTC' }, extraEnv || {}),
     encoding: 'utf8', windowsHide: true,
@@ -88,4 +92,12 @@ test('UT_StatuslineUsage_MissingWindows: missing windows are labeled; verified U
   const ultra = run('ultra', {}, {}, null, {}, { organizationType: 'claude_max', organizationRateLimitTier: 'default_claude_max_20x' });
   assert.match(ultra, /Session unlimited/);
   assert.match(ultra, /Weekly -- rate data unavailable --/);
+});
+
+test('UT_StatuslineUsage_DefaultSimple: with no opt-in, the old compact statusline stays free of estimates', () => {
+  const out = run('simple-default', { session: 40, weekly: 11 }, { session: 3600, weekly: 86400 }, null, {}, null, 'simple');
+  assert.match(out, /Session .*40%/);
+  assert.match(out, /Weekly .*11%/);
+  assert.ok(!out.includes('PC est.'), out);
+  assert.ok(!out.includes('%/h'), out);
 });
