@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.22.0] - 2026-12-18
+
+### Added: usage rates and forecasts in Claude Code's statusline (optional)
+
+Turn on **Detailed usage statusline** under **Advanced options** to see session and weekly account usage, smoothed
+consumption rates, and estimates of time to the limit and usage at reset. It is off by default, so the simple statusline
+stays unchanged. A local PC usage estimate is based on changes in account-wide usage and may include activity from
+other sessions or devices.
+
+### Added: Codex profile and provider in the statusline
+
+The Codex statusline shows the selected Codex profile and model provider. These fields identify the configuration and
+provider; they do not show the signed-in account name or subscription type.
+
 ## [3.21.0] - 2026-12-15
 
 ### Added: each agent choice shows its maker's mark (Windows)
