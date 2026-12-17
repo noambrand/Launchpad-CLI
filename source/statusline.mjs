@@ -82,7 +82,7 @@ function trackUsage(d) {
     const cutoff = now - seconds;
     state.samples = (Array.isArray(state.samples) ? state.samples : [])
       .filter(s => Number.isFinite(s.ts) && Number.isFinite(s.pct) && s.ts >= cutoff && s.ts <= now)
-      ;
+      .sort((a, b) => a.ts - b.ts);
     // One sample per minute is enough to smooth repeated statusline invocations.
     const lastSample = state.samples[state.samples.length - 1];
     if (!lastSample || now - lastSample.ts >= 60) state.samples.push({ ts: now, pct });
@@ -116,7 +116,7 @@ function fmtHours(hours) {
 function consumptionDetails(key) {
   const s = usageStats[key];
   if (!s) return '';
-  const pc = `PC est. ${fmtPct(s.pcUsed)}`;
+  const pc = `PC est. ${fmtPct(s.pcUsed)} tracked`;
   const f = s.forecast;
   if (!f) return `${pc}${C.d} | rate --${C.n}`;
   const color = f.risk === 'critical' ? C.r : f.risk === 'warning' ? C.y : C.g;
