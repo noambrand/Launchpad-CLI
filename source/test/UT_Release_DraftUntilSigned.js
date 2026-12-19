@@ -9,6 +9,7 @@ const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '..', '..');
 const yml = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'release.yml'), 'utf8');
 const sign = fs.readFileSync(path.join(REPO, 'sign-and-release.cmd'), 'utf8');
+const releaseDocs = fs.readFileSync(path.join(REPO, 'docs', 'RELEASING.md'), 'utf8');
 
 // The run: block of the "Create or update release" step.
 function createStep() {
@@ -22,6 +23,14 @@ test('UT_Release_CreatesDraft: release.yml creates the release as a draft, never
   const s = createStep();
   assert.match(s, /gh release create "\$TAG"[\s\S]*--draft\b/);
   assert.doesNotMatch(s, /--latest\b/);
+});
+
+test('UT_Release_ArchivesOldDemo: new releases use the current name and omit the retired demo', () => {
+  assert.match(yml, /--title "Launchpad AI CLI \$TAG"/);
+  assert.doesNotMatch(yml, /kivun_terminal_Hebrew_2_0_2\.mp4/);
+  assert.ok(fs.existsSync(path.join(REPO, 'archive', 'release-demos', 'kivun_terminal_Hebrew_2_0_2.mp4')));
+  assert.ok(!fs.existsSync(path.join(REPO, 'assets', 'kivun_terminal_Hebrew_2_0_2.mp4')));
+  assert.match(releaseDocs, /archived in `archive\/release-demos\//);
 });
 
 test('UT_Release_PublishedIsLeftAlone: a re-run stops before uploading when the release is already published', () => {

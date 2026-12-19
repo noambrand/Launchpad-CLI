@@ -10,11 +10,10 @@ an unsigned installer.
 |-------|----------|-------|
 | `ClaudeCode_Launchpad_CLI_Setup.exe` | `release.yml`, job `build-windows` (`windows-latest`, NSIS) | Signed afterwards with the Certum certificate (step 4) |
 | `ClaudeCode_Launchpad_CLI_Setup_mac.pkg` | `release.yml`, job `build-mac` (`macos-15-intel`, `pkgbuild --nopayload`) | Fixed name, so `/releases/latest/download/` links keep working |
-| `kivun_terminal_Hebrew_2_0_2.mp4` | copied from `assets/` | Demo video, the same file every release |
 | `launchpad-diagnostics.cmd` | copied from `source/` | The diagnostics tool as its own download |
 
-The release job stops when any of them is missing: a missing asset breaks the download links in the README and on
-the website.
+The release job stops when any required installer or diagnostics asset is missing. The retired Hebrew demo is
+archived in `archive/release-demos/` and is no longer attached to releases.
 
 ## Steps
 
@@ -74,6 +73,6 @@ pkgbuild --nopayload --scripts mac/scripts --identifier com.claudecode.launchpad
 
 # Upload to the draft release, then sign and publish as in step 4
 gh release upload vX.Y.Z ClaudeCode_Launchpad_CLI_Setup.exe ClaudeCode_Launchpad_CLI_Setup_mac.pkg \
-  assets/kivun_terminal_Hebrew_2_0_2.mp4 source/launchpad-diagnostics.cmd --clobber
+  source/launchpad-diagnostics.cmd --clobber
 gh release view vX.Y.Z --json assets -q '.assets[].name'
 ```
