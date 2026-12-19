@@ -21,6 +21,7 @@ cd /path/to/Launchpad-CLI
 
 # 2. Copy the shared files into mac/scripts/
 cp source/statusline.mjs mac/scripts/statusline.mjs
+cp source/statusline-usage.cjs mac/scripts/statusline-usage.cjs
 cp source/configure-statusline.js mac/scripts/configure-statusline.js
 cp -R source/sounds mac/scripts/sounds
 

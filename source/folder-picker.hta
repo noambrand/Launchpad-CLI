@@ -3468,10 +3468,10 @@
   <div class="option" style="margin-top:12px">
     <div class="opt-label"><span class="opt-num">10</span> Detailed usage statusline (optional):</div>
     <div class="check-row">
-      <label title="Adds locally tracked usage estimates, consumption rates, time-to-limit estimates and projected usage at reset to Claude's statusline. The simple statusline stays on unless you turn this on."><input type="checkbox" id="statusline-usage-details" onclick="onUsageStatuslineToggle()" /> Show detailed usage rates and forecasts</label>
+      <label title="Shows account-wide use with a local estimate, short-term and average consumption rates, and a trend. Rates are percentage points of each allowance per hour. It does not predict future exhaustion. The simple statusline stays on unless you turn this on."><input type="checkbox" id="statusline-usage-details" onclick="onUsageStatuslineToggle()" /> Show detailed usage and PC estimates</label>
       <span class="status" id="statusline-usage-status" style="margin-left:10px;"></span>
     </div>
-    <div class="flag-help">This setting applies to Claude Code on this PC. The PC usage amount is an estimate from account-wide changes and can include usage from other computers or sessions.</div>
+    <div class="flag-help">The PC estimate uses account-wide changes only when one active local Claude session also shows usage. Other devices cannot be detected, so simultaneous use elsewhere can contaminate this estimate.</div>
   </div>
 
   <!-- The settings file lives under Advanced options (Noam, 2026-12-01), not beside Launch. -->

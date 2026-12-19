@@ -52,6 +52,7 @@ call :checkfile "%KDIR%\antigravity-hook.js"
 call :checkfile "%KDIR%\antigravity-statusline.js"
 call :checkfile "%KDIR%\antigravity-statusline.cmd"
 call :checkfile "%KDIR%\statusline.mjs"
+call :checkfile "%KDIR%\statusline-usage.cjs"
 call :checkfile "%KDIR%\config.txt"
 call :checkfile "%KDIR%\claude_icon.ico"
 

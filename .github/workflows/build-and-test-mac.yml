@@ -7,6 +7,7 @@ on:
     paths:
       - 'mac/**'
       - 'source/statusline.mjs'
+      - 'source/statusline-usage.cjs'
       - 'source/configure-statusline.js'
       - 'source/sounds/**'
       - 'source/test/UT_Sounds.js'
@@ -17,6 +18,7 @@ on:
     paths:
       - 'mac/**'
       - 'source/statusline.mjs'
+      - 'source/statusline-usage.cjs'
       - 'source/configure-statusline.js'
       - 'source/sounds/**'
       - 'source/test/UT_Sounds.js'
@@ -42,6 +44,7 @@ jobs:
       - name: Copy dependencies to mac/scripts
         run: |
           cp source/statusline.mjs mac/scripts/statusline.mjs
+          cp source/statusline-usage.cjs mac/scripts/statusline-usage.cjs
           cp source/configure-statusline.js mac/scripts/configure-statusline.js
           cp -R source/sounds mac/scripts/sounds
           chmod +x mac/scripts/postinstall

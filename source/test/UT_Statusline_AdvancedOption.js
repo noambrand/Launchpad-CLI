@@ -36,7 +36,8 @@ for (const file of ['folder-picker.hta', 'folder-picker.html']) {
     const section = text.slice(sec10, config);
     assert.match(section, /id="statusline-usage-details" onclick="onUsageStatuslineToggle\(\)"/);
     assert.doesNotMatch(/<input[^>]*id="statusline-usage-details"[^>]*\schecked\b/.exec(section)?.[0] || '', /checked/);
-    assert.match(section, /Show detailed usage rates and forecasts/);
+    assert.match(section, /Show detailed usage and PC estimates/);
+    assert.match(section, /Other devices cannot be detected/);
   });
 }
 
@@ -49,11 +50,17 @@ test('UT_StatuslineAdvanced_PickerPersistence: checked value follows config and 
   assert.strictEqual(open('on', BASE.replace('STATUSLINE_USAGE_DETAILS=false', 'STATUSLINE_USAGE_DETAILS=true')).el('statusline-usage-details').checked, true);
 });
 
-test('UT_StatuslineAdvanced_DefaultAndRenderGate: new installs default off and only enabled mode tracks usage or adds detail colors', () => {
+test('UT_StatuslineAdvanced_DefaultAndRenderGate: new installs default off and enabled mode renders the detailed view', () => {
   const config = fs.readFileSync(path.join(SOURCE, 'config.txt'), 'utf8');
   const installer = fs.readFileSync(path.join(SOURCE, '..', 'ClaudeCode_Launchpad_CLI_Setup.nsi'), 'utf8');
+  const configure = fs.readFileSync(path.join(SOURCE, 'configure-statusline.js'), 'utf8');
   assert.match(config, /^STATUSLINE_USAGE_DETAILS=false\r?$/m);
   assert.match(installer, /FileWrite \$0 "STATUSLINE_USAGE_DETAILS=false\$\\r\$\\n"/);
+  assert.match(config, /^STATUSLINE_USAGE_TREND_TOLERANCE=0\.2\r?$/m);
+  assert.match(installer, /FileWrite \$0 "STATUSLINE_USAGE_TREND_TOLERANCE=0\.2\$\\r\$\\n"/);
+  assert.match(configure, /refreshInterval:\s*60/);
   assert.match(SCRIPT, /if \(ADVANCED_USAGE\) trackUsage\(data\)/);
-  assert.match(SCRIPT, /const label = ADVANCED_USAGE \? `\$\{C\.session\}Session/);
+  assert.match(SCRIPT, /formatUsageFields\(hasPct \? pct : null, usageStats\.five_hour\)/);
+  assert.match(installer, /File "source\\statusline-usage\.cjs"/);
+  assert.doesNotMatch(SCRIPT, /at reset|to limit|RISK_CRITICAL/);
 });
