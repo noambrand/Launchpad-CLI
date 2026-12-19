@@ -510,6 +510,7 @@ Section "!Core Components (Required)" SecCore
   ; v3.9.0: the picker's "Read last conversation" page (docs\REQUIREMENTS-conversation-page.md).
   File "source\conversation-page.js"
   File "source\statusline.mjs"
+  File "source\statusline-usage.cjs"
   File "source\configure-statusline.js"
   File "source\configure-fast-updates.js"
   ; v3.9.0: the tab that needs you shows it (docs\REQUIREMENTS-tab-alerts.md).
@@ -716,6 +717,7 @@ Section "!Core Components (Required)" SecCore
   FileWrite $0 "WINDOW_KEEPER=false$\r$\n"
   FileWrite $0 "WINDOW_KEEPER_HOURS=00:00-08:00$\r$\n"
   FileWrite $0 "STATUSLINE_USAGE_DETAILS=false$\r$\n"
+  FileWrite $0 "STATUSLINE_USAGE_TREND_TOLERANCE=0.2$\r$\n"
 
   FileClose $0
   ${EndIf}

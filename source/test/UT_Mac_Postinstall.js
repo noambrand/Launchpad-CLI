@@ -62,7 +62,7 @@ test('UT_MacPostinstall_RootDir: a root folder is checked by owner, mode and rea
   assert.doesNotMatch(fn, /mkdir -m/);
   assert.match(SCRIPT, /^umask 022$/m);
   // The status line goes in the same way, written by name inside the folder.
-  assert.match(SCRIPT, /enter_root_dir "\$STATUSLINE_DIR" && rm -f statusline\.mjs && cp "\$STATUSLINE_SRC" statusline\.mjs && chmod 644 statusline\.mjs/);
+  assert.match(SCRIPT, /enter_root_dir "\$STATUSLINE_DIR" && rm -f statusline\.mjs statusline-usage\.cjs && cp "\$STATUSLINE_SRC" statusline\.mjs && cp "\$STATUSLINE_USAGE_SRC" statusline-usage\.cjs && chmod 644 statusline\.mjs statusline-usage\.cjs/);
 });
 
 test('UT_MacPostinstall_RootWrites: root redirects output only to the log, /dev/null and its own temporary files', () => {

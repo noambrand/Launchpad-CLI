@@ -243,13 +243,14 @@ fi
 # --- Statusline ---
 STATUSLINE_DIR="/usr/local/share/kivun"
 STATUSLINE_SRC="$SCRIPT_DIR/statusline.mjs"
+STATUSLINE_USAGE_SRC="$SCRIPT_DIR/statusline-usage.cjs"
 log "Installing statusline..."
-if [ ! -f "$STATUSLINE_SRC" ]; then
-    log "WARNING: statusline.mjs not found in package — skipping"
-elif enter_root_dir "$STATUSLINE_DIR" && rm -f statusline.mjs && cp "$STATUSLINE_SRC" statusline.mjs && chmod 644 statusline.mjs; then
-    log "Statusline copied to $STATUSLINE_DIR/statusline.mjs"
+if [ ! -f "$STATUSLINE_SRC" ] || [ ! -f "$STATUSLINE_USAGE_SRC" ]; then
+    log "WARNING: statusline script or usage tracker missing from package — skipping"
+elif enter_root_dir "$STATUSLINE_DIR" && rm -f statusline.mjs statusline-usage.cjs && cp "$STATUSLINE_SRC" statusline.mjs && cp "$STATUSLINE_USAGE_SRC" statusline-usage.cjs && chmod 644 statusline.mjs statusline-usage.cjs; then
+    log "Statusline and usage tracker copied to $STATUSLINE_DIR"
 else
-    log "WARNING: could not copy statusline.mjs to $STATUSLINE_DIR"
+    log "WARNING: could not copy statusline files to $STATUSLINE_DIR"
 fi
 cd /
 

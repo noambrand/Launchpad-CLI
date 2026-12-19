@@ -7,6 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { fileURLToPath } from 'url';
+import usageTracker from './statusline-usage.cjs';
+const { updateUsageHistory, trendToleranceFromConfig, formatPCUsageFields, formatUsageFields } = usageTracker;
 
 const C = {
   g: '\x1b[32m',
@@ -31,107 +33,49 @@ const SHOW_TPM   = truthy(process.env.KIVUN_SL_TPM);
 // Missing config preserves the original simple statusline.
 const STATUSLINE_CONFIG = path.join(path.dirname(fileURLToPath(import.meta.url)), 'config.txt');
 let ADVANCED_USAGE = false;
+let STATUSLINE_CONFIG_TEXT = '';
 try {
-  const config = fs.readFileSync(STATUSLINE_CONFIG, 'utf8');
-  ADVANCED_USAGE = /^[ \t]*STATUSLINE_USAGE_DETAILS[ \t]*=\s*true\s*$/im.test(config);
+  STATUSLINE_CONFIG_TEXT = fs.readFileSync(STATUSLINE_CONFIG, 'utf8');
+  ADVANCED_USAGE = /^[ \t]*STATUSLINE_USAGE_DETAILS[ \t]*=\s*true\s*$/im.test(STATUSLINE_CONFIG_TEXT);
 } catch {}
+const TREND_TOLERANCE = trendToleranceFromConfig(STATUSLINE_CONFIG_TEXT);
 
-// Risk is evaluated against the remaining allowance, never against a fixed consumption rate.
-// Operators can tune the projected fraction of remaining allowance that triggers a warning.
-function riskRatio(name, fallback) {
-  const n = Number(process.env[name]);
-  return Number.isFinite(n) && n > 0 ? n : fallback;
-}
-const RISK_WARNING = riskRatio('KIVUN_SL_RISK_WARNING_RATIO', 0.8);
-const RISK_CRITICAL = Math.max(RISK_WARNING, riskRatio('KIVUN_SL_RISK_CRITICAL_RATIO', 1));
-
-// Account-wide percentages are sampled locally. The accumulated increase is an estimate of this
-// PC's use: Claude Code does not identify which PC or session caused a change.
+// Account-wide usage history lives locally, but account increases are attributed to this PC only
+// when a single active local session also reports rising session cost.
 const USAGE_HISTORY_FILE = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'statusline-usage-history.json');
-let usageHistory = {};
 let usageStats = {};
-try { usageHistory = JSON.parse(fs.readFileSync(USAGE_HISTORY_FILE, 'utf8')); } catch {}
-
-function saveUsageHistory() {
-  try {
-    fs.mkdirSync(path.dirname(USAGE_HISTORY_FILE), { recursive: true });
-    const tmp = USAGE_HISTORY_FILE + '.' + process.pid + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(usageHistory));
-    fs.renameSync(tmp, USAGE_HISTORY_FILE);
-  } catch {}
-}
-
-function regressionRate(samples) {
-  if (samples.length < 3 || samples[samples.length - 1].ts - samples[0].ts < 600) return null;
-  const start = samples[0].ts;
-  const xs = samples.map(s => (s.ts - start) / 3600);
-  const ys = samples.map(s => s.pct);
-  const xm = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const ym = ys.reduce((a, b) => a + b, 0) / ys.length;
-  let covariance = 0, variance = 0;
-  for (let i = 0; i < xs.length; i++) { covariance += (xs[i] - xm) * (ys[i] - ym); variance += (xs[i] - xm) ** 2; }
-  const rate = variance ? covariance / variance : 0;
-  return Number.isFinite(rate) && rate > 0 ? rate : null;
-}
 
 function trackUsage(d) {
-  const now = Math.floor(Date.now() / 1000);
-  for (const [key, seconds, field] of [['five_hour', 5 * 3600, 'five_hour'], ['seven_day', 7 * 86400, 'seven_day']]) {
-    const rl = d.rate_limits?.[field];
-    if (!rl || !Number.isFinite(Number(rl.used_percentage))) continue;
-    const pct = Math.max(0, Math.min(100, Number(rl.used_percentage)));
-    const resetAt = Number.isFinite(Number(rl.resets_at)) ? Number(rl.resets_at) : null;
-    let state = usageHistory[key];
-    if (!state || state.resetAt !== resetAt || now < state.lastTs || pct < state.lastPct) {
-      state = { resetAt, lastPct: pct, lastTs: now, pcUsed: 0, samples: [] };
-    } else {
-      state.pcUsed = Math.max(0, Number(state.pcUsed) || 0) + Math.max(0, pct - state.lastPct);
-      state.lastPct = pct;
-      state.lastTs = now;
+  let lockFd = null;
+  const lockPath = USAGE_HISTORY_FILE + '.lock';
+  try {
+    fs.mkdirSync(path.dirname(USAGE_HISTORY_FILE), { recursive: true });
+    const waitCell = new Int32Array(new SharedArrayBuffer(4));
+    for (let attempt = 0; attempt < 40 && lockFd === null; attempt++) {
+      try { lockFd = fs.openSync(lockPath, 'wx'); }
+      catch (e) {
+        if (e.code !== 'EEXIST') break;
+        try { if (Date.now() - fs.statSync(lockPath).mtimeMs > 10000) fs.unlinkSync(lockPath); } catch {}
+        Atomics.wait(waitCell, 0, 0, 5);
+      }
     }
-    const cutoff = now - seconds;
-    state.samples = (Array.isArray(state.samples) ? state.samples : [])
-      .filter(s => Number.isFinite(s.ts) && Number.isFinite(s.pct) && s.ts >= cutoff && s.ts <= now)
-      .sort((a, b) => a.ts - b.ts);
-    // One sample per minute is enough to smooth repeated statusline invocations.
-    const lastSample = state.samples[state.samples.length - 1];
-    if (!lastSample || now - lastSample.ts >= 60) state.samples.push({ ts: now, pct });
-    if (state.samples.length > 500) state.samples = state.samples.slice(-500);
-    usageHistory[key] = state;
-
-    const rate = resetAt && resetAt > now ? regressionRate(state.samples) : null;
-    let forecast = null;
-    if (rate !== null && pct < 100) {
-      const hours = (resetAt - now) / 3600;
-      const projected = pct + rate * hours;
-      const ratio = rate * hours / (100 - pct);
-      forecast = {
-        rate,
-        etaHours: (100 - pct) / rate,
-        projected,
-        risk: ratio >= RISK_CRITICAL ? 'critical' : ratio >= RISK_WARNING ? 'warning' : 'normal'
-      };
-    }
-    usageStats[key] = { pcUsed: Number(state.pcUsed) || 0, forecast };
+    if (lockFd === null) return;
+    let history = {};
+    try { history = JSON.parse(fs.readFileSync(USAGE_HISTORY_FILE, 'utf8')); } catch {}
+    const result = updateUsageHistory(history, d, Math.floor(Date.now() / 1000), TREND_TOLERANCE);
+    usageStats = result.stats;
+    const tmp = USAGE_HISTORY_FILE + '.' + process.pid + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(result.history));
+    fs.renameSync(tmp, USAGE_HISTORY_FILE);
+  } catch {}
+  finally {
+    if (lockFd !== null) { try { fs.closeSync(lockFd); } catch {} try { fs.unlinkSync(lockPath); } catch {} }
   }
-  saveUsageHistory();
 }
 
 function fmtPct(n) { return `${Number(n).toFixed(1).replace(/\.0$/, '')}%`; }
-function fmtHours(hours) {
-  const mins = Math.max(1, Math.round(hours * 60));
-  const h = Math.floor(mins / 60), m = mins % 60;
-  return h ? `~${h}h${String(m).padStart(2, '0')}m to limit` : `~${m}m to limit`;
-}
 function consumptionDetails(key) {
-  const s = usageStats[key];
-  if (!s) return '';
-  const pc = `PC est. ${fmtPct(s.pcUsed)} tracked`;
-  const f = s.forecast;
-  if (!f) return `${pc}${C.d} | rate --${C.n}`;
-  const color = f.risk === 'critical' ? C.r : f.risk === 'warning' ? C.y : C.g;
-  const risk = f.risk.toUpperCase();
-  return `${pc} | ${fmtPct(f.rate)}/h | ${fmtHours(f.etaHours)} | ~${fmtPct(f.projected)} at reset ${color}${risk}${C.n}`;
+  return formatPCUsageFields(usageStats[key]);
 }
 
 // ── Rate-limit state file (for the opt-in auto-continue watcher) ──────────
@@ -160,6 +104,9 @@ function hashCwd(s) {
 
 function writeRateLimitState(d) {
   try {
+    // A cached statusline wrapper may re-run only the usage tracker on its timer. Do not let
+    // that sample-only pass overwrite the shared auto-continue state with an idle session's copy.
+    if (process.env.KIVUN_SL_USAGE_SAMPLE_ONLY === '1') return;
     const rl = d.rate_limits?.five_hour;
     if (!rl) return;
     const cwd = d.workspace?.current_dir || d.cwd || '';
@@ -438,14 +385,14 @@ function sessionResetAt(d) {
 function fieldUsage5h(d) {
   const rl = d.rate_limits?.five_hour;
   if (!rl) {
-    if (planLabel(readAccount()) === 'Ultra') return ADVANCED_USAGE ? `${C.session}Session${C.n} ${C.g}unlimited${C.n}` : `Session ${C.g}unlimited${C.n}`;
-    return ADVANCED_USAGE ? `${C.session}Session${C.n} ${C.d}-- rate data unavailable --${C.n}` : `Session ${C.d}-- undefined --${C.n}`;
+    if (planLabel(readAccount()) === 'Ultra') return ADVANCED_USAGE ? `${C.session}Session${C.n}: ${C.g}unlimited${C.n}` : `Session ${C.g}unlimited${C.n}`;
+    return ADVANCED_USAGE ? `${C.session}Session${C.n}: ${consumptionDetails('five_hour')}` : `Session ${C.d}-- undefined --${C.n}`;
   }
+  const hasPct = rl.used_percentage !== null && rl.used_percentage !== undefined && Number.isFinite(Number(rl.used_percentage));
   const pct = Math.round(rl.used_percentage || 0);
+  if (ADVANCED_USAGE) return `${C.session}Session${C.n}: ${formatUsageFields(hasPct ? pct : null, usageStats.five_hour)}`;
   const rst = resetLabel(sessionResetAt(d));
-  const label = ADVANCED_USAGE ? `${C.session}Session${C.n}` : 'Session';
-  const details = ADVANCED_USAGE ? consumptionDetails('five_hour') : '';
-  return `${label} ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${details ? ' | ' + details : ''}`;
+  return `Session ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}`;
 }
 
 // ── Account (plan, trial end) ─────────
@@ -493,12 +440,12 @@ function trialNote(weeklyResetSec) {
 // ── 7-Day Usage ───────────────────────
 function fieldUsage7d(d) {
   const rl = d.rate_limits?.seven_day;
-  if (!rl) return ADVANCED_USAGE ? `${C.weekly}Weekly${C.n} ${C.d}-- rate data unavailable --${C.n}${trialNote(null)}` : `Weekly ${C.d}-- undefined --${C.n}${trialNote(null)}`;
+  if (!rl) return ADVANCED_USAGE ? `${C.weekly}Weekly${C.n}:  ${consumptionDetails('seven_day')}${trialNote(null)}` : `Weekly ${C.d}-- undefined --${C.n}${trialNote(null)}`;
+  const hasPct = rl.used_percentage !== null && rl.used_percentage !== undefined && Number.isFinite(Number(rl.used_percentage));
   const pct = Math.round(rl.used_percentage || 0);
+  if (ADVANCED_USAGE) return `${C.weekly}Weekly${C.n}:  ${formatUsageFields(hasPct ? pct : null, usageStats.seven_day)}${trialNote(rl.resets_at)}`;
   const rst = resetLabel(rl.resets_at);
-  const label = ADVANCED_USAGE ? `${C.weekly}Weekly${C.n}` : 'Weekly';
-  const details = ADVANCED_USAGE ? consumptionDetails('seven_day') : '';
-  return `${label} ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${details ? ' | ' + details : ''}${trialNote(rl.resets_at)}`;
+  return `Weekly ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${trialNote(rl.resets_at)}`;
 }
 
 // ── Plan (start of line 2) and Claude Code version (end of line 2) ──
