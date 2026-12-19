@@ -104,6 +104,9 @@ function hashCwd(s) {
 
 function writeRateLimitState(d) {
   try {
+    // A cached statusline wrapper may re-run only the usage tracker on its timer. Do not let
+    // that sample-only pass overwrite the shared auto-continue state with an idle session's copy.
+    if (process.env.KIVUN_SL_USAGE_SAMPLE_ONLY === '1') return;
     const rl = d.rate_limits?.five_hour;
     if (!rl) return;
     const cwd = d.workspace?.current_dir || d.cwd || '';

@@ -61,6 +61,7 @@ test('UT_StatuslineAdvanced_DefaultAndRenderGate: new installs default off and e
   assert.match(configure, /refreshInterval:\s*60/);
   assert.match(SCRIPT, /if \(ADVANCED_USAGE\) trackUsage\(data\)/);
   assert.match(SCRIPT, /formatUsageFields\(hasPct \? pct : null, usageStats\.five_hour\)/);
+  assert.match(SCRIPT, /KIVUN_SL_USAGE_SAMPLE_ONLY === '1'/);
   assert.match(installer, /File "source\\statusline-usage\.cjs"/);
   assert.doesNotMatch(SCRIPT, /at reset|to limit|RISK_CRITICAL/);
 });

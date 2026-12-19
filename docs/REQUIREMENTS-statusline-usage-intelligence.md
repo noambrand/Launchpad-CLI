@@ -35,6 +35,8 @@ Tests: `source/test/UT_Statusline_UsageIntelligence.js`.
   must not prevent the statusline from rendering. Preserve non-Claude statuslines and the existing simple Claude view.
 - SU11. Set Claude Code's `refreshInterval` to 60 seconds so the local observation window can record inactivity and
   keep multiple local session heartbeats current without waiting for another assistant response.
+- SU12. For a time-only sample invoked by a caching wrapper, skip the shared auto-continue rate-limit file write so
+  an idle session cannot replace another session's more recent state.
 
 ## Validation cases
 
