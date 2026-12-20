@@ -2,21 +2,20 @@
 
 ## [Unreleased]
 
-### Changed: the detailed Claude Code statusline estimates this PC's usage
+### Changed: detailed Claude Code statusline shows account-wide rates only
 
-The optional detailed view now shows account-wide Session and Weekly usage alongside an estimated PC contribution, a
-30-minute consumption rate, a three-hour average, and a trend. It omits PC values for stale or ambiguous intervals,
-including overlap between local sessions, and no longer projects usage to a reset or predicts exhaustion. Other devices
-are not visible to Claude Code, so simultaneous remote usage can still contaminate the estimate.
+The optional detailed view shows total Session and Weekly usage with observed short-term rates, smoothed averages, and
+trends. Per-PC estimates have been removed because Claude Code does not reliably identify which computer consumed the
+shared allowance. Each Claude session keeps its own sample history so different cached account snapshots do not reset
+one another's rates. Rates include all Claude sessions and devices on the account and do not forecast future usage.
 
 ## [3.22.0] - 2026-12-18
 
-### Added: usage rates and forecasts in Claude Code's statusline (optional)
+### Added: account-wide usage rates in Claude Code's statusline (optional)
 
-Turn on **Detailed usage statusline** under **Advanced options** to see session and weekly account usage, smoothed
-consumption rates, and estimates of time to the limit and usage at reset. It is off by default, so the simple statusline
-stays unchanged. A local PC usage estimate is based on changes in account-wide usage and may include activity from
-other sessions or devices.
+Turn on **Detailed usage statusline** under **Advanced options** to see account-wide session and weekly usage with
+smoothed consumption rates. It is off by default, so the simple statusline stays unchanged. Rates include usage from
+other Claude sessions and devices on the account; they do not identify a particular PC or predict future usage.
 
 ### Added: Codex profile and provider in the statusline
 

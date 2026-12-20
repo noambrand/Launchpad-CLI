@@ -36,8 +36,8 @@ for (const file of ['folder-picker.hta', 'folder-picker.html']) {
     const section = text.slice(sec10, config);
     assert.match(section, /id="statusline-usage-details" onclick="onUsageStatuslineToggle\(\)"/);
     assert.doesNotMatch(/<input[^>]*id="statusline-usage-details"[^>]*\schecked\b/.exec(section)?.[0] || '', /checked/);
-    assert.match(section, /Show detailed usage and PC estimates/);
-    assert.match(section, /Other devices cannot be detected/);
+    assert.match(section, /Show detailed usage rates/);
+    assert.match(section, /Other Claude sessions and devices contribute to these totals/);
   });
 }
 
