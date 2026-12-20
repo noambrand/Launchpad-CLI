@@ -1,11 +1,11 @@
 import type { Elements as SurfaceElements, EngineInterface, Register, RenderElement } from 'claude-code'
 
-import { LRM } from './bidi'
+import { LRM, forConhost, hasRtl } from './bidi'
 import { itemMarker, layoutRtl, parseInline, splitBlocks, writeOutLinks } from './markdown'
 import type { Block, RtlBlock, Span } from './markdown'
 import { layoutPlainText, needsPreview, previewRows } from './preview'
-import { asMode, hasHyperlinks, reorderedBy } from './target'
-import type { Mode } from './target'
+import { asMode, drawingFor, hasHyperlinks, isConhost, reorderedBy } from './target'
+import type { Drawing, Mode } from './target'
 
 // Cells the transcript keeps left of a reply's text for its `●` mark.
 const MESSAGE_GUTTER = 2
@@ -14,7 +14,7 @@ const MESSAGE_GUTTER = 2
 const RIGHT_MARGIN = 1
 // Cells a prompt row of the transcript keeps around its text: the `❯ ` mark,
 // the box fullscreen draws it in, and room to spare, so the rows wrapped here
-// are never wrapped again.
+// are never wrapped again (with marks, where rows are wrapped by hand).
 const PROMPT_ROW_CHROME = 6
 // Drawn dim at the right of a draft's preview, where a list keeps its bullet.
 const PREVIEW_GUTTER = ' ✎'
@@ -43,6 +43,14 @@ function spanElement(els: Elements, span: Span, hasLinks: boolean) {
   return <Text {...props}>{span.text}</Text>
 }
 
+// One laid-out row: with marks, its spans in one Text and the gutter opened
+// with LRM; as pieces, each span a Text of its own, side by side.
+function rowElements(els: Elements, row: Span[], hasLinks: boolean, drawing: Drawing, gutter: RenderElement | null) {
+  const { Text } = els
+  const spans = row.map(span => spanElement(els, span, hasLinks))
+  return drawing === 'marks' ? [<Text>{spans}</Text>, gutter] : [...spans, gutter]
+}
+
 function gutterOf(block: RtlBlock): { text: string; isDim: boolean } {
   if (block.role === 'item') {
     return { text: ` ${itemMarker(block.marker, block.depth)}${'  '.repeat(block.depth)}`, isDim: false }
@@ -51,7 +59,14 @@ function gutterOf(block: RtlBlock): { text: string; isDim: boolean } {
   return { text: '', isDim: false }
 }
 
-function blockRows(els: Elements, block: RtlBlock, width: number, hasLinks: boolean) {
+function blockRows(
+  els: Elements,
+  block: RtlBlock,
+  width: number,
+  hasLinks: boolean,
+  isOnConhost: boolean,
+  drawing: Drawing,
+) {
   const { Box, Text } = els
   const gutter = gutterOf(block)
   const room = width - gutter.text.length
@@ -64,24 +79,37 @@ function blockRows(els: Elements, block: RtlBlock, width: number, hasLinks: bool
         ? { italic: true }
         : {}
   const rows = block.lines.flatMap(line => {
-    const spans = parseInline(line, style)
-    return layoutRtl(hasLinks ? spans : writeOutLinks(spans), room)
+    const spans = parseInline(isOnConhost ? forConhost(line) : line, style)
+    return layoutRtl(hasLinks ? spans : writeOutLinks(spans), room, drawing)
   })
 
   return rows.map((row, r) => {
     const mark = r === 0 || block.role === 'quote' ? gutter.text : ' '.repeat(gutter.text.length)
     return (
       <Box flexDirection="row">
-        <Text>{row.map(span => spanElement(els, span, hasLinks))}</Text>
-        {gutter.text !== '' && (
-          <Text dimColor={gutter.isDim}>{LRM + mark}</Text>
+        {rowElements(
+          els,
+          row,
+          hasLinks,
+          drawing,
+          gutter.text === '' ? null : (
+            <Text dimColor={gutter.isDim}>{drawing === 'marks' ? LRM + mark : mark}</Text>
+          ),
         )}
       </Box>
     )
   })
 }
 
-function drawBlocks(els: Elements, blocks: Block[], width: number, isFirstOfReply: boolean, hasLinks: boolean) {
+function drawBlocks(
+  els: Elements,
+  blocks: Block[],
+  width: number,
+  isFirstOfReply: boolean,
+  hasLinks: boolean,
+  isOnConhost: boolean,
+  drawing: Drawing,
+) {
   const { Box, Markdown, Text } = els
   return (
     <Box flexDirection="row">
@@ -100,7 +128,7 @@ function drawBlocks(els: Elements, blocks: Block[], width: number, isFirstOfRepl
         }
         return (
           <Box marginTop={marginTop} flexDirection="column" alignItems="flex-end">
-            {blockRows(els, block, width, hasLinks)}
+            {blockRows(els, block, width, hasLinks, isOnConhost, drawing)}
           </Box>
         )
       })}
@@ -109,16 +137,23 @@ function drawBlocks(els: Elements, blocks: Block[], width: number, isFirstOfRepl
   )
 }
 
-function drawPreview(els: Elements, text: string, width: number, maxRows: number) {
+function drawPreview(els: Elements, text: string, width: number, maxRows: number, drawing: Drawing) {
   const { Box, Text } = els
-  const rows = previewRows(text, width - PREVIEW_GUTTER.length).slice(-Math.max(1, maxRows))
+  const rows = previewRows(text, width - PREVIEW_GUTTER.length, drawing).slice(-Math.max(1, maxRows))
 
   return (
     <Box flexDirection="column" width={width}>
       {rows.map((row, r) => (
         <Box flexDirection="row" alignSelf={row.isRtl ? 'flex-end' : 'flex-start'}>
-          <Text>{row.spans.map(span => spanElement(els, span, false))}</Text>
-          {row.isRtl && <Text dimColor>{LRM + (r === 0 ? PREVIEW_GUTTER : '  ')}</Text>}
+          {rowElements(
+            els,
+            row.spans,
+            false,
+            drawing,
+            row.isRtl ? (
+              <Text dimColor>{(drawing === 'marks' ? LRM : '') + (r === 0 ? PREVIEW_GUTTER : '  ')}</Text>
+            ) : null,
+          )}
         </Box>
       ))}
     </Box>
@@ -127,13 +162,20 @@ function drawPreview(els: Elements, text: string, width: number, maxRows: number
 
 // The band above the prompt is shared with the engine and other plugins: what
 // they draw there stays, and the preview goes under it, next to the prompt.
-export function drawBand(els: Elements, beneath: RenderElement, text: string, width: number, maxRows: number) {
+export function drawBand(
+  els: Elements,
+  beneath: RenderElement,
+  text: string,
+  width: number,
+  maxRows: number,
+  drawing: Drawing = 'pieces',
+) {
   const { Box } = els
 
   return (
     <Box flexDirection="column">
       {beneath}
-      {drawPreview(els, text, width, maxRows)}
+      {drawPreview(els, text, width, maxRows, drawing)}
     </Box>
   )
 }
@@ -166,6 +208,28 @@ async function resolveHasLinks($: EngineInterface): Promise<boolean> {
   })
 }
 
+// Whether this window is conhost, which draws marks in cells of their own.
+async function resolveIsOnConhost($: EngineInterface): Promise<boolean> {
+  return isConhost({
+    os: await $.env.get('OS'),
+    wtSession: await $.env.get('WT_SESSION'),
+    termProgram: await $.env.get('TERM_PROGRAM'),
+    terminalEmulator: await $.env.get('TERMINAL_EMULATOR'),
+  })
+}
+
+// How rows reach this build's renderer: Claude Code up to 2.1.347 honors
+// direction marks, later builds draw them as text. A build with no
+// `$.session.version` is older still.
+async function resolveDrawing($: EngineInterface): Promise<Drawing> {
+  try {
+    const { version, base } = await $.session.version()
+    return drawingFor(base ?? version)
+  } catch {
+    return 'marks'
+  }
+}
+
 export const register: Register = on => {
   // The session's settings, loaded from the plugin's store when the session
   // starts (and again on every reload); a change redraws what they shape.
@@ -173,6 +237,8 @@ export const register: Register = on => {
   let isPreviewOn = true
   let whoReorders: 'claude' | 'terminal' = 'claude'
   let hasLinks = false
+  let isOnConhost = false
+  let drawing: Drawing = 'pieces'
   let draft = ''
 
   // Lays rows out only where Claude Code reorders them, and only when on.
@@ -185,6 +251,8 @@ export const register: Register = on => {
     if (typeof savedPreview === 'boolean') isPreviewOn = savedPreview
     whoReorders = await resolveReorderedBy($, asMode(await $.store.get('mode')))
     hasLinks = await resolveHasLinks($)
+    isOnConhost = await resolveIsOnConhost($)
+    drawing = await resolveDrawing($)
     $.ui.invalidate('ui.render')
 
     await $.command.register({
@@ -266,7 +334,8 @@ export const register: Register = on => {
     if (!needsPreview(draft, e.props.bodyColumns - 4)) return next(e)
 
     const beneath = await next(e)
-    return drawBand($.ui.resolve(e), beneath, draft, e.props.bodyColumns, e.props.maxRows)
+    const text = isOnConhost ? forConhost(draft) : draft
+    return drawBand($.ui.resolve(e), beneath, text, e.props.bodyColumns, e.props.maxRows, drawing)
   })
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
@@ -277,14 +346,20 @@ export const register: Register = on => {
 
     const columns = e.viewport?.columns ?? 80
     const width = Math.max(20, columns - MESSAGE_GUTTER - RIGHT_MARGIN)
-    return drawBlocks($.ui.resolve(e), blocks, width, e.props.isFirstOfReply, hasLinks)
+    return drawBlocks($.ui.resolve(e), blocks, width, e.props.isFirstOfReply, hasLinks, isOnConhost, drawing)
   })
 
   on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
     if (e.surface !== 'terminal' || !isLaidOut()) return next(e)
 
+    // In conhost a prompt with a combining mark or a non-joiner is left as
+    // typed: Claude Code draws the row from the prompt first, then writes the
+    // cells a rewrite changes a row too low, as the mark takes a cell it
+    // doesn't count.
+    if (isOnConhost && forConhost(e.props.text) !== e.props.text) return next(e)
+    const source = e.props.text
     const columns = e.viewport?.columns ?? 80
-    const text = layoutPlainText(e.props.text, Math.max(20, columns - PROMPT_ROW_CHROME))
+    const text = layoutPlainText(source, Math.max(20, columns - PROMPT_ROW_CHROME), drawing)
 
     return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
   })

@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [3.23.1] - 2026-12-20
+
+### Fixed: Hebrew and Arabic replies show no `<U+200F>` codes (Windows)
+
+Claude Code shows invisible characters as `U+` codes, so the direction marks around numbers and English words in a
+right-to-left reply, in your prompts and in the draft preview appeared as text. Launchpad bundles
+rtl-terminal 1.0.8, which lays these rows out without the marks.
+
+### Fixed: the Effort row keeps your own level (Windows)
+
+**Effort** opens on the level you last picked in that profile, the Default profile included, else on the level you saved
+in Claude Code with `/effort` for that model. It opens on **Extra high** only when you have neither.
+
 ## [3.23.0] - 2026-12-20
 
 ### Changed: detailed Claude Code statusline shows account-wide rates only

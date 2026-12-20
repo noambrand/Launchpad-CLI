@@ -143,6 +143,24 @@ export function asEmoji(text: string): string {
     .join('')
 }
 
+// What conhost draws in a cell of its own though Claude Code counts it as
+// none: combining marks and the zero-width non-joiner. The selectors and the
+// keycap that make an emoji are kept: there they already take the cells
+// Claude Code counts.
+const CONHOST_MARK = /(?![\uFE00-\uFE0F\u20E3\u{E0100}-\u{E01EF}])[\p{Mn}\p{Me}]/gu
+const ZWNJ = /\u200C/g
+const NBSP = '\u00A0'
+
+/**
+ * `text` as conhost draws it in the cells Claude Code counts: combining marks
+ * (harakat, niqqud, accents) left out, and each zero-width non-joiner turned
+ * into a no-break space, which keeps the letters on either side apart as the
+ * non-joiner does.
+ */
+export function forConhost(text: string): string {
+  return text.replace(CONHOST_MARK, '').replace(ZWNJ, NBSP)
+}
+
 const OPENERS: Record<string, string> = { '(': ')', '[': ']', '{': '}' }
 const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{' }
 
@@ -202,4 +220,55 @@ export function fixTypedBrackets(chars: string[], editable: boolean[]): void {
 export function resolveRtl(text: string): { levels: Uint8Array; mirrors: Map<number, string> } {
   const embedding = getEmbeddingLevels(text, 'rtl')
   return { levels: embedding.levels, mirrors: getMirroredCharactersMap(text, embedding.levels) }
+}
+
+/**
+ * `text` written so that a renderer that reorders it by the Unicode
+ * Bidirectional Algorithm, its direction taken from its first strong letter,
+ * and mirrors nothing, draws it as the algorithm with mirroring would: each
+ * character drawn mirrored written as its mirror. Where writing them so
+ * pairs the brackets differently and so moves them, `text` comes back as it
+ * is, its order right and only those glyphs facing the other way.
+ */
+/**
+ * The levels the full Unicode Bidirectional Algorithm gives each UTF-16 unit
+ * of `text`, its direction taken from its first strong letter, and the
+ * characters those levels draw mirrored.
+ */
+export function resolveAuto(text: string): { levels: Uint8Array; mirrors: Map<number, string> } {
+  const levels = getEmbeddingLevels(text).levels
+  return { levels, mirrors: getMirroredCharactersMap(text, levels) }
+}
+
+export function mirroredAsDrawn(text: string): string {
+  const levels = getEmbeddingLevels(text).levels
+  const mirrors = getMirroredCharactersMap(text, levels)
+  if (mirrors.size === 0) return text
+  const chars = text.split('')
+  const wanted = visualOrder(chars.map((ch, i) => mirrors.get(i) ?? ch), levels)
+  const written = chars.map((ch, i) => mirrors.get(i) ?? ch).join('')
+  const drawn = visualOrder(written.split(''), getEmbeddingLevels(written).levels)
+  return drawn === wanted ? written : text
+}
+
+// Rule L2: the characters in the order the eye meets them, left to right.
+export function visualOrder(chars: string[], levels: Uint8Array): string {
+  const out = [...chars]
+  const order = out.map((_, i) => i)
+  const highest = Math.max(0, ...levels)
+  const lowestOdd = Math.min(...levels) % 2 === 1 ? Math.min(...levels) : Math.min(...levels) + 1
+  for (let k = highest; k >= lowestOdd; k--) {
+    let i = 0
+    while (i < order.length) {
+      if ((levels[order[i] ?? 0] ?? 0) < k) {
+        i++
+        continue
+      }
+      let j = i
+      while (j < order.length && (levels[order[j] ?? 0] ?? 0) >= k) j++
+      order.splice(i, j - i, ...order.slice(i, j).reverse())
+      i = j
+    }
+  }
+  return order.map(i => chars[i] ?? '').join('')
 }

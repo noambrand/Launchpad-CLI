@@ -6,6 +6,7 @@ import { drawBand } from '../hooks/register'
 const VIEWPORT = { columns: 60, rows: 20 }
 const BAND = {
   hasSurvey: false,
+  isCollapsed: false,
   isWorking: false,
   maxRows: 10,
   bodyColumns: 60,
@@ -31,9 +32,10 @@ test('draws an Arabic reply right-aligned, with the reply mark', async ($, on) =
   expect(drawn).not.toContain('engine')
   expect(drawn).toContain('●')
   expect(drawn).toContain('flex-end')
-  expect(drawn).toContain(`${RLM}${LRM}AdMob${LRM}`)
-  expect(drawn).toContain(`${LRM}plugin${LRM}`)
-  expect(drawn).toContain(`)${RLM}`)
+  expect(drawn).not.toContain(RLM)
+  expect(drawn).not.toContain(LRM)
+  expect(drawn).toContain('"AdMob"')
+  expect(drawn).toContain('"plugin"')
   expect(drawn).toContain('```\\ncode\\n```')
 })
 
@@ -57,7 +59,8 @@ test('leaves an English reply to the engine', async ($, on) => {
 // A test can't raise prompt.edit, so this draws the band through drawBand, the
 // function the AbovePrompt hook hands next(e)'s tree to while a preview shows.
 test("keeps another plugin's row in the band, with the preview under it", async ($, on) => {
-  on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+  on('ui.render', { component: 'AbovePrompt' }, ($, e, next) => {
+    if (e.surface !== 'terminal') return next(e)
     const els = $.ui.resolve(e)
     const { Text } = els
     const beneath = <Text>other plugin: usage 42%</Text>
@@ -74,7 +77,8 @@ test("keeps another plugin's row in the band, with the preview under it", async 
   const drawn = JSON.stringify(tree)
 
   expect(drawn).toContain('other plugin: usage 42%')
-  expect(drawn).toContain(`${LRM}plugin${LRM}`)
+  expect(drawn).toContain('"plugin"')
+  expect(drawn).not.toContain(LRM)
   expect(drawn.indexOf('usage 42%')).toBeLessThan(drawn.indexOf('✎'))
 })
 

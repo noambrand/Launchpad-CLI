@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { LRM, RLM, asEmoji, firstStrong, fixTypedBrackets, widthOf } from '../hooks/bidi'
+import { LRM, RLM, asEmoji, firstStrong, fixTypedBrackets, forConhost, widthOf } from '../hooks/bidi'
 
 describe('firstStrong', () => {
   test('knows the letters of every RTL script', async () => {
@@ -67,5 +67,17 @@ describe('asEmoji', () => {
     expect(asEmoji('و\u2764 \u26A0 \u2705 \u2764\uFE0F \u2122')).toBe(
       'و\u2764\uFE0F \u26A0\uFE0F \u2705 \u2764\uFE0F \u2122',
     )
+  })
+})
+
+describe('forConhost', () => {
+  test('leaves combining marks out and keeps what makes an emoji', async () => {
+    expect(forConhost('شغّل مُحَمَّدٍ')).toBe('شغل محمد')
+    expect(forConhost('שָׁלוֹם')).toBe('שלום')
+    expect(forConhost('\u26A0\uFE0F 1\uFE0F\u20E3')).toBe('\u26A0\uFE0F 1\uFE0F\u20E3')
+  })
+
+  test('turns the zero-width non-joiner into a no-break space', async () => {
+    expect(forConhost('می\u200Cخواهم')).toBe('می\u00A0خواهم')
   })
 })

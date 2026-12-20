@@ -114,13 +114,13 @@ test('UT_Effort_CustomWins (EF3): an effort typed in Custom is the only one Clau
   assert.strictEqual((all.match(/--effort/g) || []).length, 1, all);
 });
 
-test('UT_Effort_DefaultProfile (EF4): the Default profile opens on Extra high after any launch and keeps no effort', () => {
+test('UT_Effort_DefaultProfile (EF4): the Default profile opens on the level picked at its last launch', () => {
   const d = sandbox('default');
   const p = open(d);
   pick(p, 'max');
   launch(d, p);
-  assert.ok(!('effort' in profiles(d)[0]), 'no effort field in Default');
-  assert.strictEqual(checked(open(d), 'flag-effort'), 'xhigh');
+  assert.strictEqual(profiles(d)[0].effort, 'max', 'kept in Default');
+  assert.strictEqual(checked(open(d), 'flag-effort'), 'max');
 });
 
 test('UT_Effort_NamedRemembers (EF4): a named profile reopens on its level; Extra high adds no field', () => {
