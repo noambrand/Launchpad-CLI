@@ -125,9 +125,11 @@ function trendToleranceFromConfig(configText) {
 function formatUsageFields(totalPct, metrics) {
   const total = totalPct !== null && totalPct !== undefined && Number.isFinite(Number(totalPct))
     ? `${Math.round(Number(totalPct))}%` : '--';
-  const current = metrics?.current === null || metrics?.current === undefined ? '--%/h' : `${metrics.current.toFixed(1)}%/h`;
-  const average = metrics?.average === null || metrics?.average === undefined ? '--%/h avg' : `${metrics.average.toFixed(1)}%/h avg`;
-  return `${total} | ${current} | ${average} | ${metrics?.trend || '—'}`;
+  if (total === '--' || metrics?.current === null || metrics?.current === undefined) return total;
+  let fields = `${total} | ${metrics.current.toFixed(1)}%/h`;
+  if (metrics.average !== null && metrics.average !== undefined) fields += ` | ${metrics.average.toFixed(1)}%/h avg`;
+  if (metrics.trend) fields += ` | ${metrics.trend}`;
+  return fields;
 }
 
 module.exports = { USAGE_WINDOWS, updateUsageHistory, trendToleranceFromConfig, formatUsageFields };

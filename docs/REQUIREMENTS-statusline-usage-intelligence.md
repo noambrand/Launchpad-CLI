@@ -8,8 +8,9 @@ Tests: `source/test/UT_Statusline_UsageIntelligence.js`.
 - SU1. Keep the existing simple statusline as the default. Detailed account-wide usage stays opt-in through the
   checkbox in Advanced options and uses separate colors for Session and Weekly.
 - SU2. In detailed mode, show `Session: 81% | 12.4%/h | 1.1%/h avg | ↑` and
-  `Weekly:  11% | 1.8%/h | 0.4%/h avg | →`, with live values and dashes when history is insufficient. Rates are
-  percentage points of the account-wide allowance per hour. Do not show PC estimates or forecasts.
+  `Weekly: 11% | 1.8%/h | 0.4%/h avg | →`, with live values. Until history supports a current rate, show only the
+  account percentage, such as `Weekly: 15%`, without placeholder fields. Rates are percentage points of the account-wide
+  allowance per hour. Do not show PC estimates or forecasts.
 - SU3. Read account-wide `rate_limits.five_hour` and `rate_limits.seven_day` percentages and reset timestamps from
   Claude Code's statusline JSON. Keep independent, timestamped histories for each window on disk. Use no network calls.
 - SU4. Rates describe the account total across Claude sessions and devices. Do not claim to identify which PC or

@@ -439,10 +439,10 @@ function trialNote(weeklyResetSec) {
 // ── 7-Day Usage ───────────────────────
 function fieldUsage7d(d) {
   const rl = d.rate_limits?.seven_day;
-  if (!rl) return ADVANCED_USAGE ? `${C.weekly}Weekly${C.n}:  ${consumptionDetails('seven_day')}${trialNote(null)}` : `Weekly ${C.d}-- undefined --${C.n}${trialNote(null)}`;
+  if (!rl) return ADVANCED_USAGE ? `${C.weekly}Weekly${C.n}: ${consumptionDetails('seven_day')}${trialNote(null)}` : `Weekly ${C.d}-- undefined --${C.n}${trialNote(null)}`;
   const hasPct = rl.used_percentage !== null && rl.used_percentage !== undefined && Number.isFinite(Number(rl.used_percentage));
   const pct = Math.round(rl.used_percentage || 0);
-  if (ADVANCED_USAGE) return `${C.weekly}Weekly${C.n}:  ${formatUsageFields(hasPct ? pct : null, usageStats.seven_day)}${trialNote(rl.resets_at)}`;
+  if (ADVANCED_USAGE) return `${C.weekly}Weekly${C.n}: ${formatUsageFields(hasPct ? pct : null, usageStats.seven_day)}${trialNote(rl.resets_at)}`;
   const rst = resetLabel(rl.resets_at);
   return `Weekly ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${trialNote(rl.resets_at)}`;
 }

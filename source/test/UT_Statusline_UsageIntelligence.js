@@ -27,9 +27,11 @@ test('UT_StatuslineUsage_AccountWideDisplay: independent windows show totals and
   const result = observe(state, BASE + 900, { five: 22, week: 12 });
   assert.equal(result.stats.five_hour.current, 8);
   assert.equal(result.stats.seven_day.current, 8);
-  assert.equal(`Session: ${formatUsageFields(22, result.stats.five_hour)}`, 'Session: 22% | 8.0%/h | --%/h avg | —');
-  assert.equal(`Weekly:  ${formatUsageFields(12, result.stats.seven_day)}`, 'Weekly:  12% | 8.0%/h | --%/h avg | —');
-  assert.equal(formatUsageFields(null, null), '-- | --%/h | --%/h avg | —');
+  assert.equal(`Session: ${formatUsageFields(22, result.stats.five_hour)}`, 'Session: 22% | 8.0%/h');
+  assert.equal(`Weekly: ${formatUsageFields(12, result.stats.seven_day)}`, 'Weekly: 12% | 8.0%/h');
+  assert.equal(formatUsageFields(15, null), '15%');
+  assert.equal(formatUsageFields(15, { current: 2.5, average: null, trend: null }), '15% | 2.5%/h');
+  assert.equal(formatUsageFields(null, null), '--');
 });
 
 test('UT_StatuslineUsage_IntensiveThenIdle: current rate responds, average smooths, and trend falls after inactivity', () => {
