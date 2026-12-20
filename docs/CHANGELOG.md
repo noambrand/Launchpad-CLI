@@ -2,12 +2,22 @@
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-20
+
 ### Changed: detailed Claude Code statusline shows account-wide rates only
 
 The optional detailed view shows total Session and Weekly usage with observed short-term rates, smoothed averages, and
 trends. Per-PC estimates have been removed because Claude Code does not reliably identify which computer consumed the
 shared allowance. Each Claude session keeps its own sample history so different cached account snapshots do not reset
 one another's rates. Rates include all Claude sessions and devices on the account and do not forecast future usage.
+
+When history is not yet sufficient, the statusline shows only the Session or Weekly percentage. Rates appear after
+enough samples have accumulated.
+
+### Changed: retire the old Hebrew demo from releases
+
+The old `kivun_terminal_Hebrew_2_0_2.mp4` demo is archived in the repository and is no longer attached to new releases.
+GitHub release titles now use **Launchpad AI CLI**.
 
 ## [3.22.0] - 2026-12-18
 
