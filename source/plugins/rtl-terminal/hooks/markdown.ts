@@ -1,7 +1,7 @@
 // Splits a reply's markdown into blocks, decides which read right-to-left,
 // and lays those out as rows: inline styles parsed, levels resolved by the
 // Unicode Bidirectional Algorithm, words wrapped to a width, and each row
-// pinned so the terminal's renderer draws exactly those levels.
+// cut into pieces the terminal's renderer draws exactly in that order.
 
 import {
   LRM,
@@ -14,6 +14,7 @@ import {
   resolveRtl,
   widthOf,
 } from './bidi'
+import type { Drawing } from './target'
 
 export type Span = {
   text: string
@@ -427,12 +428,17 @@ function splitWide(piece: Span, width: number): Span[] {
   return out
 }
 
+// White space a row may break at: all but the no-break spaces, which hold
+// the words on either side together.
+const BREAK_SPACE = /([^\S\u00A0\u2007\u202F]+)/
+const ONLY_BREAK_SPACE = /^[^\S\u00A0\u2007\u202F]+$/
+
 /** Wraps spans into rows no wider than `width` cells, breaking at spaces. */
 export function wrapSpans(spans: Span[], width: number): Span[][] {
   const room = Math.max(1, width)
   const pieces = spans.flatMap(span =>
     span.text
-      .split(/(\s+)/)
+      .split(BREAK_SPACE)
       .filter(text => text !== '')
       .map(text => ({ ...span, text })),
   )
@@ -440,13 +446,13 @@ export function wrapSpans(spans: Span[], width: number): Span[][] {
   let row: Span[] = []
   let used = 0
   const push = () => {
-    while (row.length > 0 && /^\s+$/.test(row[row.length - 1]?.text ?? '')) row.pop()
+    while (row.length > 0 && ONLY_BREAK_SPACE.test(row[row.length - 1]?.text ?? '')) row.pop()
     rows.push(merge(row))
     row = []
     used = 0
   }
   for (const piece of pieces) {
-    const isSpace = /^\s+$/.test(piece.text)
+    const isSpace = ONLY_BREAK_SPACE.test(piece.text)
     if (isSpace) {
       if (row.length === 0) continue
       const w = widthOf(piece.text)
@@ -517,15 +523,18 @@ const LRI = '\u2066'
 const PDI = '\u2069'
 
 // Punctuation that opens a Latin word: a slash command (`/rtl`), a flag
-// (`--model`), a file type (`.env`) or a path (`~/notes`, `@scope/pkg`).
-const LATIN_LEAD = /(^|[\s([{\u00ab"'])([/.\-~@#$]+)(?=[A-Za-z])/g
+// (`--model`), a file type (`.env`) or a path (`~/notes`, `@scope/pkg`),
+// also after a Hebrew prefix and its hyphen (`ב-/rtl`) or Arabic's tatweel
+// (`بـ/rtl`).
+export const LATIN_LEAD = /(^|[\s([{\u00ab"']|[\u05D0-\u05EA][-\u05BE]|\u0640)([/.\-~@#$]+)(?=[A-Za-z])/g
 // Stands in for code and links when looking for those words, so punctuation
 // right after them never counts as opening one.
 const HELD_OUT = '\uFFFC'
 
 // Opens a row with RLM and puts each run between two marks of its level's
 // direction, RLM for odd and LRM for even: a renderer that knows only strong
-// characters then has nothing of its own left to resolve.
+// characters then has nothing of its own left to resolve. For Claude Code up
+// to 2.1.347, which honors the marks (`Drawing` 'marks').
 function pinRow(row: Span[]): Span[] {
   const pinned = row.map(span => {
     const mark = (span.level ?? 1) % 2 === 1 ? RLM : LRM
@@ -536,23 +545,87 @@ function pinRow(row: Span[]): Span[] {
   return pinned
 }
 
+const GRAPHEMES = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+/**
+ * Cuts a laid-out row into the pieces Claude Code draws it from, left to
+ * right as the eye meets them.
+ *
+ * Claude Code reorders each Text of a row on its own, its direction taken
+ * from its first strong letter, and mirrors nothing. From 2.1.348 it also
+ * draws every direction mark (RLM, LRM, the isolates) as text, `<U+200F>`,
+ * so no row can be pinned with them (`Drawing` 'pieces'). So the row's
+ * runs are put in visual order here (rule L2 of the Unicode Bidirectional
+ * Algorithm, by grapheme cluster), and each piece holds one style at one
+ * level: a right-to-left piece with a right-to-left letter goes out in its
+ * logical order, for the engine to turn whole; any other piece goes out
+ * already as drawn, since the engine leaves it as it is.
+ */
+export function toPieces(row: Span[]): Span[] {
+  const units: { span: Span; text: string; level: number }[] = []
+  for (const span of row) {
+    for (const { segment } of GRAPHEMES.segment(span.text)) {
+      units.push({ span, text: segment, level: span.level ?? 1 })
+    }
+  }
+  if (units.length === 0) return []
+
+  const levels = units.map(unit => unit.level)
+  const highest = Math.max(...levels)
+  const lowest = Math.min(...levels)
+  const lowestOdd = lowest % 2 === 1 ? lowest : lowest + 1
+  for (let k = highest; k >= lowestOdd; k--) {
+    let i = 0
+    while (i < units.length) {
+      if ((units[i]?.level ?? 0) < k) {
+        i++
+        continue
+      }
+      let j = i
+      while (j < units.length && (units[j]?.level ?? 0) >= k) j++
+      units.splice(i, j - i, ...units.slice(i, j).reverse())
+      i = j
+    }
+  }
+
+  const pieces: Span[] = []
+  let group: typeof units = []
+  const flush = () => {
+    const first = group[0]
+    if (!first) return
+    const visual = group.map(unit => unit.text)
+    const isTurned = first.level % 2 === 1 && hasRtl(visual.join(''))
+    pieces.push({ ...first.span, text: (isTurned ? [...visual].reverse() : visual).join('') })
+    group = []
+  }
+  for (const unit of units) {
+    const last = group[group.length - 1]
+    if (last && !(last.level === unit.level && sameStyle(last.span, unit.span))) flush()
+    group.push(unit)
+  }
+  flush()
+  return pieces
+}
+
 /**
  * Lays out one right-to-left paragraph of styled spans as rows of at most
- * `width` cells, for a renderer that reorders each row by its strong
+ * `width` cells, for a renderer that reorders each Text by its strong
  * characters alone (no embeddings, overrides or isolates) and mirrors
  * nothing, as Claude Code's own does on Windows terminals and VS Code's.
  *
  * Levels come from the full Unicode Bidirectional Algorithm, resolved once
  * for the whole paragraph as a browser does, with code and links isolated
  * left-to-right as a browser isolates `<code>`. Characters at odd levels are
- * drawn mirrored, and every row is pinned to those levels.
+ * drawn mirrored. Every row comes back pinned with marks (`pinRow`), to draw
+ * as one Text, or as pieces in visual order (`toPieces`), to draw as Texts
+ * side by side, as `drawing` says.
  *
  * Punctuation that opens a Latin word in prose (`/rtl`, `--model`, `.env`)
  * is joined to the word: on its own the algorithm gives it the paragraph's
  * direction and draws it on the word's far side (`rtl/`). An LRM before it,
  * there for resolving only, keeps it on the left, where the reader expects it.
  */
-export function layoutRtl(spans: Span[], width: number): Span[][] {
+export function layoutRtl(spans: Span[], width: number, drawing: Drawing = 'pieces'): Span[][] {
   const prepared = prepareSpans(spans)
   const plain = prepared
     .map(span => (span.code || span.href ? HELD_OUT.repeat(span.text.length) : span.text))
@@ -589,7 +662,7 @@ export function layoutRtl(spans: Span[], width: number): Span[][] {
       else runs.push(unit)
     }
   })
-  return wrapSpans(runs, width).map(pinRow)
+  return wrapSpans(runs, width).map(drawing === 'marks' ? pinRow : toPieces)
 }
 
 /** Marker drawn at a list item's right, in the order the eye meets it. */
