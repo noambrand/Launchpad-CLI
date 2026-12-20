@@ -118,33 +118,13 @@ jobs:
           cp source/launchpad-diagnostics.cmd release-assets/
           ls -la release-assets/
 
-      - name: Copy demo video (carry forward from a prior release if absent)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VID="assets/kivun_terminal_Hebrew_2_0_2.mp4"
-          VIDNAME="kivun_terminal_Hebrew_2_0_2.mp4"
-          if [ -f "$VID" ]; then
-            cp "$VID" release-assets/
-          else
-            echo "Demo video not in repo — carrying it forward from a previous release..."
-            TAG="${{ github.ref_name }}"; [ -z "$TAG" ] && TAG="${{ inputs.tag }}"
-            for t in $(gh release list --limit 40 --json tagName --jq '.[].tagName'); do
-              [ "$t" = "$TAG" ] && continue
-              gh release download "$t" -p "$VIDNAME" -D release-assets/ 2>/dev/null && break || true
-            done
-          fi
-          # The "Verify all required assets" step below fails the build if the
-          # video is still missing — a release can never ship without it.
-
       - name: Verify all required assets exist
         run: |
           MISSING=0
           for f in \
             release-assets/ClaudeCode_Launchpad_CLI_Setup.exe \
             release-assets/ClaudeCode_Launchpad_CLI_Setup_mac.pkg \
-            release-assets/launchpad-diagnostics.cmd \
-            release-assets/kivun_terminal_Hebrew_2_0_2.mp4; do
+            release-assets/launchpad-diagnostics.cmd; do
             if [ ! -f "$f" ]; then
               echo "MISSING: $f"
               MISSING=1
@@ -210,7 +190,7 @@ jobs:
           else
             echo "Creating draft release $TAG..."
             gh release create "$TAG" release-assets/* \
-              --title "ClaudeCode Launchpad CLI $TAG" \
+              --title "Launchpad AI CLI $TAG" \
               --notes-file release-notes.md \
               --draft
           fi
