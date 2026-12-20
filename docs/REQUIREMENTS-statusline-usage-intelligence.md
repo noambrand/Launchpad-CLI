@@ -12,7 +12,9 @@ Tests: `source/test/UT_Statusline_UsageIntelligence.js`.
   account percentage, such as `Weekly: 15%`, without placeholder fields. Rates are percentage points of the account-wide
   allowance per hour. Do not show PC estimates or forecasts.
 - SU3. Read account-wide `rate_limits.five_hour` and `rate_limits.seven_day` percentages and reset timestamps from
-  Claude Code's statusline JSON. Keep independent, timestamped histories for each window on disk. Use no network calls.
+  Claude Code's statusline JSON. Keep independent, timestamped histories for each window and each Claude session on
+  disk. This prevents sessions with different cached account snapshots from resetting one another's samples. Use no
+  network calls.
 - SU4. Rates describe the account total across Claude sessions and devices. Do not claim to identify which PC or
   session consumed allowance.
 - SU5. Current rate uses samples in the latest 30 minutes and requires at least three intervals spanning 15 minutes.

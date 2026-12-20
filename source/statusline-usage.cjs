@@ -12,7 +12,7 @@ const MIN_CURRENT_SPAN_SECONDS = 15 * 60;
 const MIN_AVERAGE_COVERAGE_SECONDS = 30 * 60;
 
 function cleanState(history) {
-  if (!history || history.schema !== 3 || !history.windows) return { schema: 3, windows: {} };
+  if (!history || history.schema !== 4 || !history.sessions) return { schema: 4, sessions: {} };
   return history;
 }
 
@@ -72,6 +72,18 @@ function metricsFor(state, now, tolerance) {
 function updateUsageHistory(history, data, now = Math.floor(Date.now() / 1000), tolerance = 0.2) {
   const next = cleanState(history);
   const stats = {};
+  const sessionId = typeof data?.session_id === 'string' ? data.session_id.trim() : '';
+  if (!sessionId) return { history: next, stats };
+
+  for (const [id, session] of Object.entries(next.sessions)) {
+    if (!session || !Number.isFinite(session.lastSeen) || now < session.lastSeen || now - session.lastSeen > 8 * 24 * 60 * 60) {
+      delete next.sessions[id];
+    }
+  }
+  let session = next.sessions[sessionId];
+  if (!session || !session.windows || !Number.isFinite(session.lastSeen)) session = { lastSeen: now, windows: {} };
+  session.lastSeen = now;
+
   for (const [key, windowSeconds] of Object.entries(USAGE_WINDOWS)) {
     const limit = data?.rate_limits?.[key];
     const pctValue = validNumber(limit?.used_percentage);
@@ -79,13 +91,13 @@ function updateUsageHistory(history, data, now = Math.floor(Date.now() / 1000), 
     const pct = Math.max(0, Math.min(100, pctValue));
     const resetValue = validNumber(limit?.resets_at);
     const resetAt = resetValue !== null && resetValue > 0 ? resetValue : null;
-    let state = next.windows[key];
+    let state = session.windows[key];
     const clockRollback = state && Number.isFinite(state.lastTs) && now < state.lastTs;
     const resetChanged = !state || state.resetAt !== resetAt;
     const usageDecrease = state && pct < state.accountPct;
     if (resetChanged || !Number.isFinite(state.lastTs) || clockRollback || usageDecrease) {
       state = blankWindow(resetAt, pct, now);
-      next.windows[key] = state;
+      session.windows[key] = state;
       stats[key] = metricsFor(state, now, tolerance);
       continue;
     }
@@ -112,6 +124,7 @@ function updateUsageHistory(history, data, now = Math.floor(Date.now() / 1000), 
     if (state.observations.length > 1000) state.observations = state.observations.slice(-1000);
     stats[key] = metricsFor(state, now, tolerance);
   }
+  next.sessions[sessionId] = session;
   return { history: next, stats };
 }
 

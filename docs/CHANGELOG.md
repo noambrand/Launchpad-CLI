@@ -6,7 +6,8 @@
 
 The optional detailed view shows total Session and Weekly usage with observed short-term rates, smoothed averages, and
 trends. Per-PC estimates have been removed because Claude Code does not reliably identify which computer consumed the
-shared allowance. Rates include all Claude sessions and devices on the account and do not forecast future usage.
+shared allowance. Each Claude session keeps its own sample history so different cached account snapshots do not reset
+one another's rates. Rates include all Claude sessions and devices on the account and do not forecast future usage.
 
 ## [3.22.0] - 2026-12-18
 
