@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [3.23.2] - 2026-12-22
+
+### Fixed: the detailed usage statusline shows when each limit resets
+
+With **Detailed usage statusline** on, Session and Weekly end with the reset time, as in the simple view:
+`Weekly: 34% | 0.4%/h | 0.3%/h avg | → | resets in 3d11h (Sat Dec 26 03:00)`.
+
 ## [3.23.1] - 2026-12-20
 
 ### Fixed: Hebrew and Arabic replies show no `<U+200F>` codes (Windows)

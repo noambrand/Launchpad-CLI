@@ -76,6 +76,11 @@ function fmtPct(n) { return `${Number(n).toFixed(1).replace(/\.0$/, '')}%`; }
 function consumptionDetails(key) {
   return formatUsageFields(null, usageStats[key]);
 }
+// Detailed mode: the reset time as the window's last field (docs/REQUIREMENTS-statusline-usage-intelligence.md SU12).
+function resetField(epochSec) {
+  const rst = resetLabel(epochSec);
+  return rst ? ` | ${C.d}resets in ${rst}${C.n}` : '';
+}
 
 // ── Rate-limit state file (for the opt-in auto-continue watcher) ──────────
 // The auto-continue.js watcher (spawned by the .bat when AUTO_CONTINUE=true)
@@ -389,7 +394,7 @@ function fieldUsage5h(d) {
   }
   const hasPct = rl.used_percentage !== null && rl.used_percentage !== undefined && Number.isFinite(Number(rl.used_percentage));
   const pct = Math.round(rl.used_percentage || 0);
-  if (ADVANCED_USAGE) return `${C.session}Session${C.n}: ${formatUsageFields(hasPct ? pct : null, usageStats.five_hour)}`;
+  if (ADVANCED_USAGE) return `${C.session}Session${C.n}: ${formatUsageFields(hasPct ? pct : null, usageStats.five_hour)}${resetField(sessionResetAt(d))}`;
   const rst = resetLabel(sessionResetAt(d));
   return `Session ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}`;
 }
@@ -442,7 +447,7 @@ function fieldUsage7d(d) {
   if (!rl) return ADVANCED_USAGE ? `${C.weekly}Weekly${C.n}: ${consumptionDetails('seven_day')}${trialNote(null)}` : `Weekly ${C.d}-- undefined --${C.n}${trialNote(null)}`;
   const hasPct = rl.used_percentage !== null && rl.used_percentage !== undefined && Number.isFinite(Number(rl.used_percentage));
   const pct = Math.round(rl.used_percentage || 0);
-  if (ADVANCED_USAGE) return `${C.weekly}Weekly${C.n}: ${formatUsageFields(hasPct ? pct : null, usageStats.seven_day)}${trialNote(rl.resets_at)}`;
+  if (ADVANCED_USAGE) return `${C.weekly}Weekly${C.n}: ${formatUsageFields(hasPct ? pct : null, usageStats.seven_day)}${resetField(rl.resets_at)}${trialNote(rl.resets_at)}`;
   const rst = resetLabel(rl.resets_at);
   return `Weekly ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${trialNote(rl.resets_at)}`;
 }

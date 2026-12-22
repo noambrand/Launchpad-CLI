@@ -11,6 +11,11 @@ Tests: `source/test/UT_Statusline_UsageIntelligence.js`.
   `Weekly: 11% | 1.8%/h | 0.4%/h avg | →`, with live values. Until history supports a current rate, show only the
   account percentage, such as `Weekly: 15%`, without placeholder fields. Rates are percentage points of the account-wide
   allowance per hour. Do not show PC estimates or forecasts.
+- SU12. Detailed mode keeps the reset time of the simple mode, with the same wording and the PC's local time, as the
+  last field of each window: `Weekly: 34% | 0.4%/h | 0.3%/h avg | → | resets in 3d11h (Sat Dec 26 03:00)`. It shows from
+  the first render, before any rate is known (`Weekly: 34% | resets in 3d11h (Sat Dec 26 03:00)`). The Session reset
+  follows the simple mode's rule and is never later than the weekly one. A window without a reset time, or an unlimited
+  Session, shows no reset field. A trial-end note stays after the reset.
 - SU3. Read account-wide `rate_limits.five_hour` and `rate_limits.seven_day` percentages and reset timestamps from
   Claude Code's statusline JSON. Keep independent, timestamped histories for each window and each Claude session on
   disk. This prevents sessions with different cached account snapshots from resetting one another's samples. Use no
@@ -38,3 +43,4 @@ Tests: `source/test/UT_Statusline_UsageIntelligence.js`.
 Tests cover separate session and weekly totals/rates, normal and intensive consumption, inactivity, trend changes,
 configured tolerance, account usage without local cost/session evidence, resets, downward corrections, clock rollback,
 missing windows, stale and long-gap samples, insufficient history, and migration away from PC-attribution data.
+The reset time in detailed mode (SU12) is tested on the rendered bar in `source/test/UT_Statusline_DetailedReset.js`.
