@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/ClaudeCode Launchpad CLI.jpeg" width="700" alt="تصویر معرفی ClaudeCode Launchpad CLI">
+  <a href="https://github.com/noambrand/Launchpad-CLI/releases/latest"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero/en-dark.png">
+    <img src="assets/hero/en-light.png" width="100%" alt="Launchpad AI: پوشه را انتخاب کنید، Claude Code دست‌به‌کار می‌شود. برای ویندوز و مک، رایگان و متن‌باز.">
+  </picture></a>
 </p>
 
 <p align="center">
