@@ -1,7 +1,8 @@
 <p align="center">
   <a href="https://github.com/noambrand/Launchpad-CLI/releases/latest"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero/en-dark.png">
-    <img src="assets/hero/en-light.png" width="100%" alt="Launchpad AI: pick a folder, Claude Code gets to work. For Windows and Mac, free and open source. On the left, the Launchpad window with a saved profile, the folder and the model picked. On the right, Claude Code at work in that folder, with Launchpad's colors and status line: it read 12 monthly reports and lists who still owes money.">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-phone.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-dark.png">
+    <img src="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-light.png" alt="Launchpad AI: pick a folder, Claude Code gets to work. For Windows and Mac, free and open source. The Launchpad window with a saved profile, the folder and the model picked, and Claude Code at work in that folder, with Launchpad's colors and status line: it read 12 monthly reports and lists who still owes money.">
   </picture></a>
 </p>
 
