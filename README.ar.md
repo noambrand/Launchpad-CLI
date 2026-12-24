@@ -1,7 +1,8 @@
 <p align="center">
   <a href="https://github.com/noambrand/Launchpad-CLI/releases/latest"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero/en-dark.png">
-    <img src="assets/hero/en-light.png" width="100%" alt="Launchpad AI: اختر مجلداً، ويبدأ Claude Code العمل. لنظامي Windows وmacOS، مجاني ومفتوح المصدر.">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-phone.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-dark.png">
+    <img src="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-light.png" alt="Launchpad AI: اختر مجلداً، ويبدأ Claude Code العمل. لنظامي Windows وmacOS، مجاني ومفتوح المصدر.">
   </picture></a>
 </p>
 
