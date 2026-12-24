@@ -12,7 +12,7 @@ ClaudeCode Launchpad CLI is a Claude Code installer for Windows and macOS. It se
 2. Follow the wizard:
    - Enter your name
    - Choose the AI agent: Claude Code (default), Codex by OpenAI, GitHub Copilot or Antigravity by Google (see [Using Codex](#using-codex), [Using GitHub Copilot](#using-github-copilot) and [Using Google Antigravity](#using-google-antigravity))
-   - Choose response language (English or Hebrew)
+   - Choose response language (English, Hebrew, Arabic, Persian, Urdu and 20 more right-to-left languages)
    - Select components (Windows Terminal recommended, Git optional, and **Let Claude hand work to
      Codex** when you have both; see [Claude hands work to Codex](#claude-hands-work-to-codex))
 3. Done! Launch from the desktop shortcut.
