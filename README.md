@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/ClaudeCode Launchpad CLI.jpeg" width="700" alt="ClaudeCode Launchpad CLI">
+  <a href="https://github.com/noambrand/Launchpad-CLI/releases/latest"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero/en-dark.png">
+    <img src="assets/hero/en-light.png" width="100%" alt="Launchpad AI: pick a folder, Claude Code gets to work. For Windows and Mac, free and open source. On the left, the Launchpad window with a saved profile, the folder and the model picked. On the right, Claude Code at work in that folder, with Launchpad's colors and status line: it read 12 monthly reports and lists who still owes money.">
+  </picture></a>
 </p>
 
 <p align="center">
@@ -138,7 +141,7 @@ The right-to-left layout comes from the bundled [rtl-terminal](https://github.co
 ## Here's the picker you'll get
 
 <p align="center">
-  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker (v3.12.0): saved profiles at the top, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, the Model, Mode (Auto, Manual, Plan, Accept edits, Bypass permissions), Effort (Low to Max, Extra high picked) and Conversation (Continue last picked) choices with ? buttons for their explanations, an Advanced options toggle, and the Launch button" width="780">
+  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker: saved profiles at the top beside the Open several and Project history buttons, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, the Model, Mode (Auto, Manual, Plan, Accept edits, Bypass permissions), Effort (Low to Max, Extra high picked) and Conversation (Continue last picked) choices with ? buttons for their explanations, an Advanced options toggle, and the Launch button" width="780">
 </p>
 
 The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), how much Claude may do without asking (**Mode**: Auto, Manual, Plan, Accept edits, or Bypass permissions for one launch) and how hard it thinks (**Effort**: Low, Medium, High, Extra high or Max; it opens on your own level, or on Extra high when you have none), whether to continue the last conversation (picked) or start fresh, under **Advanced options**, pick a stronger model Claude asks for advice at key moments (**Advisor**: None (picked), Opus, or Fable with Fable access; for example Sonnet with an Opus advisor, or Opus with a Fable advisor), tap chips for common options (Respond in Hebrew, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
