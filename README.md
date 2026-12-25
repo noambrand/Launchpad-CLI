@@ -23,7 +23,7 @@
   <a href="#right-to-left-on-windows-hebrew-arabic-persian-and-urdu"><img src="https://img.shields.io/badge/right%20to%20left%20on%20Windows-Hebrew%20%7C%20Arabic%20%7C%20Persian%20%7C%20Urdu-blueviolet" alt="Right to left on Windows: Hebrew, Arabic, Persian, Urdu"></a>
   <a href="https://github.com/noambrand/launchpad-cli/stargazers"><img src="https://img.shields.io/github/stars/noambrand/launchpad-cli?style=flat&color=yellow&cb=lc1" alt="GitHub Stars"></a>
   <img src="https://img.shields.io/github/last-commit/noambrand/launchpad-cli?label=last%20commit&color=brightgreen&cb=lc1" alt="Last Commit">
-  <img src="https://img.shields.io/badge/downloads-2193%2B-blue" alt="Total Downloads">
+  <img src="https://img.shields.io/badge/downloads-2196%2B-blue" alt="Total Downloads">
 
 </p>
 
