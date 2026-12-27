@@ -4,11 +4,13 @@
 
 Unicode True
 
-!define PRODUCT_NAME "ClaudeCode Launchpad CLI"
+; docs\REQUIREMENTS-product-name.md: the name people see, and the one the shortcuts had up to 3.24.1.
+!define PRODUCT_NAME "Launchpad AI"
+!define OLD_PRODUCT_NAME "ClaudeCode Launchpad CLI"
 !define PRODUCT_VERSION "3.24.1"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
-!define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
+!define PRODUCT_DESCRIPTION "Open your projects with Claude Code, Codex, GitHub Copilot or Antigravity"
 !define PRODUCT_SUBTITLE "Automatic installation, light blue terminal, folder shortcuts"
 !define INSTALL_DIR "$LOCALAPPDATA\LaunchpadAI"
 ; v3.8.0: the folder before 3.8.0. An upgrade copies the user's settings from it, then removes it.
@@ -28,6 +30,19 @@ Unicode True
 !include "TextFunc.nsh"
 
 
+; PN3: gives a shortcut (or the Start menu folder) of an earlier version its new name. When the new one is there already, the
+; old one goes, so one remains.
+!macro RENAME_OLD OLD NEW
+  ${If} ${FileExists} "${OLD}"
+    ${If} ${FileExists} "${NEW}"
+      Delete "${OLD}"
+      RMDir /r "${OLD}"
+    ${Else}
+      Rename "${OLD}" "${NEW}"
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 ; Per-user install — no admin needed. Everything lands under
 ; %LOCALAPPDATA%\LaunchpadAI, HKCU registry, and the user's desktop.
 ; Previous releases requested admin and wrote to HKLM/HKCR; that broke
@@ -46,7 +61,7 @@ VIProductVersion "3.24.1.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
-VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
+VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Setup"
 VIAddVersionKey "FileVersion" "3.24.1.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
@@ -742,13 +757,18 @@ Section "!Core Components (Required)" SecCore
   ; Write uninstaller
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  ; Create Start Menu shortcuts
+  ; --- Shortcuts (docs\REQUIREMENTS-product-name.md, PN3, PN4) ---
+  ; The old names are renamed first, so a desktop icon keeps its place; then each is written anew.
+  !insertmacro RENAME_OLD "$DESKTOP\${OLD_PRODUCT_NAME}.lnk" "$DESKTOP\${PRODUCT_NAME}.lnk"
+  !insertmacro RENAME_OLD "$SENDTO\${OLD_PRODUCT_NAME}.lnk" "$SENDTO\${PRODUCT_NAME}.lnk"
+  !insertmacro RENAME_OLD "$SMPROGRAMS\${OLD_PRODUCT_NAME}" "$SMPROGRAMS\${PRODUCT_NAME}"
+  !insertmacro RENAME_OLD "$SMPROGRAMS\${PRODUCT_NAME}\${OLD_PRODUCT_NAME}.lnk" "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk"
   CreateDirectory "$SMPROGRAMS\${PRODUCT_NAME}"
   CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\${PRODUCT_NAME}.lnk" "$INSTDIR\LaunchpadPicker.exe" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "${PRODUCT_DESCRIPTION}"
   CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Configuration.lnk" "notepad.exe" "$INSTDIR\config.txt" "" 0 SW_SHOWNORMAL "" "Configure language settings"
   CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Diagnostics.lnk" "$INSTDIR\launchpad-diagnostics.cmd" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Create a diagnostic report to email if something isn't working"
   ; v3.0.1: the Windows Terminal icon fixer, now the signed exe with a page arg.
-  CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Fix Windows Terminal Icon.lnk" "$INSTDIR\LaunchpadPicker.exe" "fix-wt-icon.html" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Repair the Windows Terminal taskbar icon for ClaudeCode Launchpad"
+  CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Fix Windows Terminal Icon.lnk" "$INSTDIR\LaunchpadPicker.exe" "fix-wt-icon.html" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Repair the Windows Terminal taskbar icon for ${PRODUCT_NAME}"
   CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}\Uninstall.lnk" "$INSTDIR\Uninstall.exe" "" "" 0 SW_SHOWNORMAL "" "Uninstall ${PRODUCT_NAME}"
 
   ; Clean up THIS product's own old-name ("Kivun") ARP entry + legacy
@@ -783,7 +803,7 @@ Section "!Core Components (Required)" SecCore
   SetRegView default
 
   ; Create Desktop shortcut
-  CreateShortCut "$DESKTOP\ClaudeCode Launchpad CLI.lnk" "$INSTDIR\LaunchpadPicker.exe" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "${PRODUCT_DESCRIPTION}"
+  CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\LaunchpadPicker.exe" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "${PRODUCT_DESCRIPTION}"
 
   ; v3.0.2: repair a stale TASKBAR PIN from a pre-v3.0.0 build. A user who pinned
   ; the old build has a pin whose target is:
@@ -797,14 +817,16 @@ Section "!Core Components (Required)" SecCore
   ; to %APPDATA%\Microsoft\Internet Explorer\Quick Launch for the current user.
   ; NOTE: Explorer may cache the old target until the next sign-in; a fresh click
   ; after re-login (or an unpin + re-pin from the Start menu) always uses the fix.
-  StrCpy $0 "$QUICKLAUNCH\User Pinned\TaskBar\${PRODUCT_NAME}.lnk"
+  ; A pin made up to 3.24.1 keeps its old name: Windows gives a program no way to rename a pin (PN4).
+  StrCpy $0 "$QUICKLAUNCH\User Pinned\TaskBar\${OLD_PRODUCT_NAME}.lnk"
   ${If} ${FileExists} "$0"
     CreateShortCut "$0" "$INSTDIR\LaunchpadPicker.exe" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "${PRODUCT_DESCRIPTION}"
     DetailPrint "Repointed taskbar pin to LaunchpadPicker.exe (was the retired folder-picker launcher)"
   ${EndIf}
 
   ; Create SendTo shortcut
-  CreateShortCut "$SENDTO\ClaudeCode Launchpad CLI.lnk" "$INSTDIR\claudecode-launchpad.bat" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Open with ClaudeCode Launchpad CLI"
+  CreateShortCut "$SENDTO\${PRODUCT_NAME}.lnk" "$INSTDIR\claudecode-launchpad.bat" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Open with ${PRODUCT_NAME}"
+  ; --- end of the shortcuts ---
 
   ; Write registry for Add/Remove Programs
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCodeLaunchpad" "DisplayName" "${PRODUCT_NAME}"
@@ -1038,7 +1060,7 @@ Section "-Use Claude Code" SecAgentClaude
       nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-codex.js" set-agent claude'
       Pop $0
       ${If} $0 S!= "0"
-        MessageBox MB_OK|MB_ICONEXCLAMATION "Launchpad couldn't switch back to Claude Code because its settings file is in use.$\n$\nClose the ClaudeCode Launchpad CLI window, then run this installer again." /SD IDOK
+        MessageBox MB_OK|MB_ICONEXCLAMATION "Launchpad couldn't switch back to Claude Code because its settings file is in use.$\n$\nClose the ${PRODUCT_NAME} window, then run this installer again." /SD IDOK
       ${EndIf}
     ${EndIf}
   ${EndIf}
@@ -1366,7 +1388,7 @@ Section "Install Windows Terminal (Recommended)" SecWindowsTerminal
   DetailPrint "install.cmd /wt exit code: $0"
 
   ${If} $0 == 4
-    MessageBox MB_OK "Could not install Windows Terminal automatically.$\n$\nPlease install it from the Microsoft Store:$\nSearch for 'Windows Terminal'$\n$\nClaudeCode Launchpad CLI will fall back to cmd.exe until Windows Terminal is installed."
+    MessageBox MB_OK "Could not install Windows Terminal automatically.$\n$\nPlease install it from the Microsoft Store:$\nSearch for 'Windows Terminal'$\n$\n${PRODUCT_NAME} will fall back to cmd.exe until Windows Terminal is installed."
   ${EndIf}
 SectionEnd
 
@@ -1637,7 +1659,7 @@ FunctionEnd
 Function CreateDesktopShortcut
   ; Do NOT delete "$DESKTOP\Kivun Terminal.lnk" — that belongs to the
   ; separate WSL Kivun Terminal product. Only create our own shortcut.
-  CreateShortCut "$DESKTOP\ClaudeCode Launchpad CLI.lnk" "$INSTDIR\LaunchpadPicker.exe" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "${PRODUCT_DESCRIPTION}"
+  CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\LaunchpadPicker.exe" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "${PRODUCT_DESCRIPTION}"
 FunctionEnd
 
 ; Uninstaller
@@ -1740,14 +1762,17 @@ Section "Uninstall"
 
   ; Remove Start Menu shortcuts
   RMDir /r "$SMPROGRAMS\${PRODUCT_NAME}"
+  RMDir /r "$SMPROGRAMS\${OLD_PRODUCT_NAME}"
 
   ; Remove Desktop shortcut. Only this product's own shortcut — NOT
   ; "Kivun Terminal.lnk", which belongs to the separate WSL Kivun Terminal
   ; product and must survive uninstalling this one.
-  Delete "$DESKTOP\ClaudeCode Launchpad CLI.lnk"
+  Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
+  Delete "$DESKTOP\${OLD_PRODUCT_NAME}.lnk"
 
   ; Remove SendTo shortcut (this product only)
-  Delete "$SENDTO\ClaudeCode Launchpad CLI.lnk"
+  Delete "$SENDTO\${PRODUCT_NAME}.lnk"
+  Delete "$SENDTO\${OLD_PRODUCT_NAME}.lnk"
 
   ; Remove this product's own old-name ("Kivun") ARP entry + legacy WT
   ; fragment. Do NOT delete "KivunTerminal" / "Kivun Terminal" entries —

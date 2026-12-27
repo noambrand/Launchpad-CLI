@@ -37,10 +37,10 @@ const THREE = fs3 => JSON.stringify({ projects: [
   { folder: fs3[2], name: 'gamma', last: Date.now() - 40 * 86400 * 1000, openNow: false },
 ] });
 
-test('UT_ProjectHistory_Picker_Button (PH1): the profile bar has a Project history button beside Open several', () => {
-  assert.match(HTA, /<button[^>]*id="history-btn"[^>]*onclick="toggleHistory\(\)"[^>]*>Project history<\/button>/);
-  const bar = HTA.slice(HTA.indexOf('<div class="profile-bar">'), HTA.indexOf('<div id="agent-row"'));
-  assert.ok(bar.indexOf('id="history-btn"') > 0 && bar.indexOf('id="multi-btn"') > 0, 'both in the profile bar');
+test('UT_ProjectHistory_Picker_Button (PH1): Recent folders stands beside the path box and Browse', () => {
+  assert.match(HTA, /<button[^>]*id="history-btn"[^>]*onclick="toggleHistory\(\)"[^>]*>Recent folders<\/button>/);
+  const row = HTA.slice(HTA.indexOf('<div class="path-row">'), HTA.indexOf('<div id="history-panel"'));
+  assert.ok(row.indexOf('id="path"') > 0 && row.indexOf('browseFolder()') > 0 && row.indexOf('id="history-btn"') > 0, 'all in the path row, the list right under it');
   assert.match(HTA, /<div id="history-panel"[^>]*style="display:none"/, 'the list is hidden until asked for');
 });
 

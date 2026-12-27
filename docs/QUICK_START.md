@@ -1,8 +1,8 @@
-# ClaudeCode Launchpad CLI - Quick Start Guide
+# Launchpad AI - Quick Start Guide
 
-## What is ClaudeCode Launchpad CLI?
+## What is Launchpad AI?
 
-ClaudeCode Launchpad CLI is a Claude Code installer for Windows and macOS. It sets up Node.js, Claude Code, and a preconfigured terminal environment.
+Launchpad AI opens your projects with the AI you choose: Claude Code, Codex, GitHub Copilot or Antigravity on Windows, Claude Code on macOS. Its installer sets up the AI, Node.js and a ready-made terminal.
 
 ## Installation
 
@@ -35,30 +35,30 @@ On first launch, Claude Code will ask for your account details or Anthropic API 
 
 **If something goes wrong:** Check the install log at `/Library/Logs/ClaudeCodeLaunchpad/install.log`.
 
-## Using ClaudeCode Launchpad CLI
+## Using Launchpad AI
 
 ### Recommended: Pin it to your taskbar (Windows)
 
 Pin it once so you get a one-click blue Claude icon and never have to look for the shortcut on your desktop:
 
-1. Click **Start** and type: `ClaudeCode Launchpad CLI`
+1. Click **Start** and type: `Launchpad AI`
 2. Right-click the result and choose **Pin to taskbar**
    - On Windows 11 you may need to click **More → Pin to taskbar**, or choose **Open file location** and then drag the icon onto the taskbar.
 3. Click the pinned blue icon any time to launch.
 
 ### Method 1: The icon (desktop or taskbar) - opens the folder picker
 
-Click the **ClaudeCode Launchpad CLI** icon. The folder picker opens:
+Click the **Launchpad AI** icon. The window asks three things:
 
-1. Pick the folder Claude should work in (browse the tree, or type/paste a path)
-2. Right under the folder, choose the model (Opus / Sonnet / Haiku), the **Mode**, the **Effort** and the conversation. **Mode**: **Auto** (picked) lets Claude work on its own while Claude Code's safety check asks you about risky steps; **Manual** asks before each action; **Plan** changes nothing until you approve a plan; **Accept edits** edits files without asking; **Bypass permissions** asks nothing, for that one launch. Shift+Tab inside Claude switches the mode later. **Effort** is how hard Claude thinks before answering: Low is the fastest, Max the most thorough; it opens on your own level (the one you last picked here, or saved in Claude Code with `/effort`), or on **Extra high** when you have none, and higher levels use more of your usage limit. **Conversation**: **Continue last** is picked (a folder with no earlier conversation starts fresh by itself); Start fresh and Pick from history are one click. A **?** next to a row or section shows its explanation. A saved profile keeps its own folder: to change it, type or browse the new folder and click **Save folder** next to the path box. Optionally open **Advanced options** to pick an **Advisor**, a second, stronger model Claude asks for advice before it settles on an approach, when an error comes back and before it says it is done (**None** is picked; **Opus** or **Fable**, which needs Fable access, use more of your plan; Sonnet with an Opus advisor suits routine work, Opus with a Fable advisor hard work), to tap option chips (Respond in Hebrew, Read-only, ...), or add startup commands
-3. Click **Launch** - Claude Code opens in that folder with your choices applied
+1. **Choose your project folder:** click **Browse...**, or type or paste a path
+2. **Choose the AI** (when more than one is on your PC), then how it works: the model (Opus / Sonnet / Haiku), the **Mode**, the **Effort** and the conversation. **Mode**: **Auto** (picked) lets Claude work on its own while Claude Code's safety check asks you about risky steps; **Manual** asks before each action; **Plan** changes nothing until you approve a plan; **Accept edits** edits files without asking; **Bypass permissions** asks nothing, for that one launch. Shift+Tab inside Claude switches the mode later. **Effort** is how hard Claude thinks before answering: Low is the fastest, Max the most thorough; it opens on your own level (the one you last picked here, or saved in Claude Code with `/effort`), or on **Extra high** when you have none, and higher levels use more of your usage limit. **Conversation**: **Continue last** is picked (a folder with no earlier conversation starts fresh by itself); Start fresh and Pick from history are one click. A **?** next to a row or section shows its explanation. A saved project keeps its own folder: to change it, type or browse the new folder and click **Save folder** next to the path box. Optionally open **Advanced options** to pick an **Advisor**, a second, stronger model Claude asks for advice before it settles on an approach, when an error comes back and before it says it is done (**None** is picked; **Opus** or **Fable**, which needs Fable access, use more of your plan; Sonnet with an Opus advisor suits routine work, Opus with a Fable advisor hard work), to tap option chips (Respond in Hebrew, Read-only, ...), or add startup commands
+3. Click **Launch Claude Code** - it opens in that folder with your choices applied
 
-Tip: save a folder + options combo as a **named profile** using the chip row at the top of the picker, then switch between projects in one click.
+Tip: click **Save as a project...** beside Launch and give it a name. From then on it stands at the top of the window, and one click brings back its folder, its AI and all the choices.
 
-**Several projects at once:** click **Open several...** next to the profiles, tick the ones you want, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, exactly as it opens alone. When Claude waits for you in a tab you aren't looking at, that tab shows a bell and the taskbar button flashes (no sound; untick **Mark the tab that needs me** under Advanced options → Sound alerts to turn it off).
+**Several projects at once:** click **Open several...** next to the saved projects, tick the ones you want, and click **Launch N projects**. Each opens in its own tab of the one Launchpad window, exactly as it opens alone. When Claude waits for you in a tab you aren't looking at, that tab shows a bell and the taskbar button flashes (no sound; untick **Mark the tab that needs me** under Advanced options → Sound alerts to turn it off).
 
-**Project history:** click **Project history** next to the profiles to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
+**Recent folders:** click **Recent folders** beside the path box to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
 
 **Read a whole conversation:** pick the folder, then click **Read the last one as a page** next to the conversation choices (Start fresh, Continue last, Pick from history). The folder's latest Claude Code conversation opens as a page in your browser, where Hebrew and Arabic read right to left and copy in the right order. The page is a file on your computer; nothing is sent anywhere.
 
@@ -75,7 +75,7 @@ Tip: save a folder + options combo as a **named profile** using the chip row at 
 ### Method 3: Right-click - Send To
 
 1. Right-click any file or folder in Windows Explorer
-2. **Send To - ClaudeCode Launchpad CLI**
+2. **Send To - Launchpad AI**
 3. The agent chosen in the installer opens in that folder
 
 ## Using Codex
@@ -114,8 +114,8 @@ or newer. A Claude Code already on your PC stays.
 - With a response language set, Codex shows "1 warning" in the corner. It is expected and harmless.
 - No idle reminder sound and no auto-continue after the usage limit resets.
 
-**Both agents on one PC:** the picker shows a Claude Code / Codex choice, and each profile
-keeps its own. Within a profile, each agent keeps its own options and environment variables, so
+**Both agents on one PC:** the picker shows a Claude Code / Codex choice, and each saved project
+keeps its own. Within a project, each agent keeps its own options and environment variables, so
 an API key typed for one never reaches the other. Right-clicking a folder offers one entry for
 each agent. Send To starts the agent you chose in the installer; run the installer again to
 change it.
@@ -216,10 +216,10 @@ off. It stays off in new sessions and new folders.
   the box empty to let Antigravity decide, or type a model name.
 - The response language is added to the new conversation by a small plugin of Launchpad's own. If the
   folder has its own `AGENTS.md`, the first reply may still come in English. A conversation keeps its
-  first language: changing the language in a profile only affects new conversations. A session you start
+  first language: changing the language in a saved project only affects new conversations. A session you start
   by hand gets no language line.
 - Launchpad refuses `--dangerously-skip-permissions`, `--mode auto`, `--settings`, `--remote-control` and
-  `--remote-agent` in a profile. `--mode plan` and the like are fine.
+  `--remote-agent` in a saved project. `--mode plan` and the like are fine.
 - No idle reminder sound and no auto-continue after the usage limit resets.
 
 **PowerShell:** Antigravity's shell is the PowerShell built into Windows. Windows normally blocks scripts
@@ -314,7 +314,7 @@ Most of these can also be set per-launch in the folder picker's **Advanced optio
 
 ## Status Bar
 
-ClaudeCode Launchpad CLI adds a two-line status bar at the bottom of Claude Code. Claude Code redraws it after each reply:
+Launchpad AI adds a two-line status bar at the bottom of Claude Code. Claude Code redraws it after each reply:
 
 ```
 my-project | Opus 5.5 | effort:high | Context ██░░░░░░░░ 23% | duration:12m | C:\Users\me\my-project
@@ -348,14 +348,14 @@ Key files:
 - `LaunchpadPicker.exe` - The signed folder picker (this is what the desktop / Start-menu / taskbar shortcut opens)
 - `claudecode-launchpad.bat` - Main launcher (opens Claude Code in a folder)
 - `config.txt` - Your configuration
-- `profiles.json` - Your profiles; their environment variables (an API key, for example) are stored encrypted for your Windows account
+- `profiles.json` - Your saved projects; their environment variables (an API key, for example) are stored encrypted for your Windows account
 - `post-install.bat` - Re-runs Claude Code installation if needed
 
 ## Troubleshooting
 
 ### Something not working? Send a 1-click diagnostic report
 
-Run **Diagnostics** (Start Menu → ClaudeCode Launchpad CLI → Diagnostics), or — if the
+Run **Diagnostics** (Start Menu → Launchpad AI → Diagnostics), or — if the
 install failed and you have no shortcut — download **`launchpad-diagnostics.cmd`** from the
 [latest release](https://github.com/noambrand/launchpad-cli/releases/latest) and double-click it.
 It saves **`Launchpad-Report.txt`** to your Desktop and opens it in Notepad. No admin, no
@@ -364,7 +364,7 @@ PowerShell, nothing is sent automatically. **Email it to launchpad@excel-armor.c
 
 ### Windows Terminal not installed
 
-ClaudeCode Launchpad CLI falls back to cmd.exe with a light blue color scheme. For the best experience, install Windows Terminal from the Microsoft Store.
+Launchpad AI falls back to cmd.exe with a light blue color scheme. For the best experience, install Windows Terminal from the Microsoft Store.
 
 ### Node.js not found
 
@@ -372,4 +372,4 @@ Download and install from https://nodejs.org/
 
 ## Uninstalling
 
-Start Menu - ClaudeCode Launchpad CLI - Uninstall
+Start Menu - Launchpad AI - Uninstall

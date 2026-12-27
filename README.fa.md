@@ -163,7 +163,7 @@ RESPONSE_LANGUAGE=persian
 <ol dir="rtl" align="right">
 <li>فایل <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><code dir="ltr">ClaudeCode_Launchpad_CLI_Setup.exe</code></a> را دانلود کنید.</li>
 <li>فایل را اجرا کنید. به دسترسی مدیر نیازی نیست. نصب‌کننده نام شما، دستیار هوش مصنوعی و زبان پاسخ را می‌پرسد (برای فارسی، <b>Persian</b> را انتخاب کنید) و برنامه‌هایی را که از قبل نصب شده‌اند خودش تشخیص می‌دهد.</li>
-<li>روی میان‌بر <b>ClaudeCode Launchpad CLI</b> در دسکتاپ دوبار کلیک کنید.</li>
+<li>روی میان‌بر <b>Launchpad AI</b> در دسکتاپ دوبار کلیک کنید.</li>
 <li>یک پوشه انتخاب کنید و بنویسید چه کاری می‌خواهید.</li>
 </ol>
 
@@ -198,14 +198,14 @@ RESPONSE_LANGUAGE=persian
 ## پنجرهٔ انتخاب پوشه (ویندوز)
 
 <p align="center">
-  <img src="assets/picker.png" width="780" alt="پنجرهٔ انتخاب پوشه در Launchpad: پروفایل‌های ذخیره‌شده در بالا، انتخاب بین چهار دستیار هوش مصنوعی، کادر مسیر پوشه، دکمهٔ درخت پوشه‌ها، ردیف‌های Model و Mode و Effort و Conversation، گزینه‌های پیشرفته و دکمهٔ شروع">
+  <img src="assets/picker.png" width="780" alt="پنجرهٔ Launchpad AI: انتخاب پوشهٔ پروژه، انتخاب بین چهار دستیار هوش مصنوعی، ردیف‌های Model و Mode و Effort و Conversation، گزینه‌های پیشرفته و دکمهٔ شروع">
 </p>
 
-میان‌بر دسکتاپ این پنجره را باز می‌کند. پوشه را از درخت پوشه‌ها انتخاب کنید یا مسیرش را بچسبانید، و دکمهٔ آبی **Launch ClaudeCode CLI** را بزنید. بقیهٔ ردیف‌ها از قبل انتخاب شده‌اند و هر وقت خواستید تغییرشان می‌دهید:
+میان‌بر دسکتاپ این پنجره را باز می‌کند. پوشه را با دکمهٔ **Browse...** انتخاب کنید یا مسیرش را بچسبانید، و دکمهٔ آبی **Launch Claude Code** را بزنید. بقیهٔ ردیف‌ها از قبل انتخاب شده‌اند و هر وقت خواستید تغییرشان می‌دهید:
 
 <ul dir="rtl" align="right">
-<li><b>Profile</b> (پروفایل): با یک کلیک، پوشه و مدل و تنظیمات یک پروژه را برمی‌گرداند. دکمهٔ <b dir="ltr">+ New</b> انتخاب‌های فعلی را در یک پروفایل ذخیره می‌کند.</li>
-<li><b>Agent</b> (دستیار): وقتی بیش از یک دستیار نصب باشد، انتخاب می‌کنید کدام‌یک باز شود.</li>
+<li><b>Saved projects</b> (پروژه‌های ذخیره‌شده): دکمهٔ <b dir="ltr">Save as a project...</b> پوشه، دستیار و همهٔ انتخاب‌ها را با نامی که می‌گذارید ذخیره می‌کند. دفعهٔ بعد با یک کلیک در بالای پنجره همه برمی‌گردند.</li>
+<li><b>Choose the AI</b> (دستیار): وقتی بیش از یک دستیار نصب باشد، انتخاب می‌کنید کدام‌یک باز شود.</li>
 <li><b>Model</b> (مدل): Opus، Sonnet یا Haiku.</li>
 <li><b>Mode</b> (Claude تا کجا بدون پرسیدن جلو برود):
 <ul dir="rtl" align="right">
@@ -229,8 +229,8 @@ RESPONSE_LANGUAGE=persian
 ## چند پروژه با هم (ویندوز)
 
 <ul dir="rtl" align="right">
-<li><b>باز کردن چند پروژه با یک کلیک.</b> روی <b dir="ltr">Open several...</b> بزنید، پروفایل‌ها را تیک بزنید و <b>Launch N profiles</b> را بزنید (به‌جای N تعداد پروفایل‌ها نوشته می‌شود). هر پروژه در تب خودش باز می‌شود، همه در یک پنجره.</li>
-<li><b>سابقهٔ پروژه‌ها.</b> دکمهٔ <b>Project history</b> پوشه‌هایی را که با Claude Code در آن‌ها کار کرده‌اید نشان می‌دهد، آخرین‌ها بالاتر. هر کدام را که می‌خواهید تیک بزنید و <b>Open N projects</b> را بزنید تا هر پروژه در آخرین گفت‌وگویش باز شود.</li>
+<li><b>باز کردن چند پروژه با یک کلیک.</b> روی <b dir="ltr">Open several...</b> بزنید، پروژه‌ها را تیک بزنید و <b>Launch N projects</b> را بزنید (به‌جای N تعداد پروژه‌ها نوشته می‌شود). هر پروژه در تب خودش باز می‌شود، همه در یک پنجره.</li>
+<li><b>پوشه‌های اخیر.</b> دکمهٔ <b>Recent folders</b> پوشه‌هایی را که با Claude Code در آن‌ها کار کرده‌اید نشان می‌دهد، آخرین‌ها بالاتر. هر کدام را که می‌خواهید تیک بزنید و <b>Open N projects</b> را بزنید تا هر پروژه در آخرین گفت‌وگویش باز شود.</li>
 <li><b>تبی که منتظر شماست پیداست.</b> زنگوله‌ای روی آن ظاهر می‌شود و وقتی پنجره پشت پنجره‌های دیگر است، دکمه‌اش در نوار وظیفه چشمک می‌زند.</li>
 <li><b>نوبت هر تب معلوم است.</b> تب‌هایی که منتظر شما هستند ساعت شروع انتظار و شمارهٔ نوبتشان را نشان می‌دهند، مثل <code dir="ltr">13:05 (1) reports</code>. شمارهٔ 1 از همه بیشتر منتظر مانده است.</li>
 <li><b>پوشه‌ای که جابه‌جا شده پیدا می‌شود.</b> دکمهٔ <b>Find it</b> دنبال پوشه می‌گردد و جای آن را ذخیره می‌کند. گفت‌وگوهای آن پروژه هم همراهش می‌آیند.</li>
@@ -312,7 +312,7 @@ Max | Session ███░░░░░░░ 31% resets in 2h10m (Wed Dec 2 03:0
 ## کمک و تماس
 
 <ul dir="rtl" align="right">
-<li><b>ویندوز:</b> در منوی Start، پوشهٔ <b>ClaudeCode Launchpad CLI</b> را باز کنید و <b>Diagnostics</b> را بزنید. گزارشی به نام <code dir="ltr">Launchpad-Report.txt</code> روی دسکتاپ ذخیره و باز می‌شود. چیزی خودبه‌خود فرستاده نمی‌شود.</li>
+<li><b>ویندوز:</b> در منوی Start، پوشهٔ <b>Launchpad AI</b> را باز کنید و <b>Diagnostics</b> را بزنید. گزارشی به نام <code dir="ltr">Launchpad-Report.txt</code> روی دسکتاپ ذخیره و باز می‌شود. چیزی خودبه‌خود فرستاده نمی‌شود.</li>
 <li><b>اگر نصب ویندوز کامل نشد:</b> فایل <code dir="ltr">launchpad-diagnostics.cmd</code> را از <a href="https://github.com/noambrand/launchpad-cli/releases/latest">صفحهٔ آخرین نسخه</a> دانلود کنید و روی آن دوبار کلیک کنید. همان گزارش ساخته می‌شود.</li>
 <li><b>در مک:</b> گزارش نصب در <code dir="ltr">/Library/Logs/ClaudeCodeLaunchpad/install.log</code> است.</li>
 <li>گزارش را به <a href="mailto:launchpad@excel-armor.com">launchpad@excel-armor.com</a> بفرستید یا در <a href="https://github.com/noambrand/launchpad-cli/issues">بخش Issues در گیت‌هاب</a> پیوست کنید.</li>

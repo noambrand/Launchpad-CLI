@@ -12,8 +12,8 @@ its own tab of the one Launchpad window, each exactly as it opens alone.
 ## Invariants
 
 - ML1. The profile bar has an "Open several..." button. It turns the profile chips into ticks (a ticked chip shows
-  ☑, an unticked one ☐) and the Launch button reads "Launch N profiles" for N ticked. Clicking "Back to one
-  profile" leaves this mode and shows the picker as before. In this mode a chip click ticks or unticks; it does not
+  ☑, an unticked one ☐) and the Launch button reads "Launch N projects" for N ticked. Clicking "Back to one
+  project" leaves this mode and shows the picker as before. In this mode a chip click ticks or unticks; it does not
   switch the shown profile.
 - ML2. Each ticked profile opens in its own tab of the Launchpad window, in the order of the chips, with exactly
   what launching it alone gives: its agent, folder, model, conversation choice, flags, startup text and
@@ -21,7 +21,7 @@ its own tab of the one Launchpad window, each exactly as it opens alone.
   profiles through their own launch folders, as today.
 - ML3. Everything is checked before anything opens: a profile with no folder, a folder that does not exist, an
   agent that is not installed, or the same folder in two ticked profiles. The error names the profile(s) and
-  nothing opens. No tick is an error too ("Tick the profiles to open").
+  nothing opens. No tick is an error too ("Tick the projects to open").
 - ML4. Claude Code profiles open one at a time: the next one starts only after the launcher has taken the previous
   one's hand-off files (the one-time flags file is gone), its startup text has been typed (the startup file is
   gone), and 1.5 seconds more have passed. If that takes more than 30 seconds for one profile, the picker stops,

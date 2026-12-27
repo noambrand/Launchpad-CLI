@@ -13,8 +13,8 @@ for good. A project's folder is the person's decision: it changes only when they
 
 ## Invariants
 
-- PF1. A named profile's saved folder changes only through the "Save folder" button (PF2) or "+ New" (PF6). Launching,
-  switching profiles, changing the agent, "Open several", Browse Folder Tree and typing in the path box never change it.
+- PF1. A named profile's saved folder changes only through the "Save folder" button (PF2) or "Save as a project..." (PF6). Launching,
+  switching profiles, changing the agent, "Open several", Browse... and typing in the path box never change it.
 - PF2. While the path box differs from the active named profile's saved folder, a **Save folder** button
   (`save-folder-btn`) shows right after the path box; clicking it saves the path box into that profile's folder, and only
   the folder, writes `profiles.json` and hides the button. With the two equal it is hidden. The comparison ignores
@@ -25,7 +25,7 @@ for good. A project's folder is the person's decision: it changes only when they
   dropped.
 - PF5. The Default profile keeps the folder of its last launch, as before: it is the everyday profile, not a project.
   The Save folder button never shows for it.
-- PF6. "+ New" saves the folder in the path box into the new profile, with the rest of the window (that is a save).
+- PF6. "Save as a project..." saves the folder in the path box into the new profile, with the rest of the window (that is a save).
 - PF7. Every other part of a profile (model, mode, effort, quick options and Custom text, startup commands, environment
   variables, agent settings) is kept on launch exactly as before.
 

@@ -136,7 +136,7 @@
 <ol dir="rtl" align="right">
 <li>تنزيل الملف <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><code dir="ltr">ClaudeCode_Launchpad_CLI_Setup.exe</code></a>.</li>
 <li>تشغيل الملف، من دون صلاحيات المسؤول. يسأل برنامج التثبيت عن اسمك، وعن الوكيل المطلوب، وعن لغة الردود (للعربية: <strong>Arabic</strong>)، ويتعرّف على البرامج المثبّتة مسبقاً.</li>
-<li>النقر المزدوج على الاختصار <strong>ClaudeCode Launchpad CLI</strong> على سطح المكتب.</li>
+<li>النقر المزدوج على الاختصار <strong>Launchpad AI</strong> على سطح المكتب.</li>
 <li>اختيار مجلد، ثم كتابة المطلوب بلغتك.</li>
 </ol>
 
@@ -174,15 +174,15 @@
 ## نافذة الاختيار على Windows <a id="picker"></a>
 
 <p align="center">
-  <img src="assets/picker.png" width="780" alt="نافذة الاختيار في ClaudeCode Launchpad CLI، بالإنجليزية: ملفات التعريف المحفوظة في الأعلى، ثم اختيار الوكيل من بين Claude Code وCodex وCopilot وAntigravity، ثم مربع مسار المجلد وزر تصفح المجلدات، ثم النموذج والوضع والجهد والمحادثة، ثم الخيارات المتقدمة وزر التشغيل">
+  <img src="assets/picker.png" width="780" alt="نافذة Launchpad AI، بالإنجليزية: اختيار مجلد المشروع، ثم اختيار الوكيل من بين Claude Code وCodex وCopilot وAntigravity، ثم النموذج والوضع والجهد والمحادثة، ثم الخيارات المتقدمة وزر التشغيل">
 </p>
 
 يفتح الاختصار على سطح المكتب هذه النافذة، وفيها:
 
 <ul dir="rtl" align="right">
-<li><strong>المجلد:</strong> كتابة المسار أو لصقه، أو اختيار المجلد بالزر <strong dir="ltr">Browse Folder Tree...</strong> (تصفّح المجلدات).</li>
-<li><strong>ملفات التعريف:</strong> في أعلى النافذة، تعيد نقرة واحدة مجلد المشروع ونموذجه وإعداداته. ويحفظ الزر <strong dir="ltr">+ New</strong> (إضافة) الاختيارات الحالية في ملف تعريف.</li>
-<li><strong>الوكيل (Agent):</strong> يظهر هذا السطر عند تثبيت أكثر من وكيل واحد.</li>
+<li><strong>المجلد:</strong> كتابة المسار أو لصقه، أو اختيار المجلد بالزر <strong dir="ltr">Browse...</strong> (تصفّح).</li>
+<li><strong>المشاريع المحفوظة (Saved projects):</strong> يحفظ الزر <strong dir="ltr">Save as a project...</strong> (حفظ كمشروع) المجلد والوكيل وكل الاختيارات باسم تختاره، ثم تعيدها كلها نقرة واحدة في أعلى النافذة.</li>
+<li><strong>الوكيل:</strong> الاختيار بين الوكلاء المثبّتين على الجهاز.</li>
 <li><strong>النموذج (Model):</strong> Opus أو Sonnet أو Haiku، أو <strong>Let Claude decide</strong> (يقرر Claude).</li>
 <li><strong>الوضع (Mode):</strong> مقدار ما يفعله Claude من دون سؤالك، كما في الجدول أدناه.</li>
 <li><strong>الجهد (Effort):</strong> مقدار تفكير Claude قبل الردّ، من <strong>Low</strong> (الأسرع) مروراً بالمستويات <strong>Medium</strong> و<strong>High</strong> و<strong>Extra high</strong> إلى <strong>Max</strong> (الأكثر تعمقاً).</li>
@@ -208,8 +208,8 @@
 ## عدة مشاريع معاً على Windows <a id="several-projects"></a>
 
 <ul dir="rtl" align="right">
-<li><strong>فتح عدة مشاريع:</strong> يتيح الزر <strong dir="ltr">Open several...</strong> تحديد عدة ملفات تعريف، ثم يفتح الزر <strong>Launch N profiles</strong> (وفيه عدد ملفات التعريف المحددة) كل مشروع في علامة تبويب خاصة به ضمن نافذة واحدة.</li>
-<li><strong>سجل المشاريع:</strong> يعرض الزر <strong>Project history</strong> المجلدات التي جرى العمل فيها مع Claude Code، من الأحدث إلى الأقدم. وبعد تحديد المطلوب منها، يفتح الزر <strong>Open N projects</strong> كل مشروع عند آخر محادثة فيه.</li>
+<li><strong>فتح عدة مشاريع:</strong> يتيح الزر <strong dir="ltr">Open several...</strong> تحديد عدة مشاريع محفوظة، ثم يفتح الزر <strong>Launch N projects</strong> (وفيه عدد المشاريع المحددة) كل مشروع في علامة تبويب خاصة به ضمن نافذة واحدة.</li>
+<li><strong>المجلدات الأخيرة:</strong> يعرض الزر <strong>Recent folders</strong> المجلدات التي جرى العمل فيها مع Claude Code، من الأحدث إلى الأقدم. وبعد تحديد المطلوب منها، يفتح الزر <strong>Open N projects</strong> كل مشروع عند آخر محادثة فيه.</li>
 <li><strong>المشروع الذي ينتظرك:</strong> يظهر جرس على علامة التبويب الخاصة به، ويومض زر شريط المهام ما دامت النافذة خلف نوافذ أخرى.</li>
 <li><strong>ترتيب الانتظار:</strong> تعرض كل علامة تبويب تنتظرك ساعة بدء الانتظار ودورها قبل اسم المشروع، مثل <code dir="ltr">13:05 (1) reports</code>. والعلامة التي تحمل الرقم 1 هي الأطول انتظاراً.</li>
 <li><strong>مجلد انتقل من مكانه:</strong> يبحث الزر <strong>Find it</strong> (العثور عليه) عن المجلد ويحفظ مكانه الحالي، وتنتقل معه محادثاته المحفوظة.</li>
@@ -278,7 +278,7 @@
 ## المساعدة والتواصل <a id="help"></a>
 
 <ul dir="rtl" align="right">
-<li><strong>على Windows:</strong> من قائمة ابدأ (Start)، ثم <strong>ClaudeCode Launchpad CLI</strong>، ثم <strong>Diagnostics</strong> (التشخيص). تحفظ الأداة تقريراً باسم <code dir="ltr">Launchpad-Report.txt</code> على سطح المكتب وتفتحه، ولا يُرسل شيء تلقائياً.</li>
+<li><strong>على Windows:</strong> من قائمة ابدأ (Start)، ثم <strong>Launchpad AI</strong>، ثم <strong>Diagnostics</strong> (التشخيص). تحفظ الأداة تقريراً باسم <code dir="ltr">Launchpad-Report.txt</code> على سطح المكتب وتفتحه، ولا يُرسل شيء تلقائياً.</li>
 <li><strong>إذا لم يكتمل التثبيت على Windows:</strong> تنزيل الملف <code dir="ltr">launchpad-diagnostics.cmd</code> من <a href="https://github.com/noambrand/launchpad-cli/releases/latest">صفحة آخر إصدار</a>، ثم النقر المزدوج عليه.</li>
 <li><strong>على macOS:</strong> سجل التثبيت محفوظ في الملف <code dir="ltr">/Library/Logs/ClaudeCodeLaunchpad/install.log</code></li>
 <li><strong>إرسال التقرير:</strong> بالبريد الإلكتروني إلى <a href="mailto:launchpad@excel-armor.com">launchpad@excel-armor.com</a>، أو بإرفاقه في <a href="https://github.com/noambrand/launchpad-cli/issues">صفحة البلاغات على GitHub</a>.</li>

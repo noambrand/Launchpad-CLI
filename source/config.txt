@@ -7,7 +7,7 @@ RESPONSE_LANGUAGE=english
 # AI agent for launches that skip the folder picker (right-click a folder, Send To):
 # empty or claude = Claude Code, codex = Codex, copilot = GitHub Copilot,
 # antigravity = Antigravity CLI. Chosen in the installer; run the installer again
-# to change it. The folder picker keeps its own choice per profile.
+# to change it. The folder picker keeps its own choice per saved project.
 AGENT=
 # Terminal background color
 #   kivun   - light blue (the default look)

@@ -17,7 +17,8 @@ choices). PH8 closes it.
 
 ## Invariants
 
-- PH1. **The list.** The picker's profile bar has a **Project history** button. It shows the folders Claude Code worked in,
+- PH1. **The list.** Beside the path box the picker has a **Recent folders** button (**Project history** until 3.24.1; when it
+  shows: REQUIREMENTS-picker-order.md PO9). It shows the folders Claude Code worked in,
   newest first, at most 30: the folders in Claude Code's own list of projects (when each was last used is the time of
   its newest conversation) together with the folders Launchpad opened Claude Code in. Each row has a tick, the folder's
   name, its full path and when it was last used. A folder written two ways (upper or lower case, / or \) is one row.

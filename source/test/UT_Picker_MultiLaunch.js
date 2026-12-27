@@ -65,9 +65,9 @@ test('UT_Picker_MultiLaunch_Mode (ML1): Open several turns chips into ticks and 
   assert.match(chips, /☑ Sonnet B/);
   assert.match(chips, /☑ Codex C/);
   assert.match(chips, /☐ Default/);
-  assert.strictEqual(label(), 'Launch 2 profiles');
+  assert.strictEqual(label(), 'Launch 2 projects');
   o.p.ctx.onChipTick(2);
-  assert.strictEqual(label(), 'Launch 1 profile');
+  assert.strictEqual(label(), 'Launch 1 project');
   assert.strictEqual(o.profiles().active, 'Default', 'a tick switched the shown profile');
   o.p.ctx.toggleMultiMode();
   assert.doesNotMatch(o.p.el('profile-chips').innerHTML, /☑|☐/);
@@ -138,7 +138,7 @@ test('UT_Picker_MultiLaunch_CheckedFirst (ML3): missing folder, missing agent, a
     ['gone', w => [{ name: 'Default', folder: path.join(w, 'a') }, { name: 'Gone', folder: path.join(w, 'zz') }], [0, 1], /Gone/],
     ['agent', w => [{ name: 'Default', folder: path.join(w, 'a') }, { name: 'Pilot', folder: path.join(w, 'b'), agent: 'copilot' }], [0, 1], /Pilot/],
     ['twice', w => [{ name: 'Default', folder: path.join(w, 'a') }, { name: 'Same', folder: path.join(w, 'a') + '\\' }], [0, 1], /Default[\s\S]*Same|Same[\s\S]*Default/],
-    ['none', FOUR, [], /Tick the profiles/],
+    ['none', FOUR, [], /Tick the projects/],
   ];
   for (const [name, profiles, ticks, msg] of cases) {
     const o = open('check-' + name, profiles);

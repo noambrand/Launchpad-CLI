@@ -150,20 +150,22 @@
   // system-DPI-aware .NET Framework form even at 125% or 150% display scaling. The
   // window then came out 1/devicePixelRatio too small (552 CSS px tall for 690 at 125%),
   // so users saw a scroll bar and no Launch button. Shortly after the first resize,
-  // compare the height the page got with the height it asked for: if it is short by
+  // compare the width the page got with the width it asked for: if it is short by
   // the display scale, the host did not convert, so from then on the page converts
-  // itself. A host that does convert gets the full height and is left alone. (A
+  // itself. A host that does convert gets the full width and is left alone. The width,
+  // because the picker asks for the same one every time; the height it asks for changes
+  // while the page settles, and the page may still show an earlier one (PW10). (A
   // timer, not the resize event: the host's starting size is often exactly the first
   // size asked for, and then no resize event fires.)
   var sizeFactor = 1, sizeChecked = false, sizeCheckQueued = false, lastSize = null;
   function checkSize() {
     sizeCheckQueued = false;
     if (sizeChecked || !lastSize) return;
-    var got = window.innerHeight || 0;
+    var got = window.innerWidth || 0;
     if (got <= 0) return;   // not laid out yet: the next resizeTo checks again
     sizeChecked = true;
     var r = window.devicePixelRatio || 1;
-    if (r > 1.05 && got < lastSize.h * 0.95 && Math.abs(got * r - lastSize.h) <= lastSize.h * 0.05) {
+    if (r > 1.05 && got < lastSize.w * 0.95 && Math.abs(got * r - lastSize.w) <= lastSize.w * 0.05) {
       sizeFactor = r;
       window.resizeTo(lastSize.w, lastSize.h);
     }

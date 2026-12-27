@@ -22,7 +22,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<title>ClaudeCode Launchpad CLI - Pick Folder</title>
+<title>Launchpad AI</title>
 <style>
   html, body { height: 100%; }
   /* The scroll bar's strip (15 px) is always kept free, inside the right margin: a bar that comes and goes would change the
@@ -37,16 +37,6 @@
     color: #1c1c1c;
     box-sizing: border-box;
   }
-  h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px 0; }
-  .hint { font-size: 14px; color: #404040; margin: 0 0 16px 0; line-height: 1.5; }
-  .hint code, .hint kbd {
-    font-family: "Consolas", "Cascadia Mono", monospace;
-    font-size: 13px;
-    background: #e8e8e8;
-    padding: 2px 7px;
-    border-radius: 3px;
-  }
-
   .option {
     background: #fff;
     border: 1px solid #d4d4d4;
@@ -62,6 +52,8 @@
     align-items: center;
     gap: 10px;
   }
+  /* Why the step is there (docs/REQUIREMENTS-picker-order.md, PO5) */
+  .opt-label .why { font-weight: 400; font-size: 14px; color: #5a5a5a; }
   .opt-num {
     display: inline-block;
     width: 24px; height: 24px; line-height: 24px;
@@ -128,8 +120,7 @@
   }
   button.primary:hover { background: #1186e0; border-color: #00467a; }
   button.primary:active { background: #005a9e; }
-  button.browse { min-width: 220px; font-weight: 600; margin-left: 8px; }
-  .opt-label.with-button { margin-bottom: 0; }
+  button.browse { font-weight: 600; }
   button.read-conv { margin-left: 18px; padding: 3px 12px; }
   button.config { min-width: 140px; font-size: 12px; margin-right: 10px; }
   .config-row { margin-top: 12px; padding: 0 4px; }
@@ -286,7 +277,10 @@
     padding-top: 10px;
     border-top: 1px solid #d8d8d8;
   }
-  .actions .right { display: flex; gap: 10px; }
+  .actions .right { display: flex; gap: 10px; margin-left: auto; }
+  .save-hint { font-size: 13px; color: #5a5a5a; }
+  .err:empty { display: none; }
+  .err:not(:empty) + .save-hint { display: none; }
   /* MF1-MF7 (docs/REQUIREMENTS-moved-folder.md): a saved project folder that moved */
   .moved-panel { max-height: 180px; overflow-y: auto; margin: 0 0 10px 0; padding: 8px 10px; background: #fff8e1; border: 1px solid #f0c36d; border-radius: 6px; font-size: 13px; }
   .moved-line { margin: 4px 0; }
@@ -324,21 +318,19 @@
   }
   .update-banner a { color: #604000; }
 
-  /* The Profile row and the Launch row: docs/REQUIREMENTS-picker-window-fit.md */
+  /* The Saved projects row (the profiles) and the Launch row: docs/REQUIREMENTS-picker-window-fit.md */
   /* Profile bar (v1.4.0; chip-button refactor in v1.4.1 — HTA's <select>
      onchange is unreliable per project memory; chip onclick fires reliably) */
   .profile-bar {
-    position: relative;
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 8px;
-    background: #ffffff;
-    border: 1px solid #cfd8dc;
-    border-radius: 6px;
-    padding: 9px 14px;
-    margin-bottom: 14px;
+    margin-bottom: 9px;
   }
+  .agent-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; }
+  .agent-row label { font-size: 15px; cursor: pointer; }
+  .agent-only { font-size: 15px; }
+  .agent-only .add { font-size: 13px; color: #5a5a5a; margin-left: 12px; }
   .agent-mark { vertical-align: -3px; margin: 0 2px 0 1px; }
   .profile-bar .lbl {
     font-size: 13px;
@@ -425,13 +417,7 @@
     min-width: 0;
   }
   /* Project history (docs/REQUIREMENTS-project-history.md) */
-  #history-panel {
-    background: #ffffff;
-    border: 1px solid #cfd8dc;
-    border-radius: 6px;
-    padding: 9px 14px;
-    margin: -6px 0 14px 0;
-  }
+  #history-panel { border-top: 1px solid #e2e2e2; margin-top: 10px; padding-top: 6px; }
   #history-list { max-height: 320px; overflow-y: auto; }
   .hist-row { display: block; padding: 4px 0; font-size: 13px; color: #202020; }
   .hist-row.is-open { color: #707070; }
@@ -439,16 +425,10 @@
   .hist-when { color: #707070; font-size: 12px; margin-left: 8px; }
   .hist-open { color: #1a7f37; font-size: 12px; font-weight: 600; margin-left: 8px; }
   .hist-actions { margin-top: 8px; }
-  .profile-bar .status {
-    font-size: 11px;
-    color: #707070;
-    margin-left: 4px;
-    min-width: 80px;
-  }
-  .profile-bar .status.saved { color: #2e7d32; }
-  /* PW3: under the row, in the gap before the next one, so it takes no room from the tags */
-  #agent-row { margin-bottom: 10px; }
-  #profile-status { position: absolute; top: 100%; right: 14px; margin: 0; min-width: 0; line-height: 14px; white-space: nowrap; }
+  #agent-note, #profile-status { font-size: 12px; color: #707070; }
+  /* PW3: at the right end of the first title, so it takes no room from the tags */
+  #profile-status { margin-left: auto; font-weight: 400; white-space: nowrap; }
+  #profile-status.saved { color: #2e7d32; }
 
   /* Mask-toggle "eye" button on the env-vars textarea */
   .env-row { position: relative; }
@@ -508,19 +488,15 @@
         h = Math.min(document.body.scrollHeight + 60, availH - 60);
         if (h < 690) h = 690;
       } else {
-        // Collapsed: fixed compact height. scrollHeight in HTA is not
-        // always reliable when content is display:none, so we hardcode
-        // instead of measuring. Sized to fit the optional update-banner
-        // without triggering scrollbars.
+        // Collapsed: as tall as the page down to the Launch button, measured below (PW12). 690 only
+        // when it can't be measured.
         h = 690;
         // A note that takes lines of its own under the agent choice (Antigravity's data-use note,
         // D12) adds its height; a one-line note, or none, leaves 690.
         var agentNote = document.getElementById("agent-note");
         if (agentNote && agentNote.offsetHeight > 20) h = Math.max(690, Math.min(h + agentNote.offsetHeight + 8, availH - 60));
-        // v3.5.1: the profile row and the agent choice (3.3.0) sit above the folder box and push
-        // the Launch button below 690, so users saw a scroll bar and no Launch button. Measure
-        // where the button ends (page position, whatever is scrolled) and fit to it, plus the
-        // page's bottom padding; never past the screen, never below 690.
+        // v3.5.1: measure where the Launch button ends (page position, whatever is scrolled) and fit
+        // to it, plus the page's bottom padding; never past the screen.
         // The button's row is held at the window's bottom edge (PW6), so it is let go while measuring.
         var launchBtn = document.getElementById("launch-btn");
         var dock = document.getElementById("launch-dock");
@@ -529,7 +505,7 @@
           var scrolled = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
           var need = Math.ceil(launchBtn.getBoundingClientRect().bottom + scrolled + 28);
           if (dock) dock.style.position = "";
-          h = Math.max(h, Math.min(need, availH - 60));
+          h = Math.min(need, availH - 60);
         }
       }
       window.resizeTo(w, h);
@@ -1548,7 +1524,7 @@
     var b = document.getElementById("multi-btn");
     if (multiMode) {
       multiLabel = (document.getElementById("launch-btn") || {}).innerText || "";
-      if (b) b.innerText = "Back to one profile";
+      if (b) b.innerText = "Back to one project";
     } else {
       if (b) b.innerText = "Open several...";
       setText("launch-btn", multiLabel);
@@ -1568,7 +1544,7 @@
     if (!multiMode) return;
     var n = 0;
     for (var i = 0; i < profilesState.profiles.length; i++) if (multiPicked[i]) n++;
-    setText("launch-btn", "Launch " + n + (n === 1 ? " profile" : " profiles"));
+    setText("launch-btn", "Launch " + n + (n === 1 ? " project" : " projects"));
   }
 
   // ML3: everything is checked first; on any problem nothing opens.
@@ -1593,7 +1569,7 @@
       }
       queue.push(p);
     }
-    if (!queue.length) { showError("Tick the profiles to open."); return; }
+    if (!queue.length) { showError("Tick the projects to open."); return; }
     if (problems.length) { showError("Nothing opened. " + problems.join("; ") + "."); renderMoved(); return; }
     window.__ccLaunched = true;
     multiRun = { queue: queue, next: 0, wait: null, opened: [] };
@@ -1665,6 +1641,10 @@
   // and hands the ticked ones to reopen-tabs.js open-history, which opens them one at a time (PH3).
   var historyRows = [], historyPicked = [];
 
+  // PO9: a PC where Claude Code never worked has no folders to show.
+  function showRecentButton() {
+    showEl("history-btn", fso.FolderExists(claudeProjectsDir()) || fso.FileExists(kivunDir + "\\project-history.json"));
+  }
   function toggleHistory() {
     var panel = document.getElementById("history-panel");
     if (!panel) return;
@@ -1907,7 +1887,7 @@
       var json = JSON.stringify(profilesState, null, 2);
       writeUtf8NoBom(profilesFile, json);
     } catch (e) {
-      try { showError("Could not save profiles: " + (e.message || e.description || e)); } catch (_) {}
+      try { showError("Could not save your projects: " + (e.message || e.description || e)); } catch (_) {}
     }
   }
 
@@ -2081,29 +2061,33 @@
       var nameEsc = escapeHtml(name);
       if (multiMode) {
         // "Open several..." (docs/REQUIREMENTS-multi-launch.md, ML1): a chip ticks, it doesn't switch.
-        html += '<button type="button" class="profile-chip' + (multiPicked[i] ? ' active' : '') + '" title="Tick to open this profile too"'
+        html += '<button type="button" class="profile-chip' + (multiPicked[i] ? ' active' : '') + '" title="Tick to open this project too"'
               + ' onclick="onChipTick(' + i + ')">' + (multiPicked[i] ? '☑ ' : '☐ ') + nameEsc + '</button>';
         continue;
       }
       var cls = "profile-chip" + (isActive ? " active" : "");
-      var ttl = isActive ? "Active profile — already loaded" : "Switch to profile: " + name;
+      var ttl = isActive ? "This project is open below" : "Open this saved project: " + name;
       html += '<button type="button" class="' + cls + '" title="' + escapeHtml(ttl) + '"'
             + ' onclick="switchToProfileByIndex(' + i + ')">' + nameEsc + '</button>';
     }
     row.innerHTML = html;
+    // PO6, PO7: with nothing saved, a new user sees no row, and a line that says what saving is for.
+    var nothingSaved = profilesState.profiles.length === 1 && profilesState.profiles[0].name === "Default";
+    showEl("saved-row", !nothingSaved);
+    showEl("save-hint", nothingSaved);
     fitProfileBar();
   }
 
   // PW2: the buttons take one line, or two when the tags need more than one. PW4: "Open several..." keeps them as they are.
-  var tagsHeight = 0;
+  var tagsHeight = -1;
   function fitProfileBar() {
     var row = document.getElementById("profile-chips"), acts = document.getElementById("profile-actions");
-    if (multiMode || !row || !acts || !row.offsetHeight) return;
+    if (multiMode || !row || !acts || row.offsetHeight === undefined) return;
     acts.className = "profile-actions";
     if (row.offsetHeight > 40) acts.className = "profile-actions stacked";
     if (row.offsetHeight === tagsHeight) return;
     tagsHeight = row.offsetHeight;
-    autoSizeToContent();   // one line of tags more or fewer
+    autoSizeToContent();   // a line of tags more or fewer, or the row came or went
   }
 
   function switchToProfileByIndex(idx) {
@@ -2143,12 +2127,13 @@
 
   function saveProfileAs() {
     clearError();
-    var name = "";
-    try { name = window.prompt("Save current settings as a new profile.\nProfile name:", ""); } catch (e) {}
+    var name = "", folderName = pathBoxValue().replace(/[\\\/]+$/, "").replace(/^.*[\\\/]/, "");   // PO7: the folder's own name
+    if (/:$/.test(folderName) || findProfile(folderName) >= 0) folderName = "";
+    try { name = window.prompt("Name this project.\nNext time, one click brings back its folder, its AI and all these choices.", folderName); } catch (e) {}
     if (name === null || name === undefined) return;
     name = ("" + name).replace(/^\s+|\s+$/g, "");
-    if (!name) { showError("Profile name cannot be empty."); return; }
-    if (findProfile(name) >= 0) { showError("A profile named \"" + name + "\" already exists."); return; }
+    if (!name) { showError("The project needs a name."); return; }
+    if (findProfile(name) >= 0) { showError("A project named \"" + name + "\" is already saved."); return; }
     var p = defaultProfileObj(name);
     captureDialogToProfile(p, true);   // PF6: "+ New" is a save, folder included
     profilesState.profiles.push(p);
@@ -2166,11 +2151,11 @@
     if (idx < 0) return;
     var oldName = profilesState.profiles[idx].name;
     var newName = "";
-    try { newName = window.prompt("Rename profile \"" + oldName + "\" to:", oldName); } catch (e) {}
+    try { newName = window.prompt("Rename \"" + oldName + "\" to:", oldName); } catch (e) {}
     if (newName === null || newName === undefined) return;
     newName = ("" + newName).replace(/^\s+|\s+$/g, "");
     if (!newName || newName === oldName) return;
-    if (findProfile(newName) >= 0) { showError("A profile named \"" + newName + "\" already exists."); return; }
+    if (findProfile(newName) >= 0) { showError("A project named \"" + newName + "\" is already saved."); return; }
     profilesState.profiles[idx].name = newName;
     profilesState.active = newName;
     currentDialogProfile = newName;
@@ -2185,11 +2170,11 @@
     if (idx < 0) return;
     var name = profilesState.profiles[idx].name;
     if (name === "Default") {
-      showError("The Default profile cannot be deleted (it auto-rebuilds on next launch).");
+      showError("Default can't be removed: it keeps the folder of your last launch.");
       return;
     }
     var ok = false;
-    try { ok = window.confirm("Delete profile \"" + name + "\"? This cannot be undone."); } catch (e) {}
+    try { ok = window.confirm("Remove \"" + name + "\" from your saved projects?\nIts folder and its files stay where they are."); } catch (e) {}
     if (!ok) return;
     profilesState.profiles.splice(idx, 1);
     if (profilesState.profiles.length === 0) {
@@ -2912,7 +2897,7 @@
     codex: {
       name: "Codex", cmd: "codex", verb: "LAUNCH",
       missing: "Codex is not installed on this PC.",
-      notInstalled: "Codex is not installed. Run the ClaudeCode Launchpad CLI installer again and choose Codex.",
+      notInstalled: "Codex is not installed. Run the Launchpad AI installer again and choose Codex.",
       startupHelp: "Sent to Codex as your first message once it opens. Several lines are joined into one message. Commands that start with / can't run at startup.",
       compose: function (d) {
         return AgentHelpers.composeCodex({ conv: d.conv, model: d.model, customFlags: d.customFlags,
@@ -2923,7 +2908,7 @@
     copilot: {
       name: "Copilot", cmd: "copilot", verb: "LAUNCH-COPILOT", modelInput: "copilot-model", fields: "copilotFields",
       missing: "GitHub Copilot is not installed on this PC.",
-      notInstalled: "GitHub Copilot is not installed. Run the ClaudeCode Launchpad CLI installer again and choose GitHub Copilot.",
+      notInstalled: "GitHub Copilot is not installed. Run the Launchpad AI installer again and choose GitHub Copilot.",
       startupHelp: "Sent to Copilot as your first message once it opens. Several lines are joined into one message. One command that starts with / can run at startup, on its own.",
       compose: function (d) {
         return AgentHelpers.composeCopilot({ conv: d.conv, model: d.model, customFlags: d.customFlags,
@@ -2934,7 +2919,7 @@
     antigravity: {
       name: "Antigravity", cmd: "agy", verb: "LAUNCH-ANTIGRAVITY", modelInput: "antigravity-model", fields: "antigravityFields",
       missing: "Antigravity is not installed on this PC.",
-      notInstalled: "Antigravity is not installed. Run the ClaudeCode Launchpad CLI installer again and choose Antigravity.",
+      notInstalled: "Antigravity is not installed. Run the Launchpad AI installer again and choose Antigravity.",
       // D12: Google uses what the user types until this tick is cleared; the installer can't clear it.
       note: "On Antigravity's \"Terms of Service & Data Use\" screen (shown once, after the sign-in and the colour scheme), press Enter to clear the tick (Google uses what you type while it is ticked), then press the Down arrow, then the Right arrow to reach Done, and press Enter. You can also turn it off later: type /config, then Enable Telemetry.",
       startupHelp: "Sent to Antigravity as your first message once it opens. Several lines are joined into one message. Text that starts with / is sent as a message, not run as a command.",
@@ -2948,7 +2933,7 @@
   };
   function launchAgent(agent) { return LAUNCH_AGENTS.hasOwnProperty(agent) ? LAUNCH_AGENTS[agent] : null; }
   // The agent row's "Agent:" label and radios: hidden when the row shows only an agent's note.
-  var AGENT_CHOICE_IDS = ["agent-label", "agent-opt-claude", "agent-opt-codex", "agent-opt-copilot", "agent-opt-antigravity"];
+  var AGENT_CHOICE_IDS = ["agent-opt-claude", "agent-opt-codex", "agent-opt-copilot", "agent-opt-antigravity"];
 
   function loadCodexModels() {
     try { var raw = readUtf8(codexModelsFile); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -2979,6 +2964,19 @@
   function setText(id, text) { var el = document.getElementById(id); if (el) el.innerText = text; }
   function showEl(id, on) { var el = document.getElementById(id); if (el) el.style.display = on ? "" : "none"; }
 
+  // PO8: with one AI on this PC, section 2 names it and says how to add the others. agent "": there is a choice instead.
+  var AGENT_FULL_NAMES = { claude: "Claude Code", codex: "Codex", copilot: "GitHub Copilot", antigravity: "Antigravity" };
+  function showOnlyAgent(agent) {
+    showEl("agent-only", !!agent);
+    if (!agent) return;
+    var others = [], k, choice = document.getElementById("agent-opt-" + agent), mark = document.getElementById("agent-only-mark");
+    for (k in AGENT_FULL_NAMES) if (AGENT_FULL_NAMES.hasOwnProperty(k) && k !== agent) others.push(AGENT_FULL_NAMES[k]);
+    var svg = choice && choice.querySelector ? choice.querySelector("svg") : null;
+    if (svg && mark) mark.innerHTML = svg.outerHTML;
+    setText("agent-only-name", AGENT_FULL_NAMES[agent]);
+    setText("agent-only-add", "To add " + others[0] + ", " + others[1] + " or " + others[2] + ", run the Launchpad AI installer again.");
+  }
+
   function applyAgentUI(agent, info) {
     if (!claudeTexts) {
       var st0 = document.getElementById("startup-cmds");
@@ -2988,8 +2986,7 @@
         startupTitle: (document.getElementById("startup-title") || {}).innerText || "",
         startupHelp: (document.getElementById("startup-help") || {}).innerText || "",
         startupPh: st0 ? st0.placeholder : "",
-        launch: (document.getElementById("launch-btn") || {}).innerText || "",
-        hintFlags: (document.getElementById("hint-flags") || {}).innerText || ""
+        launch: (document.getElementById("launch-btn") || {}).innerText || ""
       };
     }
     var ag = launchAgent(agent), other = !!ag, k;
@@ -3000,6 +2997,7 @@
     // no note, so their row shows or hides exactly as before.
     var noteOnly = !info.showChoice && other && !!ag.note, j;
     showEl("agent-row", info.showChoice || noteOnly);
+    showOnlyAgent(info.showChoice ? "" : agent);
     for (j = 0; j < AGENT_CHOICE_IDS.length; j++) showEl(AGENT_CHOICE_IDS[j], !noteOnly);
     var noteEl = document.getElementById("agent-note");
     if (noteEl) noteEl.style.color = info.missing ? "#b00020" : "";   // red only for "not installed"
@@ -3014,16 +3012,14 @@
     for (k in LAUNCH_AGENTS) {
       if (LAUNCH_AGENTS.hasOwnProperty(k)) { showEl(k + "-models", k === agent); showEl(k + "-chips", k === agent); }
     }
-    setText("flags-title", other ? name + " model and conversation:" : claudeTexts.flags);
+    setText("flags-title", other ? "Choose how " + name + " works" : claudeTexts.flags);
     setText("custom-help", other ? "Anything in this box is passed to " + name + " as extra options. Put quotes around text that contains spaces." : claudeTexts.custom);
     setText("preview-cmd", other ? ag.cmd : "claude");
     setText("startup-title", other ? "Startup message (optional):" : claudeTexts.startupTitle);
     setText("startup-help", other ? ag.startupHelp : claudeTexts.startupHelp);
     var st = document.getElementById("startup-cmds");
     if (st) st.placeholder = other ? "e.g. Explain what this project does" : claudeTexts.startupPh;
-    setText("launch-btn", other ? "Launch " + name + " CLI" : claudeTexts.launch);
-    setText("hint-launch", other ? "Launch " + name + " CLI" : claudeTexts.launch);
-    setText("hint-flags", other ? name + " options + startup message" : claudeTexts.hintFlags);
+    setText("launch-btn", other ? "Launch " + name : claudeTexts.launch);
     showEl("codex-notes", other);
     try { autoSizeToContent(); } catch (e) {}
   }
@@ -3089,7 +3085,7 @@
   function codexNotes() {
     var html = "";
     if (AgentHelpers.modelUnavailable(getRadioValue("codex-model"), loadCodexModels())) {
-      html += escapeHtml("The model saved in this profile is no longer offered. Codex will use its default model.") + '<br>';
+      html += escapeHtml("The model saved in this project is no longer offered. Codex will use its default model.") + '<br>';
     }
     if (AgentHelpers.languageLine(readConfigValue("RESPONSE_LANGUAGE"))) {
       html += escapeHtml("If your Codex settings already contain your own instructions, Launchpad doesn't add the language line. Codex follows your instructions.") + '<br>';
@@ -3225,6 +3221,7 @@
       try { var wo = document.getElementById("snd-waitorder"); if (wo) wo.checked = (readWaitOrder() === "true"); } catch (_) {}
       try { applyWindowKeeperToUI(); } catch (_) {}
       try { applyUsageStatuslineToUI(); } catch (_) {}
+      try { showRecentButton(); } catch (_) {}
       try { loadRestartMoved(); } catch (_) {}
       autoSizeToContent();
       var p = document.getElementById("path");
@@ -3241,58 +3238,49 @@
 </head>
 <body onload="init()">
   <div id="update-banner" class="update-banner"></div>
-  <div class="profile-bar">
-    <span class="lbl">Profile:</span>
-    <span id="profile-chips" class="profile-chip-row"></span>
-    <span id="profile-actions" class="profile-actions"><span class="line">
-    <button type="button" onclick="saveProfileAs()" title="Save current settings as a new profile">+ New</button>
-    <button type="button" onclick="renameProfile()" title="Rename the current profile">Rename</button>
-    <button type="button" onclick="deleteProfile()" title="Delete the current profile (Default cannot be deleted)">Delete</button>
-    </span><span class="line">
-    <button type="button" id="multi-btn" onclick="toggleMultiMode()" title="Tick several profiles and open them together, each in its own tab">Open several...</button>
-    <button type="button" id="history-btn" onclick="toggleHistory()" title="The project folders you worked in with Claude Code, newest first: tick the ones to open again, each in its last conversation">Project history</button>
-    </span></span>
-    <span class="status" id="profile-status"></span>
-  </div>
-  <div id="agent-row" class="profile-bar" style="display:none">
-    <span class="lbl" id="agent-label">Agent:</span>
-    <label id="agent-opt-claude"><input type="radio" name="agent" value="claude" onclick="onAgentChange('claude')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill-rule="nonzero"/></svg> Claude Code</label>
-    <label id="agent-opt-codex"><input type="radio" name="agent" value="codex" onclick="onAgentChange('codex')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg> Codex <span style="color:#707070">(OpenAI)</span></label>
-    <label id="agent-opt-copilot"><input type="radio" name="agent" value="copilot" onclick="onAgentChange('copilot')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Zm0-1.485c2.28 0 4.584-1.11 5.002-1.433V7.862l-.023-.116c-.49.21-1.075.291-1.727.291-1.146 0-2.059-.327-2.71-.991A3.222 3.222 0 0 1 8 6.303a3.24 3.24 0 0 1-.544.743c-.65.664-1.563.991-2.71.991-.652 0-1.236-.081-1.727-.291l-.023.116v4.255c.419.323 2.722 1.433 5.002 1.433ZM6.762 2.83c-.193-.206-.637-.413-1.682-.297-1.019.113-1.479.404-1.713.7-.247.312-.369.789-.369 1.554 0 .793.129 1.171.308 1.371.162.181.519.379 1.442.379.853 0 1.339-.235 1.638-.54.315-.322.527-.827.617-1.553.117-.935-.037-1.395-.241-1.614Zm4.155-.297c-1.044-.116-1.488.091-1.681.297-.204.219-.359.679-.242 1.614.091.726.303 1.231.618 1.553.299.305.784.54 1.638.54.922 0 1.28-.198 1.442-.379.179-.2.308-.578.308-1.371 0-.765-.123-1.242-.37-1.554-.233-.296-.693-.587-1.713-.7Z"/><path d="M6.25 9.037a.75.75 0 0 1 .75.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 .75-.75Zm4.25.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 1.5 0Z"/></svg> Copilot <span style="color:#707070">(GitHub)</span></label>
-    <label id="agent-opt-antigravity"><input type="radio" name="agent" value="antigravity" onclick="onAgentChange('antigravity')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></svg> Antigravity <span style="color:#707070">(Google)</span></label>
-    <span class="status" id="agent-note" style="color:#b00020"></span>
-  </div>
-  <div id="history-panel" style="display:none">
-    <div id="history-list"></div>
-    <div class="hist-actions">
-      <button type="button" id="history-open" onclick="openHistory()" title="Each ticked project opens in its own tab, in its last conversation, with the choices it had">Open 0 projects</button>
-      <span class="status" id="history-status"></span>
-    </div>
-  </div>
 
-  <h1>Pick a folder for ClaudeCode Launchpad CLI<button type="button" class="help-q" aria-label="What is this?" aria-expanded="false" title="What is this?" onclick="toggleHelp(this, 'help-hint')">?</button></h1>
-  <p class="hint" id="help-hint" style="display:none">
-    Choose a folder in <b>1</b> or <b>2</b>, optionally tune the <span id="hint-flags">Claude flags + startup commands</span>, then click <b id="hint-launch">Launch ClaudeCode CLI</b>.
-    A <b>profile</b> at the top loads a saved folder with its settings.
-  </p>
-
+  <!-- docs/REQUIREMENTS-picker-order.md: which folder, which AI, how it works -->
   <div class="option">
-    <div class="opt-label"><span class="opt-num">1</span> Type or paste a Windows path:</div>
+    <div class="opt-label"><span class="opt-num">1</span> Choose your project folder <span class="why">The AI works on the files in this folder.</span><span id="profile-status"></span></div>
+    <div id="saved-row" class="profile-bar" style="display:none">
+      <span class="lbl">Saved projects:</span>
+      <span id="profile-chips" class="profile-chip-row"></span>
+      <span id="profile-actions" class="profile-actions"><span class="line">
+        <button type="button" onclick="renameProfile()" title="Give the chosen project another name">Rename</button>
+        <button type="button" onclick="deleteProfile()" title="Take the chosen project off this list. Its folder and its files stay where they are.">Remove</button>
+      </span><span class="line">
+        <button type="button" id="multi-btn" onclick="toggleMultiMode()" title="Tick several projects and open them together, each in its own tab">Open several...</button>
+      </span></span>
+    </div>
     <div class="path-row">
       <input type="text" id="path" onkeydown="return onKey(event)" oninput="updateFolderSaveButton()" onkeyup="updateFolderSaveButton()" placeholder="C:\Users\you\Documents\MyProject" />
-      <button type="button" id="save-folder-btn" class="save-folder" style="display:none" onclick="saveFolderToProfile()" title="Make this folder the profile's folder">Save folder</button>
+      <button type="button" id="save-folder-btn" class="save-folder" style="display:none" onclick="saveFolderToProfile()" title="Make this folder the project's folder">Save folder</button>
+      <button type="button" class="browse" onclick="browseFolder()" title="Pick the folder from a list">Browse...</button>
+      <button type="button" id="history-btn" onclick="toggleHistory()" title="The folders you worked in with Claude Code, newest first: tick the ones to open again, each in its last conversation">Recent folders</button>
+    </div>
+    <div id="history-panel" style="display:none">
+      <div id="history-list"></div>
+      <div class="hist-actions">
+        <button type="button" id="history-open" onclick="openHistory()" title="Each ticked project opens in its own tab, in its last conversation, with the choices it had">Open 0 projects</button>
+        <span class="status" id="history-status"></span>
+      </div>
     </div>
   </div>
 
-  <div class="or-sep"><span>OR</span></div>
-
   <div class="option">
-    <div class="opt-label with-button"><span class="opt-num">2</span> Pick a folder from the Windows folder tree:
-    <button type="button" class="browse" onclick="browseFolder()">Browse Folder Tree...</button></div>
+    <div class="opt-label"><span class="opt-num">2</span> Choose the AI <span class="why">It does the work in that folder.</span></div>
+    <div id="agent-only" class="agent-only" style="display:none"><span id="agent-only-mark"></span> <span id="agent-only-name"></span><span id="agent-only-add" class="add"></span></div>
+    <div id="agent-row" class="agent-row" style="display:none">
+      <label id="agent-opt-claude"><input type="radio" name="agent" value="claude" onclick="onAgentChange('claude')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 24 24" fill="#D97757" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill-rule="nonzero"/></svg> Claude Code</label>
+      <label id="agent-opt-codex"><input type="radio" name="agent" value="codex" onclick="onAgentChange('codex')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"/></svg> Codex <span style="color:#707070">(OpenAI)</span></label>
+      <label id="agent-opt-copilot"><input type="radio" name="agent" value="copilot" onclick="onAgentChange('copilot')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M7.998 15.035c-4.562 0-7.873-2.914-7.998-3.749V9.338c.085-.628.677-1.686 1.588-2.065.013-.07.024-.143.036-.218.029-.183.06-.384.126-.612-.201-.508-.254-1.084-.254-1.656 0-.87.128-1.769.693-2.484.579-.733 1.494-1.124 2.724-1.261 1.206-.134 2.262.034 2.944.765.05.053.096.108.139.165.044-.057.094-.112.143-.165.682-.731 1.738-.899 2.944-.765 1.23.137 2.145.528 2.724 1.261.566.715.693 1.614.693 2.484 0 .572-.053 1.148-.254 1.656.066.228.098.429.126.612.012.076.024.148.037.218.924.385 1.522 1.471 1.591 2.095v1.872c0 .766-3.351 3.795-8.002 3.795Zm0-1.485c2.28 0 4.584-1.11 5.002-1.433V7.862l-.023-.116c-.49.21-1.075.291-1.727.291-1.146 0-2.059-.327-2.71-.991A3.222 3.222 0 0 1 8 6.303a3.24 3.24 0 0 1-.544.743c-.65.664-1.563.991-2.71.991-.652 0-1.236-.081-1.727-.291l-.023.116v4.255c.419.323 2.722 1.433 5.002 1.433ZM6.762 2.83c-.193-.206-.637-.413-1.682-.297-1.019.113-1.479.404-1.713.7-.247.312-.369.789-.369 1.554 0 .793.129 1.171.308 1.371.162.181.519.379 1.442.379.853 0 1.339-.235 1.638-.54.315-.322.527-.827.617-1.553.117-.935-.037-1.395-.241-1.614Zm4.155-.297c-1.044-.116-1.488.091-1.681.297-.204.219-.359.679-.242 1.614.091.726.303 1.231.618 1.553.299.305.784.54 1.638.54.922 0 1.28-.198 1.442-.379.179-.2.308-.578.308-1.371 0-.765-.123-1.242-.37-1.554-.233-.296-.693-.587-1.713-.7Z"/><path d="M6.25 9.037a.75.75 0 0 1 .75.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 .75-.75Zm4.25.75v1.501a.75.75 0 0 1-1.5 0V9.787a.75.75 0 0 1 1.5 0Z"/></svg> Copilot <span style="color:#707070">(GitHub)</span></label>
+      <label id="agent-opt-antigravity"><input type="radio" name="agent" value="antigravity" onclick="onAgentChange('antigravity')" /> <svg class="agent-mark" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></svg> Antigravity <span style="color:#707070">(Google)</span></label>
+      <span id="agent-note" style="color:#b00020"></span>
+    </div>
   </div>
 
   <div class="option">
-    <div class="opt-label"><span class="opt-num">3</span> <span id="flags-title">Claude model and conversation:</span></div>
+    <div class="opt-label"><span class="opt-num">3</span> <span id="flags-title">Choose how Claude works</span> <span class="why">Ready for most work. Change only what you want.</span></div>
     <div class="flag-grid">
 
       <div class="lbl">Model:</div>
@@ -3424,7 +3412,7 @@
           <span class="status" id="snd-status" style="margin-left:10px;"></span>
         </div>
       </div>
-      <div class="flag-help" id="help-sounds" style="display:none">These are <b>global</b> settings: one switch for <b>every project, folder, and window</b> (not per-project, not per-profile). Turning <b>Sounds: Off</b> here silences <b>all</b> alerts everywhere, takes effect immediately (no restart), and stays off across updates until you turn it back on.</div>
+      <div class="flag-help" id="help-sounds" style="display:none">These are <b>global</b> settings: one switch for <b>every project, folder, and window</b> (not per project). Turning <b>Sounds: Off</b> here silences <b>all</b> alerts everywhere, takes effect immediately (no restart), and stays off across updates until you turn it back on.</div>
     </div>
   </div>
 
@@ -3542,7 +3530,7 @@
     <div class="env-row">
       <textarea id="env-vars" rows="3" onkeyup="updateFlagPreview()" placeholder="KEY=VAL, one per line. Lines starting with # are ignored.&#10;e.g.&#10;ANTHROPIC_API_KEY=sk-ant-...&#10;DEBUG=1"></textarea>
     </div>
-    <div class="flag-help" id="help-env" style="display:none">Per-profile environment variables passed into the Claude session. They are saved encrypted for your Windows account on this PC (Windows Data Protection) and decrypted only when the session starts. Values are masked in the preview by default for screenshot safety — click <b>👁 show values</b> above to reveal.</div>
+    <div class="flag-help" id="help-env" style="display:none">Environment variables of this project, passed into the Claude session. They are saved encrypted for your Windows account on this PC (Windows Data Protection) and decrypted only when the session starts. Values are masked in the preview by default for screenshot safety — click <b>👁 show values</b> above to reveal.</div>
   </div>
 
   <div class="option" style="margin-top:12px">
@@ -3565,10 +3553,11 @@
   <div id="launch-dock" class="launch-dock">
   <div id="moved-panel" class="moved-panel" style="display:none"></div>
   <div class="actions">
-    <p class="err" id="err"></p>
+    <button type="button" id="save-project-btn" onclick="saveProfileAs()" title="Keeps this folder, the AI and all the choices under a name of your own">☆ Save as a project...</button>
+    <p class="err" id="err"></p><span id="save-hint" class="save-hint">Next time, one click brings all of this back.</span>
     <div class="right">
       <button type="button" class="cancel" onclick="cancel()">Cancel</button>
-      <button type="button" class="primary ok" id="launch-btn" onclick="ok()">Launch ClaudeCode CLI</button>
+      <button type="button" class="primary ok" id="launch-btn" onclick="ok()">Launch Claude Code</button>
     </div>
   </div>
   </div><!-- /launch-dock -->

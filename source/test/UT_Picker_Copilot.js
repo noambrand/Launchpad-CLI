@@ -33,14 +33,12 @@ const read = (d, rel) => { const f = path.join(d.kivun, rel); return fs.existsSy
 const saved = (d, name) => JSON.parse(read(d, 'profiles.json')).profiles.find(x => x.name === (name || 'Work'));
 const launchOf = (d, p) => { const m = p.runs[p.runs.length - 1].cmd.match(/"LAUNCH-COPILOT" "([0-9a-f]{32})"$/); return m ? JSON.parse(read(d, path.join('launch', m[1], 'launch.json'))) : null; };
 
-test('UT_PickerCopilot_Wording: the button, the hint and the options all name Copilot; switching back restores Claude\'s', () => {
+test('UT_PickerCopilot_Wording: the button, the title of section 3 and the options all name Copilot; switching back restores Claude\'s', () => {
   const p = open(sandbox('cp-words'));
   const claude = p.el('launch-btn').innerText;
   p.ctx.onAgentChange('copilot');
-  assert.strictEqual(p.el('launch-btn').innerText, 'Launch Copilot CLI');
-  assert.strictEqual(p.el('hint-launch').innerText, 'Launch Copilot CLI');
-  assert.strictEqual(p.el('hint-flags').innerText, 'Copilot options + startup message');
-  assert.strictEqual(p.el('flags-title').innerText, 'Copilot model and conversation:');
+  assert.strictEqual(p.el('launch-btn').innerText, 'Launch Copilot');
+  assert.strictEqual(p.el('flags-title').innerText, 'Choose how Copilot works');
   assert.strictEqual(p.el('preview-cmd').innerText, 'copilot');
   assert.match(p.el('startup-help').innerText, /first message/);
   p.ctx.onAgentChange('claude');
@@ -128,7 +126,7 @@ test('UT_PickerCopilot_ThreeAgents: all three keep their own settings, and the p
   const again = open(d);
   assert.strictEqual(again.ctx.currentAgent, 'copilot');
   assert.strictEqual(again.el('flag-custom').value, '--add-dir C:\\z');
-  assert.strictEqual(again.el('launch-btn').innerText, 'Launch Copilot CLI');
+  assert.strictEqual(again.el('launch-btn').innerText, 'Launch Copilot');
 });
 
 test('UT_PickerCopilot_PreviewEqualsCompose: the preview shows what would start, and a refused option stops the launch', () => {
