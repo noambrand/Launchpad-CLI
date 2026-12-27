@@ -31,12 +31,16 @@ Noam, 2026-12-27: the conversation stays in the same tab (no chat window of Laun
 - AS19. **Screen.** After Claude is ended by a switch, the tab is a normal terminal again: no leftover full-screen page, mouse codes or lost typing.
 - AS20. **Installer.** Installing copies the three scripts and adds the hooks when Codex is set up, keeping every other setting; uninstalling removes only these hooks. Launchpad's records go with its folder; the agents' own saved conversations
   are never touched.
+- AS21. **Tabs never mix.** Each tab has a number of its own, also when several tabs open in the same second (Open N
+  projects, a restart). Found in the real trials on 2026-12-27: `%RANDOM%` gives two tabs of the same second the same
+  number, and each got the other one's conversation.
 
 ## Interfaces
 
 - `conversation-read.js`: `readClaude(file, {sinceMs})` and `readCodex(file, {sinceMs})` return `{agent, session, cwd, file, firstRequest, events, summary, truncated, lastMs}`. An event is `{ms, kind, ...}` with `kind` `user`, `reply`, `decision` (`text`: an answer to a question, or an approved plan with its file), `command` (`command`, `result`, `ok`), `file` (`path`) or `error` (`error`, `text`). At most the last 24 MB of a file and its first 2 MB are read; `truncated` says that the middle was skipped. Unknown lines are ignored. Launchpad's own handoffs are not events.
 - `agent-switch.js hook`: one Claude Code event as JSON on stdin. `SessionStart` records the tab's conversation and gives a pending handoff; `UserPromptSubmit` catches the phrase. Reads `LAUNCHPAD_SWITCH_TAB`, set by the launcher.
 - `agent-switch.js begin codex|claude`: run by the launcher in the tab. Exit 0: ready, `tabs\<tab>.next` holds the Codex launch number or the Claude conversation number (empty: a new one). Exit 1: no switch, the reason was printed. Exit 3: no switch and the Claude conversation should be opened again.
+- `agent-switch.js tab`: prints a new tab number, digits only (AS21).
 - `agent-switch.js ended codex`: after Codex ends, stores its conversation number.
 - A handoff starts with `[launchpad-handoff <conversation id>-<n>]`.
 - `LAUNCHPAD_SWITCH_TAB` is digits only and set only when AS17's conditions hold.
@@ -70,6 +74,8 @@ Noam, 2026-12-27: the conversation stays in the same tab (no chat window of Laun
 
 ## Known misuse paths
 
+- **The phrase behind other text.** After Esc, Claude Code puts the stopped message back in the box; `switch to codex` typed
+  behind it is an ordinary message. The guide says: as the whole message.
 - **Closing the tab while Codex works.** The record stays; the next time that Claude conversation opens, it gets the handoff (AS15).
 - **`/clear` or another conversation opened in Claude.** The switch follows the conversation that is open in the tab at that moment.
 - **`/new` typed in Codex.** The conversation that carries the handoff mark stays the one that is resumed.

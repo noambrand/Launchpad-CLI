@@ -9,6 +9,7 @@
 //                                             the Codex launch number or the Claude conversation number (empty: a new one).
 //                                             Exit 1: no switch. Exit 3: no switch, open the same Claude conversation again.
 //   node agent-switch.js ended codex          The launcher, after Codex ended: stores Codex's conversation number.
+//   node agent-switch.js tab                  A number for a tab, digits only, never given twice (AS21).
 //   node agent-switch.js end-claude <pid> <conversation> <tab>   Started by the hook: ends this tab's Claude (STEP0, S3).
 //   node agent-switch.js codex-status         Codex's sign-in and limits, as one line of JSON (STEP0, S11).
 //
@@ -458,11 +459,18 @@ function hook() {
   return 0;
 }
 
+// Tabs closed more than 30 days ago leave small files; the conversations themselves stay.
+function tidyTabs() {
+  const dir = path.join(root(), 'tabs');
+  for (const n of list(dir)) try { const f = path.join(dir, n); if (Date.now() - fs.statSync(f).mtimeMs > 30 * 24 * 3600 * 1000) fs.unlinkSync(f); } catch (e) { /* next time */ }
+}
+
 function main(argv) {
   const [mode, a, b, c] = argv;
   if (mode === 'hook') return hook();
   if (mode === 'end-claude') return endClaude(a, b, c);
   if (mode === 'codex-status') { askCodexStatus(); return undefined; }
+  if (mode === 'tab') { tidyTabs(); process.stdout.write(BigInt('0x' + crypto.randomBytes(12).toString('hex')).toString().padStart(12, '1') + '\n'); return 0; }
   if (!tabId()) return 1;
   if (mode === 'begin' && a === 'codex') return beginCodex();
   if (mode === 'begin' && a === 'claude') return beginClaude();

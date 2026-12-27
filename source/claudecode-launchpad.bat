@@ -446,7 +446,11 @@ REM script is installed and Codex is set up; everywhere else the launch runs exa
 REM stay Claude's (AS8): their names, and what they had before, are kept so :codex_here can take them back.
 if not defined LAUNCHPAD_RESUME_CLAUDE set "LAUNCHPAD_SWITCH_TAB="
 set "LAUNCHPAD_ENV_NAMES="
-if not defined LAUNCHPAD_SWITCH_TAB if exist "%~dp0agent-switch.js" if exist "%~dp0kivun-codex-path.txt" set "LAUNCHPAD_SWITCH_TAB=!RANDOM!!RANDOM!!RANDOM!!RANDOM!"
+REM The number comes from agent-switch.js: two tabs of the same second would get the same RANDOM values (AS21).
+if not defined LAUNCHPAD_SWITCH_TAB if exist "%~dp0agent-switch.js" if exist "%~dp0kivun-codex-path.txt" (
+    for /f "usebackq delims=" %%T in (`node "%~dp0agent-switch.js" tab 2^>nul`) do set "LAUNCHPAD_SWITCH_TAB=%%T"
+    if not defined LAUNCHPAD_SWITCH_TAB set "LAUNCHPAD_SWITCH_TAB=!RANDOM!!RANDOM!!RANDOM!!RANDOM!"
+)
 set "ENV_FILE=%~dp0kivun-env.txt"
 if exist "!ENV_FILE!" (
     set "ENV_FIRST="
@@ -871,7 +875,8 @@ exit /b 0
 node "%~dp0configure-codex.js" run %KV_ID% --relaunch
 goto :codex_shell
 :codex_to_claude
-if not defined LAUNCHPAD_SWITCH_TAB set "LAUNCHPAD_SWITCH_TAB=%RANDOM%%RANDOM%%RANDOM%%RANDOM%"
+if not defined LAUNCHPAD_SWITCH_TAB for /f "usebackq delims=" %%T in (`node "%~dp0agent-switch.js" tab 2^>nul`) do set "LAUNCHPAD_SWITCH_TAB=%%T"
+if not defined LAUNCHPAD_SWITCH_TAB goto :codex_shell
 node "%~dp0agent-switch.js" begin claude
 if errorlevel 1 goto :codex_shell
 set "LAUNCHPAD_RESUME_CLAUDE=new"

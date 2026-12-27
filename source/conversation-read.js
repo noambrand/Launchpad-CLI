@@ -84,6 +84,8 @@ function readClaude(file, opts) {
         const ev = calls.get(b.tool_use_id); if (!ev) continue;
         const res = clean(typeof b.content === 'string' ? b.content : textOf(b.content));
         if (ev.kind === 'decision') { if (b.is_error) ev.failed = true; else ev.text = decided(ev.tool, res); continue; }
+        // A command the person stopped or refused: Claude Code's own words there are orders to Claude, not a result.
+        if (ev.kind === 'command' && b.is_error && /^The user doesn't want to proceed with this tool use/.test(res)) { ev.result = 'the person stopped this command before it finished, or refused it'; ev.ok = false; continue; }
         if (ev.kind === 'command') { ev.result = res; ev.ok = !b.is_error; const id = /background with ID:\s*([\w-]+)/i.exec(res); if (id && ev.background) background.set(id[1], ev.command); } else if (b.is_error) ev.failed = true;
       }
       const t = claudeTyped(o);
