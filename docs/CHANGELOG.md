@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-27
+
 ### Added: carry a conversation on in Codex when Claude stops, and back (Windows)
 
 When Claude Code reaches its usage limit in the middle of a job, the same tab carries it on in Codex. Type `switch to codex`
