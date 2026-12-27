@@ -1,7 +1,7 @@
 // configure-agent-switch.js install|uninstall
-// Adds Launchpad's two hooks for carrying a conversation on in Codex and back to ~/.claude/settings.json (install), or
+// Adds Launchpad's three hooks for carrying a conversation on in Codex and back to ~/.claude/settings.json (install), or
 // removes only them (uninstall). They run agent-switch.js from this same folder and finish before Claude goes on: one hands
-// Claude the note, the other stops the typed phrase. Requirements: docs/REQUIREMENTS-agent-switch.md, AS17, AS20.
+// Claude the note, one stops the typed phrase, one sees Claude's usage limit. Requirements: docs/REQUIREMENTS-agent-switch.md, AS17, AS20.
 // On a PC where Codex isn't set up, install adds nothing and takes out hooks an earlier setup added.
 //
 // Exit codes: 0 = done (or nothing to do), 1 = settings.json can't be read as a JSON object (never written), 2 = usage.
@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const EVENTS = ['SessionStart', 'UserPromptSubmit'];
+const EVENTS = ['SessionStart', 'UserPromptSubmit', 'StopFailure'];
 
 const home = process.env.HOME || process.env.USERPROFILE;
 const settingsFile = path.join(home, '.claude', 'settings.json');

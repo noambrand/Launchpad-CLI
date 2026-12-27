@@ -35,6 +35,27 @@ Noam, 2026-12-27: the conversation stays in the same tab (no chat window of Laun
   projects, a restart). Found in the real trials on 2026-12-27: `%RANDOM%` gives two tabs of the same second the same
   number, and each got the other one's conversation.
 
+### By itself at the limit (stage 2)
+
+- AS22. **Only when ticked.** "When Claude reaches its limit, carry on in Codex" in the picker's section 5, shown only when
+  Codex is set up. Off until the person ticks it; saved at once as `SWITCH_AT_LIMIT=true|false` in `config.txt`; a missing
+  line means off. The tick says that a summary of the conversation goes to OpenAI and uses the ChatGPT plan; ticking it is
+  the yes of AS12.
+- AS23. **Only a real usage limit.** Claude Code reports `rate_limit` also when its servers are busy. The switch happens only
+  when the message says that the person's own limit is reached ("You've hit your session limit", "... weekly limit",
+  "You've reached your Fable limit for this week", "usage limit reached"). Not for "not your usage limit", the fast-mode
+  limit, "Request rejected (429)", a sign-in error, a network error or any other error.
+- AS24. **Claude is ended only when Codex can take over.** Codex is found, signed in and not at its own limit, and no other
+  Claude Code is open in the folder; all of it is checked while Claude is still open. Otherwise nothing is ended: Claude
+  waits for its reset and goes on by itself, as without the tick.
+- AS25. **Once per limit.** The same limit (the same conversation and the same reset time) switches by itself once. A person who
+  goes back to Claude before the reset is not sent to Codex again.
+- AS26. **Not ticked, or not possible:** the status line says how: `type: switch to codex`. It goes away with the person's next
+  message, a switch, or a new session.
+- AS27. **The PC stays awake while Codex works** after a switch, as it does for Claude, unless `KEEP_AWAKE=false`. When Codex has
+  not written anything for 15 minutes, or has ended, the PC sleeps as usual.
+- AS28. **Going back is the person's choice**, also after the reset (as in stage 1).
+
 ## Interfaces
 
 - `conversation-read.js`: `readClaude(file, {sinceMs})` and `readCodex(file, {sinceMs})` return `{agent, session, cwd, file, firstRequest, events, summary, truncated, lastMs}`. An event is `{ms, kind, ...}` with `kind` `user`, `reply`, `decision` (`text`: an answer to a question, or an approved plan with its file), `command` (`command`, `result`, `ok`), `file` (`path`) or `error` (`error`, `text`). At most the last 24 MB of a file and its first 2 MB are read; `truncated` says that the middle was skipped. Unknown lines are ignored. Launchpad's own handoffs are not events.
@@ -54,8 +75,15 @@ Noam, 2026-12-27: the conversation stays in the same tab (no chat window of Laun
   Claude Code session in that folder removes it.
 - The tab's records: `conversations\tabs\<tab>.json` (`session`, `transcript`, `cwd`), `<tab>.request` (a switch was asked
   for from inside Claude), `<tab>.next`.
+- `StopFailure` is a third hook event. `agent-switch.js auto <pid> <conversation> <tab>` (started by it, in the background) does
+  the checks of AS24, writes `<tab>.request` with `auto` and ends Claude. `<tab>.limit` exists while AS26's line should show.
+- `conversations\auto.json`: the last limit that switched by itself, per conversation (AS25).
+- `agent-switch.js awake <tab>`: started by a switch to Codex; asks for wakefulness through `keep-awake.js` as session
+  `codex-<tab>`, and ends when `<tab>.codex` is gone (AS27).
 - Tests only: `LAUNCHPAD_TEST_CODEX_STATUS` (`{"signedIn":true,"atLimit":false,"resetsAt":0}`) stands in for Codex's answer
-  (S11); `LAUNCHPAD_TEST_WAIT_MS` shortens the 15 seconds of AS3.
+  (S11); `LAUNCHPAD_TEST_WAIT_MS` shortens the 15 seconds of AS3; with a stand-in answer the helper of AS27
+  starts only when `LAUNCHPAD_TEST_AWAKE_MS` (its step) is set.
+- The background helpers run from Node's own folder, so they never hold the project folder.
 
 ## Money and data consequences
 
@@ -68,7 +96,6 @@ Noam, 2026-12-27: the conversation stays in the same tab (no chat window of Laun
 ## Out of scope
 
 - A chat window of Launchpad's own; choosing the agent by task; Copilot and Antigravity; macOS (Launchpad's Codex option is Windows only).
-- The automatic switch at the limit: stage 2, after this one passed its trials.
 - Passing on images, Claude's thinking, or what helper agents said to each other (their results are in the conversation).
 - `switch to claude` typed inside Codex: end Codex and type `claude`.
 

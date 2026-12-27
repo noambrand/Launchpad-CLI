@@ -274,6 +274,12 @@ Use it when Claude Code reaches its usage limit in the middle of a job, or when 
 3. Codex says in two lines where the job stands, then goes on with it.
 4. To go back, end Codex with `/quit` and type `claude`. The same Claude conversation opens and knows what Codex did.
 
+**By itself at the limit:** in the picker's Advanced options, section 5, tick **When Claude reaches its limit, carry on in
+Codex**. It is off until you tick it. Launchpad first checks that Codex is signed in, has room left in its own limit, and that
+no other Claude Code tab is open in the same folder. Then the tab goes on in Codex; otherwise Claude waits for its reset as
+usual. Codex works with your own Codex settings, so it may stop to ask you something; the voice alert tells you. You go back
+to Claude when you want to: type `claude` after Codex has ended.
+
 You can also start from the folder picker: choose Codex, then **Carry on from Claude**. Codex takes over the last Claude
 conversation of that folder.
 

@@ -257,6 +257,8 @@ Claude conversation, and Claude knows what Codex did.
 - **In Claude:** type `switch to codex` as the whole message. It works at the usage limit too.
 - **After Claude or Codex has ended:** type `codex` or `claude` in the tab.
 - **In the folder picker:** choose Codex, then **Carry on from Claude**.
+- **By itself:** tick **When Claude reaches its limit, carry on in Codex** in the picker's Advanced options, section 5. At
+  Claude's usage limit the tab goes on in Codex while you are away, and the PC stays awake while Codex works.
 
 Each agent keeps its own conversation and gets a short note about what happened since its last turn. Launchpad writes the
 note on your PC from the saved conversation, takes out the keys and passwords it recognizes, and points to the full

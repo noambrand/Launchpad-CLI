@@ -5,12 +5,15 @@
 //   node agent-switch.js hook                 Claude Code's hooks (added by configure-agent-switch.js), one event as JSON on
 //                                             stdin. SessionStart: records the conversation open in this tab, and tells a
 //                                             resumed Claude what Codex did since. UserPromptSubmit: catches "switch to codex".
+//                                             StopFailure: Claude's own usage limit (AS22-AS26).
 //   node agent-switch.js begin codex|claude   The launcher, in the tab, after an agent ended. Exit 0: go on, <tab>.next holds
 //                                             the Codex launch number or the Claude conversation number (empty: a new one).
 //                                             Exit 1: no switch. Exit 3: no switch, open the same Claude conversation again.
 //   node agent-switch.js ended codex          The launcher, after Codex ended: stores Codex's conversation number.
 //   node agent-switch.js tab                  A number for a tab, digits only, never given twice (AS21).
 //   node agent-switch.js end-claude <pid> <conversation> <tab>   Started by the hook: ends this tab's Claude (STEP0, S3).
+//   node agent-switch.js auto <pid> <conversation> <tab>   Started by the hook at the limit: ends Claude if Codex is ready.
+//   node agent-switch.js awake <tab>          Started by a switch: keeps the PC awake while Codex works (AS27).
 //   node agent-switch.js codex-status         Codex's sign-in and limits, as one line of JSON (STEP0, S11).
 //
 // The two agents' own saved conversations are only read (AS4). Everything Launchpad keeps is under
@@ -25,6 +28,8 @@ const { readClaude, readCodex, MARK } = require('./conversation-read.js');
 
 const LIMIT = 9800;                       // AS5: Claude Code cuts what a hook tells it at 10,000 characters
 const STATUS_MS = 10000;                  // AS13
+// AS23: the person's own limit, never "not your usage limit", a busy server (429) or the fast-mode limit.
+const OWN_LIMIT = /^\s*You['’]ve (hit|reached) your (?!fast\b)[^\n]{0,60}?\blimit\b|\busage limit reached\b/i;
 const PHRASE = /^\s*switch\s+to\s+codex\s*\.?\s*$/i;
 // STEP0, S4: what Claude's full-screen page leaves switched on in the terminal.
 const CLEAN = '\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1004l\x1b[?2004l\x1b[?2031l\x1b[<u\x1b[>4;0m\x1b[?25h\x1b[0m';
@@ -289,7 +294,7 @@ function claudeIsGone(session, folder) {
     const p = path.join(__dirname, f);
     if (!isFile(p)) continue;
     try {
-      const c = cp.spawn(process.execPath, [p, 'hook'], { detached: true, stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true });
+      const c = cp.spawn(process.execPath, [p, 'hook'], { cwd: path.dirname(process.execPath), detached: true, stdio: ['pipe', 'ignore', 'ignore'], windowsHide: true });
       c.on('error', () => {}); c.stdin.on('error', () => {});
       c.stdin.end(JSON.stringify({ hook_event_name: 'SessionEnd', session_id: session, cwd: folder, reason: 'other' }));
       c.unref();
@@ -297,21 +302,43 @@ function claudeIsGone(session, folder) {
   }
 }
 
+// Config switches Launchpad's picker writes: KEEP_AWAKE (on unless false), SWITCH_AT_LIMIT (off unless true).
+function setting(name) {
+  try { const m = new RegExp('^[ \\t]*' + name + '[ \\t]*=(.*)$', 'm').exec(fs.readFileSync(path.join(lpDir(), 'config.txt'), 'utf8')); return m ? m[1].trim().toLowerCase() : ''; } catch (e) { return ''; }
+}
+// Started from Node's own folder: a program that runs in the project folder would keep it from being renamed or deleted.
+function helper(...args) { cp.spawn(process.execPath, [__filename, ...args], { cwd: path.dirname(process.execPath), detached: true, stdio: 'ignore', windowsHide: true }).unref(); }
+// AS27: Codex has no hooks of its own that say it works, but it writes its conversation file all the time.
+function awake(tab) {
+  if (!/^\d{4,40}$/.test(tab || '')) return 0;
+  const ka = require('./keep-awake.js'), step = Number(env.LAUNCHPAD_TEST_AWAKE_MS) || 60000, session = 'codex-' + tab, mark = tabFile('codex', tab), started = Date.now();
+  const ask = on => ka.handle({ hook_event_name: on ? 'UserPromptSubmit' : 'Stop', session_id: session }, { launchpadDir: lpDir() });
+  for (let quiet = 0; isFile(mark) && Date.now() - started < 24 * 3600 * 1000 && quiet < 60; sleep(step)) {
+    const c = loadConv(fs.readFileSync(mark, 'utf8').trim()), f = c && codexOf(c);
+    let last = started; try { if (f) last = Math.max(last, fs.statSync(f).mtimeMs); } catch (e) { /* not there yet */ }
+    const busy = Date.now() - last < 15 * 60000;
+    quiet = busy ? 0 : quiet + 1;
+    ask(busy);
+  }
+  ask(false);
+  return 0;
+}
+
 // ---------------------------------------------------------------- to Codex
 // The checks and the handoff, for the launcher (begin codex) and for the picker's "Carry on from Claude".
 // claude: { session, file }. Returns { conv, sessionId, handoff }. Throws Refused with the sentence for the person.
-function toCodex(claude, folder) {
+function toCodex(claude, folder, auto) {
   const data = readClaude(claude.file);
   if (!data || !data.events.length) refuse('There is no saved Claude conversation here yet, so there is nothing to carry on.');
   const wait = Number(env.LAUNCHPAD_TEST_WAIT_MS) || 15000, until = Date.now() + wait, mine = () => running(s => s.sessionId === claude.session);
   while (mine().length) { if (Date.now() > until) refuse('Claude is still running with this conversation. End it first (type /exit there), then try again.'); sleep(300); }
   const codex = codexTools().resolveCodex(env);
   if (codex.missing) refuse('Codex was not found on this PC. Run the Launchpad installer again and choose Codex.');
-  if (running(s => s.sessionId !== claude.session && s.kind !== 'background' && samePath(s.cwd, folder)).length &&
-    !agree('Another Claude Code tab is open in the same folder. Two agents that change the same files can overwrite each other.\nPress Enter to carry on in Codex anyway, or type n to stop.')) refuse('Codex was not started.');
+  if (othersIn(folder, claude.session).length && (auto ||
+    !agree('Another Claude Code tab is open in the same folder. Two agents that change the same files can overwrite each other.\nPress Enter to carry on in Codex anyway, or type n to stop.'))) refuse('Another Claude Code tab is open in the same folder, so Codex was not started.');
   const told = path.join(root(), 'told.txt');
   if (!isFile(told)) {
-    if (!agree('To carry on, Codex gets a summary of this conversation. It is sent to OpenAI and uses your ChatGPT plan.\nKeys and passwords Launchpad recognizes are taken out first.\nPress Enter to carry on in Codex, or type n to stay with Claude.')) refuse('Codex was not started.');
+    if (!auto && !agree('To carry on, Codex gets a summary of this conversation. It is sent to OpenAI and uses your ChatGPT plan.\nKeys and passwords Launchpad recognizes are taken out first.\nPress Enter to carry on in Codex, or type n to stay with Claude.')) refuse('Codex was not started.');
     write(told, new Date().toISOString() + '\n');
   }
   const st = codexStatus(codex);
@@ -332,19 +359,24 @@ function toCodex(claude, folder) {
   try { write(switchedFile(folder), new Date().toISOString() + '\n'); } catch (e) { /* auto-continue only types into a waiting Claude */ }
   return { conv, sessionId: known ? conv.codex.session : null, handoff: note && note.file };
 }
+const othersIn = (folder, session) => running(s => s.sessionId !== session && s.kind !== 'background' && samePath(s.cwd, folder));
 function when(sec) { const t = new Date(sec * 1000), p = n => String(n).padStart(2, '0'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][t.getDay()] + ' ' + p(t.getHours()) + ':' + p(t.getMinutes()); }
 
 function beginCodex() {
   const inside = isFile(tabFile('request')), tab = readJson(tabFile('json')) || {};
-  drop(tabFile('request')); drop(tabFile('next'));
+  const auto = inside && /^auto/.test(fs.readFileSync(tabFile('request'), 'utf8'));
+  drop(tabFile('request')); drop(tabFile('next')); drop(tabFile('limit'));
   if (inside && process.stdout.isTTY) process.stdout.write(CLEAN);
   try {
     if (!tab.session || !tab.transcript) refuse('There is no saved Claude conversation in this tab yet, so there is nothing to carry on.');
-    const folder = tab.cwd || process.cwd(), s = toCodex({ session: tab.session, file: tab.transcript }, folder);
+    const folder = tab.cwd || process.cwd(), s = toCodex({ session: tab.session, file: tab.transcript }, folder, auto);
     const id = codexTools().createLaunch({ agent: 'codex', workdir: codexTools().workFolder(folder), conv: 'session', sessionId: s.sessionId, handoff: s.handoff, model: null, customFlags: '', startup: [] }, env);
     write(tabFile('json'), JSON.stringify(Object.assign(tab, { conversation: s.conv.id, launch: id })) + '\n');
     write(tabFile('next'), id + '\n');
     claudeIsGone(tab.session, folder);
+    write(tabFile('codex'), s.conv.id + '\n');
+    if (setting('KEEP_AWAKE') !== 'false' && (!env.LAUNCHPAD_TEST_CODEX_STATUS || env.LAUNCHPAD_TEST_AWAKE_MS)) helper('awake', tabId());
+    if (auto) { say(''); say('  Claude Code reached its usage limit.'); }
     say(''); say('  Claude Code → Codex: Codex carries on with this conversation, in this tab.'); say('');
     return 0;
   } catch (e) {
@@ -368,6 +400,7 @@ function fromPicker(folder, tools) {
   }
 }
 function endedCodex() {
+  drop(tabFile('codex'));
   const tab = readJson(tabFile('json')), c = tab && tab.conversation && loadConv(tab.conversation);
   if (!c || !codexOf(c)) return 0;
   saveConv(c);
@@ -416,6 +449,7 @@ function onStart(ev) {
     if (tab) {
       const fresh = isFile(tabFile('new')) ? fs.readFileSync(tabFile('new'), 'utf8').trim() : '';
       if (fresh) { drop(tabFile('new')); c = loadConv(fresh); if (c) c.claude = { session, file: ev.transcript_path || null }; }
+      drop(tabFile('limit'));
       const old = readJson(tabFile('json')) || {};
       write(tabFile('json'), JSON.stringify({ session, transcript: ev.transcript_path || null, cwd: ev.cwd || process.cwd(), conversation: c ? c.id : old.session === session ? old.conversation : undefined }) + '\n');
     }
@@ -433,14 +467,44 @@ function onStart(ev) {
 }
 function onPrompt(ev) {
   const session = cleanId(ev.session_id), tab = tabId();
+  if (tab) drop(tabFile('limit'));
   if (!tab || !session || typeof ev.prompt !== 'string' || !PHRASE.test(ev.prompt)) return 0;
   const me = running(s => s.sessionId === session)[0];
   if (!me) { process.stderr.write('To carry on in Codex: type /exit, then type codex.'); return 2; }
   write(tabFile('request'), 'codex\n');
   if (ev.transcript_path) { const old = readJson(tabFile('json')) || {}; write(tabFile('json'), JSON.stringify(Object.assign(old, { session, transcript: ev.transcript_path, cwd: ev.cwd || old.cwd })) + '\n'); }
-  cp.spawn(process.execPath, [__filename, 'end-claude', String(me.pid), session, tab], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  helper('end-claude', String(me.pid), session, tab);
   process.stderr.write('Codex carries on in this tab in a moment.');
   return 2;
+}
+// AS22-AS26. Only notes and a background helper here: Claude Code doesn't wait for this event's answer.
+function onLimit(ev) {
+  const session = cleanId(ev.session_id), tab = tabId(), text = String(ev.last_assistant_message || '');
+  if (!tab || !session || ev.agent_id || ev.error !== 'rate_limit' || !OWN_LIMIT.test(text) || /not your usage limit/i.test(text)) return;
+  const me = setting('SWITCH_AT_LIMIT') === 'true' ? running(s => s.sessionId === session)[0] : null;
+  // The same limit is told by its reset time; without one, by its whole sentence (AS25).
+  const key = ((/resets?\b[^\n]*/i.exec(text) || [text])[0]).trim().slice(0, 200), file = path.join(root(), 'auto.json'), all = readJson(file) || {}, before = all[session];
+  if (!me || (before && before.key === key && Date.now() - before.at < 8 * 24 * 3600 * 1000)) { write(tabFile('limit'), '1\n'); return; }
+  const j = readJson(tabFile('json')) || {};
+  write(tabFile('json'), JSON.stringify(Object.assign(j, { session, transcript: ev.transcript_path || j.transcript, cwd: ev.cwd || j.cwd, limit: key })) + '\n');
+  helper('auto', String(me.pid), session, tab);
+}
+// AS24: everything a switch needs is checked while Claude is still open; if something is missing, Claude is left alone and
+// goes on by itself after its reset.
+function autoSwitch(pid, session, tab) {
+  const j = readJson(tabFile('json', tab)) || {}, folder = j.cwd || process.cwd();
+  let ready = false;
+  try {
+    const data = j.transcript && readClaude(j.transcript), codex = codexTools().resolveCodex(env), st = codex.missing ? null : codexStatus(codex);
+    ready = !!(data && data.events.length) && !codex.missing && !!st && st.signedIn !== false && !st.atLimit && !othersIn(folder, session).length;
+  } catch (e) { ready = false; }
+  if (!ready) { write(tabFile('limit', tab), '1\n'); return 0; }
+  const file = path.join(root(), 'auto.json'), all = readJson(file) || {};
+  for (const k of Object.keys(all)) if (Date.now() - all[k].at > 30 * 24 * 3600 * 1000) delete all[k];
+  all[session] = { key: j.limit, at: Date.now() };
+  write(file, JSON.stringify(all) + '\n');
+  write(tabFile('request', tab), 'auto\n');
+  return endClaude(pid, session, tab);
 }
 function endClaude(pid, session, tab) {
   sleep(700);                                     // Claude shows the hook's line and saves the conversation first
@@ -455,6 +519,7 @@ function hook() {
   try {
     if (ev.hook_event_name === 'SessionStart') onStart(ev);
     if (ev.hook_event_name === 'UserPromptSubmit') return onPrompt(ev);
+    if (ev.hook_event_name === 'StopFailure') onLimit(ev);
   } catch (e) { /* AS18: a turn never fails because of this */ }
   return 0;
 }
@@ -469,6 +534,8 @@ function main(argv) {
   const [mode, a, b, c] = argv;
   if (mode === 'hook') return hook();
   if (mode === 'end-claude') return endClaude(a, b, c);
+  if (mode === 'auto') return autoSwitch(a, b, c);
+  if (mode === 'awake') return awake(a);
   if (mode === 'codex-status') { askCodexStatus(); return undefined; }
   if (mode === 'tab') { tidyTabs(); process.stdout.write(BigInt('0x' + crypto.randomBytes(12).toString('hex')).toString().padStart(12, '1') + '\n'); return 0; }
   if (!tabId()) return 1;

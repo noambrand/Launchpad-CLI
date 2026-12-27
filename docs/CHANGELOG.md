@@ -9,6 +9,8 @@ in Claude, `codex` after Claude has ended, or choose Codex and **Carry on from C
 note with your requests, your decisions, the approved plan, the changed files, the last results and what is left. Type
 `claude` after Codex has ended, and the same Claude conversation opens and knows what Codex did.
 
+- **When Claude reaches its limit, carry on in Codex** (Advanced options, section 5; off until you tick it) does it by itself
+  when Codex is ready, once per limit. The PC stays awake while Codex works.
 - Each agent keeps its own conversation and is told only what happened since its last turn.
 - Launchpad writes the note on your PC and takes out the keys and passwords it recognizes. Before the first switch it tells
   you that the summary goes to OpenAI and uses your ChatGPT plan.

@@ -2660,6 +2660,25 @@
     writeUtf8NoBom(configFile, content);
   }
 
+  // ---- When Claude reaches its limit, carry on in Codex (SWITCH_AT_LIMIT in config.txt; docs/REQUIREMENTS-agent-switch.md,
+  //      AS22). Off unless config.txt says SWITCH_AT_LIMIT=true; the row shows only when Codex is set up. A click saves at once.
+  function applySwitchAtLimitToUI() {
+    var cb = document.getElementById("switch-at-limit"), set = false;
+    try { set = fso.FileExists(codexPathFile); } catch (e) {}
+    showEl("switch-limit-row", set);
+    if (cb) cb.checked = (readConfigValue("SWITCH_AT_LIMIT", "false").toLowerCase() === "true");
+  }
+  function onSwitchAtLimitToggle() {
+    var cb = document.getElementById("switch-at-limit"), val = (cb && cb.checked) ? "true" : "false";
+    try { writeConfigValue("SWITCH_AT_LIMIT", val); } catch (e) {}
+    var s = document.getElementById("switchlimit-status");
+    if (s) {
+      s.className = "status saved";
+      s.innerText = (val === "true") ? "✓ on" : "✓ off";
+      try { setTimeout(function () { try { s.innerText = ""; s.className = "status"; } catch (_) {} }, 1600); } catch (_) {}
+    }
+  }
+
   function onKeepAwakeToggle() {
     var cb = document.getElementById("keep-awake");
     var val = (cb && cb.checked) ? "true" : "false";
@@ -3172,6 +3191,7 @@
       applySoundConfigToUI();
       applyColorToUI(readTerminalColor());
       applyAutoContinueToUI(readAutoContinue());
+      try { applySwitchAtLimitToUI(); } catch (_) {}
       try { var ka = document.getElementById("keep-awake"); if (ka) ka.checked = (readKeepAwake() === "true"); } catch (_) {}
       try { var rr = document.getElementById("reopen-after-restart"); if (rr) rr.checked = (readReopen() === "true"); } catch (_) {}
       try { var wo = document.getElementById("snd-waitorder"); if (wo) wo.checked = (readWaitOrder() === "true"); } catch (_) {}
@@ -3395,6 +3415,11 @@
     <div class="check-row">
       <label title="When the 5-hour usage limit resets, a background watcher focuses this tab and types &quot;continue&quot; once so work resumes on its own. Needs the PC awake and the tab still open. CAUTION: it can't see the screen — if a permission prompt is showing at reset time the keystrokes land there; &quot;Auto-accept file edits&quot; above helps but only for file-edit prompts (a command or tool prompt still gets the keys). It does not bypass the limit; use at your own risk."><input type="checkbox" id="auto-continue" onclick="onAutoContinueToggle()" /> Auto-type <b>continue</b> after the 5-hour limit resets</label>
       <span class="status" id="autocontinue-status" style="margin-left:10px;"></span>
+    </div>
+    <div class="check-row" id="switch-limit-row" style="display:none">
+      <label title="At Claude's usage limit the same tab carries the job on in Codex by itself. Codex gets a summary of the conversation: it goes to OpenAI and uses your ChatGPT plan. Codex works with your own Codex settings and asks you when it needs to. Type claude after Codex has ended to go back to the same Claude conversation."><input type="checkbox" id="switch-at-limit" onclick="onSwitchAtLimitToggle()" /> When Claude reaches its limit, carry on in Codex</label>
+      <span style="color:#707070">(a summary goes to OpenAI and uses your ChatGPT plan)</span>
+      <span class="status" id="switchlimit-status" style="margin-left:10px;"></span>
     </div>
     <div class="flag-help" id="help-autocontinue" style="display:none"><b>Keep the PC awake</b> (on by default): while Claude works, or waits for its 5-hour limit to reset, Windows doesn't go to sleep by itself, so Claude Code carries on by itself after the reset. When Claude finishes or waits for you, the PC sleeps as usual. Closing the lid or choosing Sleep still sleeps the PC.<br><b>Reopen my open projects after a restart</b> (on by default): when Windows restarts, shuts down or signs you out while Claude Code tabs are open, they open again at your next sign-in, each in its folder, with the same choices, back in its last conversation, waiting for you; nothing is typed into them. Tabs you close yourself stay closed.<br><b>Keep my 5-hour windows running</b> (off by default): in the hours you pick, whenever no 5-hour window is running, Launchpad sends Claude a one-word &quot;hi&quot; with Haiku, the smallest model, so a window starts. When you sit down, part of a window has already passed, so the next one comes sooner. Each &quot;hi&quot; uses a small part of your plan. The PC has to be on and awake in those hours, and plugged in if it is a laptop.<br><b>Auto-type continue</b> (off by default): resumes idle work unattended once the limit's real reset time passes (it does <b>not</b> bypass the limit). Requires the PC awake and this tab still open. Because the watcher can't read the screen, <b>Auto-accept file edits</b> helps, but it only auto-accepts file-edit prompts, so a pending command or tool prompt still gets the keystrokes. May spend quota on unwanted work, so use at your own risk.</div>
   </div>
