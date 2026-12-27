@@ -644,7 +644,7 @@ if not "%~1"=="new" set "FINAL_FLAGS=!SWITCH_FLAGS! --resume %~1"
 set "LAUNCHPAD_RESUME_CLAUDE="
 REM Codex did something since: Claude is told by its hook, and this first message has it say where things stand.
 set "SWITCH_SAY="
-if exist "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.news" set "SWITCH_SAY="Launchpad: Codex worked on this project. The note from Launchpad says what was done. Tell me in two short lines where the task stands, then carry on with it if it is not finished.""
+if exist "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.news" set "SWITCH_SAY= "Launchpad: Codex worked on this project. The note from Launchpad says what was done. Tell me in two short lines where the task stands, then carry on with it if it is not finished.""
 if defined SWITCH_SAY del "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.news" >nul 2>&1
 call :launch_claude "!FINAL_FLAGS!"
 if "%~1"=="new" set "FINAL_FLAGS=!SWITCH_FLAGS! --continue"
@@ -719,14 +719,14 @@ if not "!_T: --advisor =!"=="!_T!" if exist "!SCRIPT_DIR!advisor-prompt.txt" set
 set "_T="
 if defined _ADV_RULES (
     if defined LANG_PROMPT (
-        claude !_FLAGS! !_ADV_RULES! --append-system-prompt "!LANG_PROMPT!" !SWITCH_SAY!
+        claude !_FLAGS! !_ADV_RULES! --append-system-prompt "!LANG_PROMPT!"!SWITCH_SAY!
     ) else (
-        claude !_FLAGS! !_ADV_RULES! !SWITCH_SAY!
+        claude !_FLAGS! !_ADV_RULES!!SWITCH_SAY!
     )
 ) else if defined LANG_PROMPT (
-    claude !_FLAGS! --append-system-prompt "!LANG_PROMPT!" !SWITCH_SAY!
+    claude !_FLAGS! --append-system-prompt "!LANG_PROMPT!"!SWITCH_SAY!
 ) else (
-    claude !_FLAGS! !SWITCH_SAY!
+    claude !_FLAGS!!SWITCH_SAY!
 )
 if not defined LAUNCHPAD_SWITCH_TAB exit /b !ERRORLEVEL!
 set "SWITCH_RC=!ERRORLEVEL!"
