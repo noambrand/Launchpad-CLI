@@ -14,7 +14,8 @@ hides that.
 - PN1. Every window of Launchpad has "Launchpad AI" in its title: the picker is titled just "Launchpad AI"; the icon fixer
   and the message boxes name it too. The program file describes itself as "Launchpad AI" (Windows shows that in the taskbar
   menu and in Task Manager).
-- PN2. The installer, the uninstaller and Windows' list of apps say "Launchpad AI".
+- PN2. The installer, the uninstaller, Windows' list of apps and the titles of the GitHub releases say "Launchpad AI", without
+  "CLI" (Noam, 2026-12-27: "Launchpad AI (CLI) or Launchpad AI CLI ?", "what is best?": one name everywhere, in plain words).
 - PN3. The desktop icon, the Start menu folder and entry, and the Send to entry are named "Launchpad AI". An update renames
   the ones an earlier version made, so there is one of each afterwards and the desktop icon keeps its place.
 - PN4. A taskbar pin made before keeps working. It keeps its old label until the person pins again: Windows gives a program no

@@ -13,7 +13,7 @@ stands beside Launch and offers the folder's name, and a new user sees no list u
 history** is **Recent folders**. **Remove** takes a project off the list; its folder and files stay. Your saved profiles are all
 there.
 
-### Changed: the window, the shortcuts and the installer are named Launchpad AI (Windows)
+### Changed: the window, the shortcuts, the installer and the release titles say Launchpad AI (Windows)
 
 The desktop icon, the Start menu entry and Send To get the new name in place. A taskbar pin made earlier keeps working and
 keeps its old label until you pin again; if you pinned Launchpad to the Start menu, pin it once more.

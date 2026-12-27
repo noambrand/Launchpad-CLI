@@ -1,4 +1,4 @@
-![Launchpad AI CLI demo](https://raw.githubusercontent.com/noambrand/launchpad-cli/main/assets/launchpad-demo.gif)
+![Launchpad AI demo](https://raw.githubusercontent.com/noambrand/launchpad-cli/main/assets/launchpad-demo.gif)
 
 ## Windows
 

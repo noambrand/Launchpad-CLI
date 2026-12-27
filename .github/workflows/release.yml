@@ -190,7 +190,7 @@ jobs:
           else
             echo "Creating draft release $TAG..."
             gh release create "$TAG" release-assets/* \
-              --title "Launchpad AI CLI $TAG" \
+              --title "Launchpad AI $TAG" \
               --notes-file release-notes.md \
               --draft
           fi
