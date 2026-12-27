@@ -973,6 +973,14 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "WARNING: Could not add the waiting-order hooks (exit code: $0)"
   ${EndIf}
 
+  ; v3.24.0: carry a conversation on in Codex and back (docs\REQUIREMENTS-agent-switch.md, AS17, AS20). Adds its hooks
+  ; only on a PC where Codex is already set up; the Codex section below runs it again once it has set Codex up.
+  nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" install'
+  Pop $0
+  ${If} $0 != 0
+    DetailPrint "WARNING: Could not add the hooks for carrying on in Codex (exit code: $0)"
+  ${EndIf}
+
   ; v3.15.0: reopen the open projects after a restart (docs\REQUIREMENTS-reopen-after-restart.md, RR10).
   ; Sets the person's own sign-in entry when REOPEN_AFTER_RESTART is on; never changes that choice.
   nsExec::ExecToLog '"$NodeExe" "$INSTDIR\reopen-tabs.js" install'
@@ -1078,6 +1086,12 @@ Section /o "!Install Codex (Required)" SecCodex
     ${If} $1 S== "0"
       StrCpy $CodexOK "1"
       DetailPrint "Codex installed and selected"
+      ; Now that Codex is set up: its hooks in Claude Code's settings (docs\REQUIREMENTS-agent-switch.md, AS20). A PC
+      ; without Claude Code gets no settings.json from this.
+      ${If} ${FileExists} "$PROFILE\.claude\settings.json"
+        nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" install'
+        Pop $1
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 
@@ -1105,19 +1119,6 @@ Section /o "!Install Codex (Required)" SecCodex
       nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-codex.js" set-agent codex'
       Pop $1
       MessageBox MB_OK|MB_ICONEXCLAMATION "Codex could not be installed.$\n$\nDetails: $INSTDIR\install-log.txt$\n$\nRun this installer again to finish installing Codex. Until then, Launchpad shows a repair message instead of starting Codex." /SD IDOK
-    ${EndIf}
-  ${EndIf}
-SectionEnd
-
-; v3.24.0: the hooks that carry a conversation on in Codex and back (docs\REQUIREMENTS-agent-switch.md, AS17, AS20).
-; After the Codex section, because the script adds them only on a PC where Codex is set up, and takes them out elsewhere.
-Section "-Carry on in Codex" SecAgentSwitch
-  ${If} $NodeExe != ""
-  ${AndIf} ${FileExists} "$INSTDIR\configure-agent-switch.js"
-    nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" install'
-    Pop $0
-    ${If} $0 != 0
-      DetailPrint "WARNING: Could not add the hooks for carrying on in Codex (exit code: $0)"
     ${EndIf}
   ${EndIf}
 SectionEnd

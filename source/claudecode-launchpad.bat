@@ -545,12 +545,17 @@ echo   Claude ended. You're now at a normal command prompt.
 echo   Type  claude  to return to Claude, or  exit  to close.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey claude=exit 42& set NoDefaultCurrentDirectoryInExePath="
+call :claude_prompt
 if !ERRORLEVEL! EQU 42 (
     call :launch_claude "!FINAL_FLAGS!"
     goto :interactive_shell
 )
 exit /b 0
+
+:claude_prompt
+REM The normal prompt, with "claude" as the way back; its exit code says what was typed.
+cmd /k "doskey claude=exit 42& set NoDefaultCurrentDirectoryInExePath="
+exit /b !ERRORLEVEL!
 
 REM ----------------------------------------------------------------
 REM   The same tab carries the conversation on in Codex, and back
@@ -566,7 +571,10 @@ echo   Type  claude  to return to Claude, or  exit  to close.
 echo   Type  codex  to carry on this conversation in Codex.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey claude=exit 42& doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
+REM A macro belongs to the tab, so "codex" set here works at the prompt that opens next. It is set while programs named
+REM without a path still come from PATH only.
+doskey codex=exit 43
+call :claude_prompt
 if !ERRORLEVEL! EQU 43 goto :to_codex
 if !ERRORLEVEL! EQU 42 (
     call :launch_claude "!FINAL_FLAGS!"
@@ -594,7 +602,8 @@ echo   Type  claude  to carry on this conversation in Claude Code.
 echo   Type  codex  to return to Codex, or  exit  to close.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey claude=exit 42& doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
+doskey codex=exit 43
+call :claude_prompt
 if !ERRORLEVEL! EQU 43 (
     call :run_codex_here --relaunch
     goto :codex_here_shell
@@ -847,12 +856,11 @@ echo  ------------------------------------------------------------
 echo   Codex ended. You're now at a normal command prompt.
 echo   Type  codex  to return to Codex, or  exit  to close.
 REM Claude Code can carry this conversation on in this tab (docs/REQUIREMENTS-agent-switch.md, AS1).
-set "CLAUDE_KEY="
-if exist "%~dp0agent-switch.js" where claude >nul 2>&1 && set "CLAUDE_KEY=doskey claude=exit 42& "
-if defined CLAUDE_KEY echo   Type  claude  to carry on this conversation in Claude Code.
+REM The macro belongs to the tab, so it works at the prompt that opens next.
+if exist "%~dp0agent-switch.js" where claude >nul 2>&1 && doskey claude=exit 42 && echo   Type  claude  to carry on this conversation in Claude Code.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey codex=exit 43& %CLAUDE_KEY%set NoDefaultCurrentDirectoryInExePath="
+cmd /k "doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
 if %ERRORLEVEL% EQU 43 goto :codex_relaunch
 if %ERRORLEVEL% EQU 42 goto :codex_to_claude
 :codex_over
