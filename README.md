@@ -248,6 +248,23 @@ two companies work on the same job. The installer sets up OpenAI's own free add-
 
 Details: [Quick Start](docs/QUICK_START.md#claude-hands-work-to-codex) and [Troubleshooting](TROUBLESHOOTING.md#claude-hands-work-to-codex).
 
+## Claude stopped in the middle? Carry on in Codex, and back (Windows)
+
+Claude Code reaches its usage limit halfway through a job. With Codex on the same PC, the same tab carries the job on:
+Codex knows what you asked for, what you decided and why, what is done and what is left. Later you go back to the same
+Claude conversation, and Claude knows what Codex did.
+
+- **In Claude:** type `switch to codex` as the whole message. It works at the usage limit too.
+- **After Claude or Codex has ended:** type `codex` or `claude` in the tab.
+- **In the folder picker:** choose Codex, then **Carry on from Claude**.
+
+Each agent keeps its own conversation and gets a short note about what happened since its last turn. Launchpad writes the
+note on your PC from the saved conversation, takes out the keys and passwords it recognizes, and points to the full
+conversation. The first time, Launchpad tells you that this summary goes to OpenAI and uses your ChatGPT plan, and waits
+for your Enter. Your files stay as they are, and only one agent works in the tab at a time.
+
+Details: [Quick Start](docs/QUICK_START.md#carry-on-in-codex-and-back).
+
 ## Quick Start
 
 ### Windows
