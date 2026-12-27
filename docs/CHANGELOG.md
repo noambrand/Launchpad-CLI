@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.24.1] - 2026-12-27
+
 ### Changed: the folder picker shows more profiles and keeps Launch in view (Windows)
 
 - The buttons of the **Profile** row stand at its right edge, in two lines when you have many profiles, so the profile names
