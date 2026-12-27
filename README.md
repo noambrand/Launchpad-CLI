@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/launchpad-demo.gif" width="700" alt="ClaudeCode Launchpad CLI in action: pick a project, Claude Code works on real files, several projects in tabs, voice alerts, right-click any folder, one installer">
+  <img src="assets/launchpad-demo.gif" width="700" alt="Launchpad AI in action: pick a project, Claude Code works on real files, several projects in tabs, voice alerts, right-click any folder, one installer">
 </p>
 
 <p align="center">
@@ -47,7 +47,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> &bull;
-  <a href="#why-launchpad-cli">Why Launchpad CLI?</a> &bull;
+  <a href="#why-launchpad-ai">Why Launchpad AI?</a> &bull;
   <a href="#right-to-left-on-windows-hebrew-arabic-persian-and-urdu">Right to left</a> &bull;
   <a href="#status-bar">Status Bar</a> &bull;
   <a href="#tech-stack">Tech Stack</a> &bull;
@@ -71,9 +71,9 @@
 
 ## English
 
-## Why Launchpad CLI?
+## Why Launchpad AI?
 
-|  | Manual Setup | Launchpad CLI |
+|  | Manual Setup | Launchpad AI |
 |---|---|---|
 | **Get Claude Code, Codex, GitHub Copilot or Antigravity running** | Find Node.js, Git and the agent's installer, run them in order, fix PATH | One installer, one click |
 | **Read Claude's replies in Hebrew, Arabic, Persian and Urdu** | Lines start at the left edge, brackets face backwards | On Windows, they read right to left as soon as you install |
@@ -288,7 +288,7 @@ Details: [Quick Start](docs/QUICK_START.md#carry-on-in-codex-and-back).
 3. Double-click the **"Launchpad AI"** desktop shortcut
 4. Pick a folder and tell your agent what to do
 
-> **SmartScreen / antivirus note:** the installer is **code-signed** by its verified publisher. A brand-new signature still builds Microsoft SmartScreen reputation over time, so for a short while you may still see *"Windows protected your PC"* (click **More info → Run anyway**), and some antivirus (e.g. McAfee) may warn. This is a **false positive**. Launchpad CLI is open-source (MIT) with [auditable source](https://github.com/noambrand/launchpad-cli), installs only official tools (Node.js, Git, Windows Terminal, Claude via [Anthropic's official installer](https://claude.ai/install.cmd), Codex or GitHub Copilot from npm, and Antigravity via [Google's official installer](https://antigravity.google/cli/install.cmd)), and deliberately avoids the download/elevation tricks antivirus watches for. You can scan the file yourself on [VirusTotal](https://www.virustotal.com/). More detail in [TROUBLESHOOTING](TROUBLESHOOTING.md#antivirus-or-smartscreen-flags-the-installer-false-positive).
+> **SmartScreen / antivirus note:** the installer is **code-signed** by its verified publisher. A brand-new signature still builds Microsoft SmartScreen reputation over time, so for a short while you may still see *"Windows protected your PC"* (click **More info → Run anyway**), and some antivirus (e.g. McAfee) may warn. This is a **false positive**. Launchpad AI is open-source (MIT) with [auditable source](https://github.com/noambrand/launchpad-cli), installs only official tools (Node.js, Git, Windows Terminal, Claude via [Anthropic's official installer](https://claude.ai/install.cmd), Codex or GitHub Copilot from npm, and Antigravity via [Google's official installer](https://antigravity.google/cli/install.cmd)), and deliberately avoids the download/elevation tricks antivirus watches for. You can scan the file yourself on [VirusTotal](https://www.virustotal.com/). More detail in [TROUBLESHOOTING](TROUBLESHOOTING.md#antivirus-or-smartscreen-flags-the-installer-false-positive).
 
 ### macOS
 
