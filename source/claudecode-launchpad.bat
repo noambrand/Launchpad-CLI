@@ -39,6 +39,8 @@ if exist "%LOCALAPPDATA%\Programs\nodejs\node.exe" set "PATH=%PATH%;%LOCALAPPDAT
 
 REM --- Phase 2: inside terminal, apply colors and run Claude ---
 if "%~1"=="--run" goto :run_claude
+REM --- Claude in the tab of a Codex conversation it carries on (:codex_to_claude below) ---
+if "%~1"=="--run-here" goto :run_claude
 REM --- Phase 2 for Codex (v3.3.0): the only argument after it is the launch id ---
 if "%~1"=="--run-codex" goto :run_codex
 REM --- Phase 2 for Copilot (v3.4.0), the same way ---
@@ -439,6 +441,12 @@ REM     The picker writes the file encrypted for this Windows account (docs/REQU
 REM     Launchpad's own signed program decrypts it in memory and prints the KEY=VAL lines here (SE4). A file in plain
 REM     text (an earlier version, or written by hand) is read as before (SE6). Values this account can't read are left
 REM     out, with one line saying so (SE5). ENV_FIRST and ENV_UNREADABLE are cleared before Claude starts (A1).
+REM Carrying a conversation on in Codex and back (docs/REQUIREMENTS-agent-switch.md): this tab's number, only where the
+REM script is installed and Codex is set up; everywhere else the launch runs exactly as before (AS17). A profile's values
+REM stay Claude's (AS8): their names, and what they had before, are kept so :codex_here can take them back.
+if not defined LAUNCHPAD_RESUME_CLAUDE set "LAUNCHPAD_SWITCH_TAB="
+set "LAUNCHPAD_ENV_NAMES="
+if not defined LAUNCHPAD_SWITCH_TAB if exist "%~dp0agent-switch.js" if exist "%~dp0kivun-codex-path.txt" set "LAUNCHPAD_SWITCH_TAB=!RANDOM!!RANDOM!!RANDOM!!RANDOM!"
 set "ENV_FILE=%~dp0kivun-env.txt"
 if exist "!ENV_FILE!" (
     set "ENV_FIRST="
@@ -446,11 +454,11 @@ if exist "!ENV_FILE!" (
     if /i "!ENV_FIRST:~0,6!"=="dpapi:" (
         set "ENV_UNREADABLE=1"
         for /f "usebackq eol=# tokens=1,* delims==" %%a in (`""%~dp0LaunchpadPicker.exe" --env-read "%~dp0kivun-env.txt" 2^>nul"`) do (
-            if "%%a"==":unreadable" (set "ENV_UNREADABLE=1") else if not "%%a"=="" (set "%%a=%%b" & set "ENV_UNREADABLE=")
+            if "%%a"==":unreadable" (set "ENV_UNREADABLE=1") else if not "%%a"=="" (call :keep_env_name "%%a" & set "%%a=%%b" & set "ENV_UNREADABLE=")
         )
     ) else (
         for /f "usebackq eol=# tokens=1,* delims==" %%a in ("!ENV_FILE!") do (
-            if not "%%a"=="" set "%%a=%%b"
+            if not "%%a"=="" (call :keep_env_name "%%a" & set "%%a=%%b")
         )
     )
 )
@@ -477,6 +485,12 @@ if not defined REOPENED if exist "%~dp0kivun-claude-startcmd.txt" (
 set "REOPENED="
 
 REM --- Launch Claude Code ---
+REM A Codex conversation carried on in Claude (AS1): Claude's own conversation by its number, or a new one, instead of
+REM the conversation choice of the settings.
+if defined LAUNCHPAD_RESUME_CLAUDE (
+    call :claude_here "!LAUNCHPAD_RESUME_CLAUDE!"
+    goto :interactive_shell
+)
 REM Resume-flag safety net (v2.7.6): if FINAL_FLAGS asks to resume a previous
 REM conversation (--continue / -c / --resume / -r) but THIS folder has no prior
 REM session, Claude prints "No conversation found to continue" and exits at
@@ -524,6 +538,7 @@ REM     cmd with code 42, which this parent batch catches to relaunch — so the
 REM     full original behavior (--append-system-prompt language flag and
 REM     CLAUDE_FLAGS) is preserved. The macro ignores arguments typed after it.
 :interactive_shell
+if defined LAUNCHPAD_SWITCH_TAB goto :switch_shell
 echo.
 echo  ------------------------------------------------------------
 echo   Claude ended. You're now at a normal command prompt.
@@ -535,6 +550,101 @@ if !ERRORLEVEL! EQU 42 (
     call :launch_claude "!FINAL_FLAGS!"
     goto :interactive_shell
 )
+exit /b 0
+
+REM ----------------------------------------------------------------
+REM   The same tab carries the conversation on in Codex, and back
+REM   (docs/REQUIREMENTS-agent-switch.md). agent-switch.js decides and prints; this part starts the agents.
+REM ----------------------------------------------------------------
+:switch_shell
+REM "switch to codex" typed in Claude left a request (AS1): no prompt in between.
+if exist "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.request" goto :to_codex
+echo.
+echo  ------------------------------------------------------------
+echo   Claude ended. You're now at a normal command prompt.
+echo   Type  claude  to return to Claude, or  exit  to close.
+echo   Type  codex  to carry on this conversation in Codex.
+echo  ------------------------------------------------------------
+echo.
+cmd /k "doskey claude=exit 42& doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
+if !ERRORLEVEL! EQU 43 goto :to_codex
+if !ERRORLEVEL! EQU 42 (
+    call :launch_claude "!FINAL_FLAGS!"
+    goto :switch_shell
+)
+exit /b 0
+
+:to_codex
+node "%~dp0agent-switch.js" begin codex
+set "SWITCH_RC=!ERRORLEVEL!"
+call :read_next
+if "!SWITCH_RC!"=="0" if defined SWITCH_NEXT goto :codex_here
+REM Refused after "switch to codex": the same Claude conversation opens again (AS13). At the prompt: the prompt.
+if "!SWITCH_RC!"=="3" if defined SWITCH_NEXT call :claude_here "!SWITCH_NEXT!"
+goto :switch_shell
+
+:codex_here
+set "SWITCH_ID=!SWITCH_NEXT!"
+call :run_codex_here
+:codex_here_shell
+echo.
+echo  ------------------------------------------------------------
+echo   Codex ended. You're now at a normal command prompt.
+echo   Type  claude  to carry on this conversation in Claude Code.
+echo   Type  codex  to return to Codex, or  exit  to close.
+echo  ------------------------------------------------------------
+echo.
+cmd /k "doskey claude=exit 42& doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
+if !ERRORLEVEL! EQU 43 (
+    call :run_codex_here --relaunch
+    goto :codex_here_shell
+)
+if !ERRORLEVEL! EQU 42 (
+    node "%~dp0agent-switch.js" begin claude
+    if errorlevel 1 goto :codex_here_shell
+    call :read_next
+    if not defined SWITCH_NEXT set "SWITCH_NEXT=new"
+    call :claude_here "!SWITCH_NEXT!"
+    goto :switch_shell
+)
+exit /b 0
+
+:run_codex_here
+REM Codex without the profile's values (AS8), then its conversation number is stored (AS4).
+setlocal
+for %%V in (!LAUNCHPAD_ENV_NAMES!) do set "%%V=!LAUNCHPAD_OLD_%%V!"
+node "%~dp0configure-codex.js" run !SWITCH_ID! %~1
+endlocal
+node "%~dp0agent-switch.js" ended codex
+exit /b 0
+
+:read_next
+set "SWITCH_NEXT="
+if exist "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.next" for /f "usebackq delims=" %%N in ("%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.next") do set "SWITCH_NEXT=%%N"
+exit /b 0
+
+:claude_here
+REM %~1 = Claude's conversation number, or "new". Same options as this tab's launch, except its conversation choice (AS4).
+if not defined SWITCH_FLAGS (
+    set "SWITCH_FLAGS=!FINAL_FLAGS!"
+    set "SWITCH_FLAGS=!SWITCH_FLAGS:--continue=!"
+    set "SWITCH_FLAGS=!SWITCH_FLAGS:--resume=!"
+)
+set "FINAL_FLAGS=!SWITCH_FLAGS!"
+if not "%~1"=="new" set "FINAL_FLAGS=!SWITCH_FLAGS! --resume %~1"
+set "LAUNCHPAD_RESUME_CLAUDE="
+REM Codex did something since: Claude is told by its hook, and this first message has it say where things stand.
+set "SWITCH_SAY="
+if exist "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.news" set "SWITCH_SAY="Launchpad: Codex worked on this project. The note from Launchpad says what was done. Tell me in two short lines where the task stands, then carry on with it if it is not finished.""
+if defined SWITCH_SAY del "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.news" >nul 2>&1
+call :launch_claude "!FINAL_FLAGS!"
+if "%~1"=="new" set "FINAL_FLAGS=!SWITCH_FLAGS! --continue"
+exit /b 0
+
+:keep_env_name
+if not defined LAUNCHPAD_SWITCH_TAB exit /b 0
+set "LAUNCHPAD_ENV_NAMES=!LAUNCHPAD_ENV_NAMES! %~1"
+set "LAUNCHPAD_OLD_%~1=!%~1!"
 exit /b 0
 
 :resolve_hex
@@ -600,16 +710,21 @@ if not "!_T: --advisor =!"=="!_T!" if exist "!SCRIPT_DIR!advisor-prompt.txt" set
 set "_T="
 if defined _ADV_RULES (
     if defined LANG_PROMPT (
-        claude !_FLAGS! !_ADV_RULES! --append-system-prompt "!LANG_PROMPT!"
+        claude !_FLAGS! !_ADV_RULES! --append-system-prompt "!LANG_PROMPT!" !SWITCH_SAY!
     ) else (
-        claude !_FLAGS! !_ADV_RULES!
+        claude !_FLAGS! !_ADV_RULES! !SWITCH_SAY!
     )
 ) else if defined LANG_PROMPT (
-    claude !_FLAGS! --append-system-prompt "!LANG_PROMPT!"
+    claude !_FLAGS! --append-system-prompt "!LANG_PROMPT!" !SWITCH_SAY!
 ) else (
-    claude !_FLAGS!
+    claude !_FLAGS! !SWITCH_SAY!
 )
-exit /b !ERRORLEVEL!
+if not defined LAUNCHPAD_SWITCH_TAB exit /b !ERRORLEVEL!
+set "SWITCH_RC=!ERRORLEVEL!"
+set "SWITCH_SAY="
+REM Ended by a switch: no error, so the safety nets above don't start Claude again.
+if exist "%~dp0conversations\tabs\!LAUNCHPAD_SWITCH_TAB!.request" set "SWITCH_RC=0"
+exit /b !SWITCH_RC!
 
 :now_seconds
 REM %~1 = name of the variable to receive seconds-since-midnight, parsed from
@@ -731,16 +846,30 @@ echo.
 echo  ------------------------------------------------------------
 echo   Codex ended. You're now at a normal command prompt.
 echo   Type  codex  to return to Codex, or  exit  to close.
+REM Claude Code can carry this conversation on in this tab (docs/REQUIREMENTS-agent-switch.md, AS1).
+set "CLAUDE_KEY="
+if exist "%~dp0agent-switch.js" where claude >nul 2>&1 && set "CLAUDE_KEY=doskey claude=exit 42& "
+if defined CLAUDE_KEY echo   Type  claude  to carry on this conversation in Claude Code.
 echo  ------------------------------------------------------------
 echo.
-cmd /k "doskey codex=exit 43& set NoDefaultCurrentDirectoryInExePath="
+cmd /k "doskey codex=exit 43& %CLAUDE_KEY%set NoDefaultCurrentDirectoryInExePath="
 if %ERRORLEVEL% EQU 43 goto :codex_relaunch
+if %ERRORLEVEL% EQU 42 goto :codex_to_claude
+:codex_over
 REM The session is over: remove this launch's folder (a closed tab is swept by later launches).
 rmdir /s /q "%~dp0launch\%KV_ID%" >nul 2>&1
 exit /b 0
 :codex_relaunch
 node "%~dp0configure-codex.js" run %KV_ID% --relaunch
 goto :codex_shell
+:codex_to_claude
+if not defined LAUNCHPAD_SWITCH_TAB set "LAUNCHPAD_SWITCH_TAB=%RANDOM%%RANDOM%%RANDOM%%RANDOM%"
+node "%~dp0agent-switch.js" begin claude
+if errorlevel 1 goto :codex_shell
+set "LAUNCHPAD_RESUME_CLAUDE=new"
+for /f "usebackq delims=" %%N in ("%~dp0conversations\tabs\%LAUNCHPAD_SWITCH_TAB%.next") do set "LAUNCHPAD_RESUME_CLAUDE=%%N"
+call "%~f0" --run-here
+goto :codex_over
 
 REM ========================================
 REM   GitHub Copilot CLI (v3.4.0)

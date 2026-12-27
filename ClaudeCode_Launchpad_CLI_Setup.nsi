@@ -523,6 +523,10 @@ Section "!Core Components (Required)" SecCore
   ; The hooks run waiting-order.js; the renames come from LaunchpadPicker.exe --tab-of / --tab-titles.
   File "source\waiting-order.js"
   File "source\configure-waiting-order.js"
+  ; v3.24.0: carry a conversation on in Codex and back, in the same tab (docs\REQUIREMENTS-agent-switch.md).
+  File "source\agent-switch.js"
+  File "source\conversation-read.js"
+  File "source\configure-agent-switch.js"
   ; v3.13.0: keep the 5-hour windows running in the hours the person picks (docs\REQUIREMENTS-window-keeper.md).
   File "source\window-keeper.js"
   File "source\configure-window-keeper.js"
@@ -1105,6 +1109,19 @@ Section /o "!Install Codex (Required)" SecCodex
   ${EndIf}
 SectionEnd
 
+; v3.24.0: the hooks that carry a conversation on in Codex and back (docs\REQUIREMENTS-agent-switch.md, AS17, AS20).
+; After the Codex section, because the script adds them only on a PC where Codex is set up, and takes them out elsewhere.
+Section "-Carry on in Codex" SecAgentSwitch
+  ${If} $NodeExe != ""
+  ${AndIf} ${FileExists} "$INSTDIR\configure-agent-switch.js"
+    nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" install'
+    Pop $0
+    ${If} $0 != 0
+      DetailPrint "WARNING: Could not add the hooks for carrying on in Codex (exit code: $0)"
+    ${EndIf}
+  ${EndIf}
+SectionEnd
+
 ; Right-click: one entry per agent (Noam's decision, 2026-11-05). SecCore writes Claude's on every
 ; install. Codex's appear once a Codex copy is verified, even when this run chose Claude, and stay
 ; until uninstall. A PC with only Codex gets no Claude entry: it could only show an error. Kept out
@@ -1680,6 +1697,11 @@ Section "Uninstall"
     ; v3.19.0: take the waiting-order hooks out too (docs\REQUIREMENTS-waiting-order.md, WO13). Node was found just above.
     ${If} ${FileExists} "$INSTDIR\configure-waiting-order.js"
       nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-waiting-order.js" uninstall'
+      Pop $0
+    ${EndIf}
+    ; v3.24.0: and the hooks for carrying on in Codex (docs\REQUIREMENTS-agent-switch.md, AS20). Node was found just above.
+    ${If} ${FileExists} "$INSTDIR\configure-agent-switch.js"
+      nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" uninstall'
       Pop $0
     ${EndIf}
     ; v3.15.0: remove the sign-in entry and every record of the reopen-after-restart feature, before the script goes
