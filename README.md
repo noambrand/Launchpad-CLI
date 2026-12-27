@@ -691,7 +691,7 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 <ol dir="rtl" align="right">
 <li>הורידו את הקובץ <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><code>ClaudeCode_Launchpad_CLI_Setup.exe</code></a>.</li>
 <li>פתחו אותו בלחיצה כפולה. אין צורך בהרשאות מנהל. האשף שואל מה שמכם, איזה סוכן להתקין ובאיזו שפה הוא יענה, ומזהה לבד מה כבר מותקן במחשב.</li>
-<li>לחצו פעמיים על הקיצור <strong>ClaudeCode Launchpad CLI</strong> בשולחן העבודה.</li>
+<li>לחצו פעמיים על הקיצור <strong>Launchpad AI</strong> בשולחן העבודה.</li>
 <li>בחרו תיקייה וכתבו לסוכן מה לעשות.</li>
 </ol>
 
@@ -726,13 +726,13 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 ### חלון בחירת התיקייה (ווינדוס)
 
 <p align="center">
-  <img src="assets/picker.png" width="780" alt="חלון בחירת התיקייה של Launchpad: פרופילים שמורים למעלה, בחירת סוכן, שדה לנתיב התיקייה, שורות לבחירת מודל, מצב, רמת מאמץ ושיחה, וכפתור ההפעלה">
+  <img src="assets/picker.png" width="780" alt="החלון של Launchpad AI: בחירת תיקיית הפרויקט, בחירת סוכן, שורות לבחירת מודל, מצב, רמת מאמץ ושיחה, וכפתור ההפעלה">
 </p>
 
-הקיצור בשולחן העבודה פותח את החלון הזה. בוחרים תיקייה מתוך העץ או מדביקים נתיב, לוחצים על <strong>Launch ClaudeCode CLI</strong>, וקלוד קוד נפתח באותה תיקייה עם הבחירות שלכם:
+הקיצור בשולחן העבודה פותח את החלון הזה. בוחרים תיקייה בלחיצה על <strong dir="ltr">Browse...</strong> או מדביקים נתיב, לוחצים על <strong>Launch Claude Code</strong>, וקלוד קוד נפתח באותה תיקייה עם הבחירות שלכם:
 
 <ul dir="rtl" align="right">
-<li><strong>פרופילים:</strong> לחיצה אחת בראש החלון מחזירה את התיקייה, המודל וההגדרות של הפרויקט. הכפתור <strong dir="ltr">+ New</strong> שומר את הבחירות הנוכחיות כפרופיל.</li>
+<li><strong>פרויקטים שמורים:</strong> הכפתור <strong dir="ltr">Save as a project...</strong> שומר את התיקייה, את הסוכן ואת כל הבחירות בשם שתבחרו. בפעם הבאה לחיצה אחת בראש החלון מחזירה הכול.</li>
 <li><strong>סוכן:</strong> מותקן אצלכם יותר מסוכן אחד? כאן בוחרים עם מי עובדים.</li>
 <li><strong>מודל (Model):</strong> אפשר לבחור Opus, Sonnet או Haiku.</li>
 <li><strong>כמה קלוד עושה בלי לשאול (Mode):</strong> במצב Auto הוא עובד לבד, ושואל אתכם לפני צעדים מסוכנים. במצב Manual הוא שואל לפני כל שינוי וכל פקודה. במצב Plan הוא כותב תוכנית ומחכה לאישור שלכם. במצב Accept edits הוא עורך קבצים בלי לשאול, ושואל לפני פקודות. במצב Bypass permissions הוא עושה הכול בלי לשאול, רק בהפעלה הזאת.</li>
@@ -747,8 +747,8 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 ### כמה פרויקטים במקביל (ווינדוס)
 
 <ul dir="rtl" align="right">
-<li><strong>פתיחה יחד:</strong> לחצו על <strong dir="ltr">Open several...</strong>, סמנו את הפרופילים שאתם עובדים עליהם ולחצו על כפתור ההפעלה, למשל <strong>Launch 3 profiles</strong>. כל אחד נפתח בלשונית משלו באותו חלון.</li>
-<li><strong>היסטוריית הפרויקטים:</strong> הכפתור <strong>Project history</strong> מציג את התיקיות שעבדתם בהן עם קלוד קוד, מהאחרונה לישנה. סמנו כמה שרוצים, וכל תיקייה נפתחת בשיחה האחרונה שלה.</li>
+<li><strong>פתיחה יחד:</strong> לחצו על <strong dir="ltr">Open several...</strong>, סמנו את הפרויקטים שאתם עובדים עליהם ולחצו על כפתור ההפעלה, למשל <strong>Launch 3 projects</strong>. כל אחד נפתח בלשונית משלו באותו חלון.</li>
+<li><strong>תיקיות אחרונות:</strong> הכפתור <strong>Recent folders</strong> מציג את התיקיות שעבדתם בהן עם קלוד קוד, מהאחרונה לישנה. סמנו כמה שרוצים, וכל תיקייה נפתחת בשיחה האחרונה שלה.</li>
 <li><strong>מי מחכה לכם:</strong> בלשונית שבה קלוד מחכה לתשובה מופיע פעמון, והכפתור בשורת המשימות מהבהב כשהחלון מוסתר מאחורי חלונות אחרים.</li>
 <li><strong>לפי התור:</strong> לשונית שמחכה מציגה את השעה שבה התחילה לחכות ואת מקומה בתור, למשל <code dir="ltr">13:05 (1) reports</code>. הלשונית שמסומנת במספר 1 מחכה הכי הרבה זמן.</li>
 <li><strong>תיקייה שעברה מקום:</strong> הכפתור <strong>Find it</strong> מחפש אותה ושומר את המיקום המעודכן. השיחות שלה עוברות איתה.</li>
@@ -802,7 +802,7 @@ Session 77% resets in 4h15m (Fri Nov 6 02:00)  |  Weekly 16% resets in 6d18h (Th
 ### עזרה ויצירת קשר
 
 <ul dir="rtl" align="right">
-<li><strong>בווינדוס:</strong> פתחו בתפריט התחל את <strong>ClaudeCode Launchpad CLI &gt; Diagnostics</strong> (אבחון). הדוח <code>Launchpad-Report.txt</code> נשמר בשולחן העבודה ונפתח על המסך. שום דבר לא נשלח מעצמו.</li>
+<li><strong>בווינדוס:</strong> פתחו בתפריט התחל את <strong>Launchpad AI &gt; Diagnostics</strong> (אבחון). הדוח <code>Launchpad-Report.txt</code> נשמר בשולחן העבודה ונפתח על המסך. שום דבר לא נשלח מעצמו.</li>
 <li><strong>ההתקנה לא הסתיימה?</strong> הורידו את <code>launchpad-diagnostics.cmd</code> מתוך <a href="https://github.com/noambrand/launchpad-cli/releases/latest">עמוד הגרסה האחרונה</a> ולחצו עליו פעמיים.</li>
 <li><strong>במק:</strong> יומן ההתקנה נמצא בקובץ <code dir="ltr">/Library/Logs/ClaudeCodeLaunchpad/install.log</code>.</li>
 <li><strong>לאן שולחים:</strong> צרפו את הדוח למייל אל <a href="mailto:launchpad@excel-armor.com">launchpad@excel-armor.com</a> או פתחו <a href="https://github.com/noambrand/launchpad-cli/issues">פנייה בגיטהאב</a> וצרפו אותו אליה.</li>

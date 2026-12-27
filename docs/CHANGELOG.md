@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-27
+
 ### Changed: the window asks three things, in the order a new user can answer them (Windows)
 
 1. **Choose your project folder**, with your saved projects, the path box, **Browse...** and **Recent folders** in one place
