@@ -41,11 +41,14 @@
 />
 <style>
   html, body { height: 100%; }
+  /* The scroll bar's strip (15 px) is always kept free, inside the right margin: a bar that comes and goes would change the
+     page's width, wrap a row and so keep itself alive */
+  html { scrollbar-gutter: stable; }
   body {
     font-family: "Segoe UI", "Segoe UI Variable", Arial, sans-serif;
     font-size: 16px;
     margin: 0;
-    padding: 20px 32px;
+    padding: 14px 17px 6px 32px;
     background: #f3f3f3;
     color: #1c1c1c;
     box-sizing: border-box;
@@ -64,7 +67,7 @@
     background: #fff;
     border: 1px solid #d4d4d4;
     border-radius: 6px;
-    padding: 14px 18px;
+    padding: 10px 18px;
     margin-bottom: 4px;
   }
   .opt-label {
@@ -85,7 +88,7 @@
     flex-shrink: 0;
   }
 
-  .or-sep { text-align: center; margin: 8px 0; position: relative; }
+  .or-sep { text-align: center; margin: 4px 0; position: relative; }
   .or-sep:before {
     content: ""; position: absolute; top: 50%; left: 0; right: 0;
     border-top: 1px solid #cfcfcf; z-index: 0;
@@ -141,7 +144,8 @@
   }
   button.primary:hover { background: #1186e0; border-color: #00467a; }
   button.primary:active { background: #005a9e; }
-  button.browse { min-width: 220px; font-weight: 600; }
+  button.browse { min-width: 220px; font-weight: 600; margin-left: 8px; }
+  .opt-label.with-button { margin-bottom: 0; }
   button.read-conv { margin-left: 18px; padding: 3px 12px; }
   button.config { min-width: 140px; font-size: 12px; margin-right: 10px; }
   .config-row { margin-top: 12px; padding: 0 4px; }
@@ -157,8 +161,8 @@
     background: transparent;
     border: 1px dashed #c0c0c0;
     border-radius: 6px;
-    padding: 10px 14px;
-    margin: 12px 0 0 0;
+    padding: 8px 14px;
+    margin: 8px 0 0 0;
     font-size: 14px;
     font-weight: 600;
     color: #404040;
@@ -166,12 +170,7 @@
     text-align: left;
   }
   .advanced-toggle:hover { background: #ececec; border-color: #a8a8a8; color: #1c1c1c; }
-  .advanced-toggle .arrow {
-    display: inline-block;
-    width: 12px;
-    transition: transform 0.15s ease;
-  }
-  .advanced-toggle.open .arrow { transform: rotate(90deg); }
+  .advanced-toggle .arrow { display: inline-block; width: 12px; }
   .advanced-toggle .sub { font-weight: 400; color: #707070; font-size: 12px; }
   .advanced-body { display: none; margin-top: 4px; }
   .advanced-body.open { display: block; }
@@ -180,9 +179,8 @@
   .flag-grid {
     display: grid;
     grid-template-columns: 130px 1fr;
-    gap: 8px 14px;
+    gap: 6px 14px;
     align-items: start;
-    margin-top: 4px;
   }
   .flag-grid > .lbl {
     font-weight: 600;
@@ -287,25 +285,34 @@
     margin-right: 8px;
   }
 
+  /* PW6, PW8: Launch, an error and the moved-folder lines stay at the bottom of the window; the page scrolls above them */
+  .launch-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 10px -17px 0 -32px;
+    padding: 0 17px 12px 32px;
+    background: #f3f3f3;
+  }
   .actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    margin-top: 14px;
-    padding-top: 12px;
+    gap: 16px;
+    padding-top: 10px;
     border-top: 1px solid #d8d8d8;
   }
   .actions .right { display: flex; gap: 10px; }
   /* MF1-MF7 (docs/REQUIREMENTS-moved-folder.md): a saved project folder that moved */
-  .moved-panel { margin: 8px 0 0 0; padding: 8px 10px; background: #fff8e1; border: 1px solid #f0c36d; border-radius: 6px; font-size: 13px; }
+  .moved-panel { max-height: 180px; overflow-y: auto; margin: 0 0 10px 0; padding: 8px 10px; background: #fff8e1; border: 1px solid #f0c36d; border-radius: 6px; font-size: 13px; }
   .moved-line { margin: 4px 0; }
   .moved-line button { margin: 2px 0 2px 6px; padding: 2px 10px; font-size: 12px; }
   .moved-line .moved-path { font-family: Consolas, monospace; }
   .err {
     color: #b00020;
     font-size: 13px;
-    min-height: 16px;
-    margin: 6px 0 0 0;
+    flex: 1;
+    margin: 0;
     font-weight: 500;
   }
 
@@ -314,8 +321,8 @@
     display: none;
     align-items: center;
     gap: 12px;
-    padding: 10px 14px;
-    margin: 0 0 12px 0;
+    padding: 5px 14px;
+    margin: 0 0 8px 0;
     border-radius: 6px;
     background: #fff8dc;
     border: 1px solid #f0c060;
@@ -323,7 +330,7 @@
     font-size: 14px;
   }
   .update-banner .text { flex: 1; }
-  .update-banner button { min-width: 0; }
+  .update-banner button { min-width: 0; padding: 5px 12px; font-size: 13px; }
   .update-banner button.dismiss {
     padding: 4px 10px;
     background: transparent;
@@ -333,9 +340,11 @@
   }
   .update-banner a { color: #604000; }
 
+  /* The Profile row and the Launch row: docs/REQUIREMENTS-picker-window-fit.md */
   /* Profile bar (v1.4.0; chip-button refactor in v1.4.1 — HTA's <select>
      onchange is unreliable per project memory; chip onclick fires reliably) */
   .profile-bar {
+    position: relative;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -357,10 +366,13 @@
     display: inline-flex;
     flex-wrap: wrap;
     gap: 4px;
-    flex: 1;
+    flex: 1 1 0;
     min-width: 200px;
   }
   .profile-chip-row button.profile-chip {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 5px 12px;
     font-size: 12px;
     font-family: "Segoe UI", Arial, sans-serif;
@@ -419,7 +431,11 @@
   .voice-chip-row button.voice-chip.active:hover {
     background: #1186e0;
   }
-  .profile-bar > button {
+  /* PW1, PW2: the buttons end at the right edge; in two lines when the tags need more than one */
+  .profile-actions { display: flex; gap: 6px; }
+  .profile-actions .line { display: flex; gap: 6px; }
+  .profile-actions.stacked { flex-direction: column; align-items: flex-end; }
+  .profile-actions button {
     padding: 5px 10px;
     font-size: 12px;
     min-width: 0;
@@ -446,6 +462,9 @@
     min-width: 80px;
   }
   .profile-bar .status.saved { color: #2e7d32; }
+  /* PW3: under the row, in the gap before the next one, so it takes no room from the tags */
+  #agent-row { margin-bottom: 10px; }
+  #profile-status { position: absolute; top: 100%; right: 14px; margin: 0; min-width: 0; line-height: 14px; white-space: nowrap; }
 
   /* Mask-toggle "eye" button on the env-vars textarea */
   .env-row { position: relative; }
@@ -517,10 +536,14 @@
         // the Launch button below 690, so users saw a scroll bar and no Launch button. Measure
         // where the button ends (page position, whatever is scrolled) and fit to it, plus the
         // page's bottom padding; never past the screen, never below 690.
+        // The button's row is held at the window's bottom edge (PW6), so it is let go while measuring.
         var launchBtn = document.getElementById("launch-btn");
+        var dock = document.getElementById("launch-dock");
         if (launchBtn && launchBtn.getBoundingClientRect) {
+          if (dock) dock.style.position = "static";
           var scrolled = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
           var need = Math.ceil(launchBtn.getBoundingClientRect().bottom + scrolled + 28);
+          if (dock) dock.style.position = "";
           h = Math.max(h, Math.min(need, availH - 60));
         }
       }
@@ -534,6 +557,16 @@
       window.moveTo(x, y);
     } catch (e) {}
   }
+
+  // PW10: at 125% or 150% the page is laid out narrower until the window gets its real width, so the tags'
+  // lines and the height measured before that are wrong: fit both again whenever the width changes.
+  var fittedWidth = 0;
+  window.onresize = function () {
+    var w = window.innerWidth || 0;
+    if (!w || w === fittedWidth) return;
+    fittedWidth = w;
+    try { fitProfileBar(); autoSizeToContent(); } catch (e) {}
+  };
 
   var wshShell = new ActiveXObject("WScript.Shell");
   var fso = new ActiveXObject("Scripting.FileSystemObject");
@@ -2076,6 +2109,19 @@
             + ' onclick="switchToProfileByIndex(' + i + ')">' + nameEsc + '</button>';
     }
     row.innerHTML = html;
+    fitProfileBar();
+  }
+
+  // PW2: the buttons take one line, or two when the tags need more than one. PW4: "Open several..." keeps them as they are.
+  var tagsHeight = 0;
+  function fitProfileBar() {
+    var row = document.getElementById("profile-chips"), acts = document.getElementById("profile-actions");
+    if (multiMode || !row || !acts || !row.offsetHeight) return;
+    acts.className = "profile-actions";
+    if (row.offsetHeight > 40) acts.className = "profile-actions stacked";
+    if (row.offsetHeight === tagsHeight) return;
+    tagsHeight = row.offsetHeight;
+    autoSizeToContent();   // one line of tags more or fewer
   }
 
   function switchToProfileByIndex(idx) {
@@ -3216,11 +3262,14 @@
   <div class="profile-bar">
     <span class="lbl">Profile:</span>
     <span id="profile-chips" class="profile-chip-row"></span>
+    <span id="profile-actions" class="profile-actions"><span class="line">
     <button type="button" onclick="saveProfileAs()" title="Save current settings as a new profile">+ New</button>
     <button type="button" onclick="renameProfile()" title="Rename the current profile">Rename</button>
     <button type="button" onclick="deleteProfile()" title="Delete the current profile (Default cannot be deleted)">Delete</button>
+    </span><span class="line">
     <button type="button" id="multi-btn" onclick="toggleMultiMode()" title="Tick several profiles and open them together, each in its own tab">Open several...</button>
     <button type="button" id="history-btn" onclick="toggleHistory()" title="The project folders you worked in with Claude Code, newest first: tick the ones to open again, each in its last conversation">Project history</button>
+    </span></span>
     <span class="status" id="profile-status"></span>
   </div>
   <div id="agent-row" class="profile-bar" style="display:none">
@@ -3256,8 +3305,8 @@
   <div class="or-sep"><span>OR</span></div>
 
   <div class="option">
-    <div class="opt-label"><span class="opt-num">2</span> Pick a folder from the Windows folder tree:</div>
-    <button type="button" class="browse" onclick="browseFolder()">Browse Folder Tree...</button>
+    <div class="opt-label with-button"><span class="opt-num">2</span> Pick a folder from the Windows folder tree:
+    <button type="button" class="browse" onclick="browseFolder()">Browse Folder Tree...</button></div>
   </div>
 
   <div class="option">
@@ -3531,13 +3580,15 @@
 
   </div><!-- /advanced-body -->
 
+  <div id="launch-dock" class="launch-dock">
+  <div id="moved-panel" class="moved-panel" style="display:none"></div>
   <div class="actions">
+    <p class="err" id="err"></p>
     <div class="right">
       <button type="button" class="cancel" onclick="cancel()">Cancel</button>
       <button type="button" class="primary ok" id="launch-btn" onclick="ok()">Launch ClaudeCode CLI</button>
     </div>
   </div>
-  <div id="moved-panel" class="moved-panel" style="display:none"></div>
-  <p class="err" id="err"></p>
+  </div><!-- /launch-dock -->
 </body>
 </html>

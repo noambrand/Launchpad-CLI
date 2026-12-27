@@ -168,8 +168,11 @@
       window.resizeTo(lastSize.w, lastSize.h);
     }
   }
+  // The host adds the title bar and the edges to this height (38 px): without room for them the window's bottom, with the
+  // Launch button, went behind the taskbar on a small screen (docs/REQUIREMENTS-picker-window-fit.md, PW7).
+  function inScreen(h) { return window.screen && window.screen.availHeight ? Math.min(h, window.screen.availHeight - 40) : h; }
   window.resizeTo = function (w, h) {
-    lastSize = { w: w | 0, h: h | 0 };
+    lastSize = { w: w | 0, h: inScreen(h | 0) };
     try { host().SizeAndCenter(Math.round(lastSize.w * sizeFactor), Math.round(lastSize.h * sizeFactor)); } catch (e) {}
     if (!sizeChecked && !sizeCheckQueued) {
       sizeCheckQueued = true;
