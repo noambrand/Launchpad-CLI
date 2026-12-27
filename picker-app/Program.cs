@@ -162,11 +162,11 @@ namespace LaunchpadPicker
             switch (page.ToLowerInvariant())
             {
                 case "fix-wt-icon.html":
-                    title = "Fix Windows Terminal Icon - ClaudeCode Launchpad CLI";
+                    title = "Fix Windows Terminal Icon - Launchpad AI";
                     baseW = 700; baseH = 650;
                     break;
                 default:
-                    title = "ClaudeCode Launchpad CLI - Pick Folder";
+                    title = "Launchpad AI";   // docs/REQUIREMENTS-product-name.md, PN1
                     baseW = 1040; baseH = 690;
                     break;
             }
@@ -265,7 +265,7 @@ namespace LaunchpadPicker
                     "The picker could not start the Microsoft Edge WebView2 component.\n\n" +
                     "Please install the free 'Microsoft Edge WebView2 Runtime' from Microsoft, then try again.\n\n" +
                     "Details: " + ex.Message,
-                    "ClaudeCode Launchpad CLI",
+                    "Launchpad AI",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 Close();
             }

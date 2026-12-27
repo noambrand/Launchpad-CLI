@@ -4,8 +4,7 @@
 //   at 125% or 150% display scaling, so the window came out 1/devicePixelRatio too small. The shim
 //   now notices that once and converts itself; a host that converts is left alone.
 // - autoSizeToContent() in folder-picker.hta: the collapsed window is tall enough for the Launch
-//   button (the profile row and the agent choice push it below the old fixed 690), never past the
-//   screen and never below 690.
+//   button, never past the screen; as short as a short page (PW12), 690 only when nothing can be measured.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
@@ -23,7 +22,7 @@ function shimPage(opts) {
     devicePixelRatio: opts.dpr, innerHeight: 0,
     setTimeout: (fn) => { timers.push(fn); return timers.length; },
     chrome: { webview: { hostObjects: { sync: { host: {
-      SizeAndCenter: (w, h) => { calls.push([w, h]); win.innerHeight = opts.laidOut === false ? 0 : Math.round(h * opts.hostScale / opts.dpr); },
+      SizeAndCenter: (w, h) => { calls.push([w, h]); if (opts.lag && calls.length > 1) return; win.innerWidth = opts.laidOut === false ? 0 : Math.round(w * opts.hostScale / opts.dpr); win.innerHeight = opts.laidOut === false ? 0 : Math.round(h * opts.hostScale / opts.dpr); },
     } } } } },
   };
   win.window = win;
@@ -65,6 +64,14 @@ test('UT_PickerFit_NoScaling: at 100% nothing changes', () => {
   assert.deepStrictEqual(p.calls, [[1040, 690], [1040, 760]]);
 });
 
+test('UT_PickerFit_HeightStillChanging (PW10): the scale is found although the page shows an earlier height than the one asked for last', () => {
+  const p = shimPage({ dpr: 1.25, hostScale: 1, lag: true });   // lag: the page still has the first size when the check runs
+  p.win.resizeTo(1040, 690);
+  p.win.resizeTo(1040, 500);
+  p.runTimers();
+  assert.deepStrictEqual(p.calls[2], [1300, 625], 'asked again in physical pixels');
+});
+
 test('UT_PickerFit_150Percent: at 150% the shim asks again at 1.5x', () => {
   const p = shimPage({ dpr: 1.5, hostScale: 1 });
   p.win.resizeTo(1040, 690);
@@ -77,9 +84,9 @@ test('UT_PickerFit_NotLaidOutYet: no height yet means no decision; the next resi
   p.win.resizeTo(1040, 690);
   p.runTimers();
   assert.deepStrictEqual(p.calls, [[1040, 690]], 'nothing decided while the page has no height');
-  p.win.innerHeight = 552;
+  p.win.innerWidth = 832; p.win.innerHeight = 552;
   p.win.resizeTo(1040, 690);
-  p.win.innerHeight = 552;
+  p.win.innerWidth = 832; p.win.innerHeight = 552;
   p.runTimers();
   assert.deepStrictEqual(p.calls[2], [1300, 863]);
 });
@@ -122,9 +129,9 @@ test('UT_PickerFit_NeverPastScreen: a short screen caps the height at the screen
   assert.deepStrictEqual(fit({ launchBottom: 740, availH: 760 }), [1040, 700]);
 });
 
-test('UT_PickerFit_Never690Less: content that fits keeps the old 690, and so does a very short screen', () => {
-  assert.deepStrictEqual(fit({ launchBottom: 500 }), [1040, 690]);
-  assert.deepStrictEqual(fit({ launchBottom: 740, availH: 600 }), [1040, 690]);
+test('UT_PickerFit_ShortPage (PW12): a short page gets a short window, and a very short screen its own height less 60', () => {
+  assert.deepStrictEqual(fit({ launchBottom: 500 }), [1040, 528]);
+  assert.deepStrictEqual(fit({ launchBottom: 740, availH: 600 }), [1040, 540]);
 });
 
 test('UT_PickerFit_NoMeasurement: no button, or no way to measure it, keeps the old 690', () => {

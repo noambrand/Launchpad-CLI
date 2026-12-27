@@ -139,9 +139,10 @@ function runInstaller(d, env) {
 }
 const agentOf = buf => { const m = String(buf).match(/^AGENT=(.*)$/m); return m ? m[1].replace(/\r$/, '') : undefined; };
 const names = calls => calls.map(c => c.s);
-// v3.2.2's MUI_FINISHPAGE_TEXT, as the page shows it.
-const FINISH_V322 = 'ClaudeCode Launchpad CLI has been installed successfully.\r\n\r\nClaude Code installer for Windows\r\n\r\n' +
-  "TIP: Pin it to your taskbar for one-click access — click Start, type 'ClaudeCode Launchpad CLI', right-click the result and choose 'Pin to taskbar'. No need to hunt for the desktop icon.\r\n\r\n" +
+// v3.2.2's MUI_FINISHPAGE_TEXT, as the page shows it, with the product's name and one-line description
+// (docs/REQUIREMENTS-product-name.md, PN2; Noam 2026-12-27).
+const FINISH_V322 = 'Launchpad AI has been installed successfully.\r\n\r\nOpen your projects with Claude Code, Codex, GitHub Copilot or Antigravity\r\n\r\n' +
+  "TIP: Pin it to your taskbar for one-click access — click Start, type 'Launchpad AI', right-click the result and choose 'Pin to taskbar'. No need to hunt for the desktop icon.\r\n\r\n" +
   'You will need an Anthropic API key to use Claude Code.\r\nGet one at: https://console.anthropic.com/';
 
 test('UT_Installer_ClaudeFreshInstall: v3.2.2 path, nothing of Codex runs, config.txt untouched', { skip: SKIP }, () => {
@@ -154,7 +155,7 @@ test('UT_Installer_ClaudeFreshInstall: v3.2.2 path, nothing of Codex runs, confi
   assert.strictEqual(r.get('codexok'), '', 'SecCodex must not run');
   assert.strictEqual(r.get('claude-text'), 'Install Claude Code (Required)');
   assert.strictEqual(r.get('codex-text'), '', 'Codex section hidden for Claude');
-  assert.strictEqual(r.finish, FINISH_V322, 'the Claude finish text is exactly the v3.2.2 one');
+  assert.strictEqual(r.finish, FINISH_V322, 'the Claude finish text is the v3.2.2 one, under the name Launchpad AI');
   assert.deepStrictEqual(r.calls, [], 'no install.cmd /codex and no helper call');
   assert.deepStrictEqual(r.config(), before, 'A2: config.txt byte-identical');
 });

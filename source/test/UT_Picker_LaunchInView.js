@@ -1,4 +1,4 @@
-// docs/REQUIREMENTS-picker-window-fit.md (PW1-PW11): where the Profile row's tags and buttons stand, and whether the Launch
+// docs/REQUIREMENTS-picker-window-fit.md (PW1-PW11): where the Saved projects row's tags and buttons stand, and whether the Launch
 // button is in view. The real page (folder-picker.html with its shim) runs in a hidden Chrome, one frame per case; a stand-in
 // for the picker program gives it files and sizes the frame the way the program sizes its window: the size the page asks for, never more than the screen's free area. With "scale" it does what the program does at 125%: the first size comes out
 // smaller by the scale, until the shim notices.
@@ -23,7 +23,8 @@ const CASES = {
   fourScaled: { screen: PC, names: NINE.slice(0, 4), agents: false, scale: 1.25 },
   four: { screen: PC, names: NINE.slice(0, 4), agents: false },
   update: { screen: PC, names: NINE, agents: true, update: true },
-  one: { screen: PC, names: ['Default'], agents: false },
+  one: { screen: PC, names: ['Default', 'recipes'], agents: false },
+  first: { screen: PC, names: ['Default'], agents: false },
   added: { screen: PC, names: NINE, agents: true, steps: ['for (var i = 0; i < 4; i++) w.profilesState.profiles.push({ name: "one more project " + i, folder: "C:\\\\Work" }); w.populateProfileChips()'] },
   status: { screen: PC, names: NINE, agents: true, steps: ['w.flashStatus("loaded")', 'w.setText("profile-status", "Opening 2 of 5: garden-planner-spring-26-27")'] },
   several: { screen: PC, names: NINE, agents: true, steps: ['w.toggleMultiMode()', 'w.onChipTick(1)'] },
@@ -65,7 +66,7 @@ function look(w) {
   const d = w.document, box = e => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, w: r.width, h: r.height }; };
   const seen = e => { if (!e) return false; const r = e.getBoundingClientRect(), hit = d.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
     return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= w.innerHeight && !!hit && (hit === e || e.contains(hit)); };
-  const bar = d.querySelector('.profile-bar'), tags = [...d.querySelectorAll('.profile-chip')].map(box);
+  const bar = d.getElementById('saved-row'), tags = [...d.querySelectorAll('.profile-chip')].map(box);
   const buttons = [...bar.querySelectorAll('button')].filter(b => !b.classList.contains('profile-chip')).map(b => ({ text: b.innerText, ...box(b) }));
   const lines = a => a.map(x => Math.round(x.top)).filter((t, i, all) => all.indexOf(t) === i).length;
   return { height: w.innerHeight, page: d.documentElement.scrollHeight, bar: box(bar), innerRight: box(bar).right - parseFloat(w.getComputedStyle(bar).paddingRight) - 1,
@@ -123,10 +124,10 @@ async function run() {
 }
 const places = s => JSON.stringify([s.tags, s.buttons].map(a => a.map(x => [Math.round(x.left), Math.round(x.top)])));
 
-test('UT_Picker_LaunchInView_ButtonsRight (PW1): the five buttons end at the right edge of the Profile row', { skip }, async () => {
+test('UT_Picker_LaunchInView_ButtonsRight (PW1): the buttons end at the right edge of the Saved projects row', { skip }, async () => {
   for (const n of ['nine', 'one', 'severalFew', 'longName']) {
     const s = (await measure())[n][0];
-    assert.deepStrictEqual(s.buttons.map(b => b.text), ['+ New', 'Rename', 'Delete', 'Open several...', 'Project history'], n);
+    assert.deepStrictEqual(s.buttons.map(b => b.text), ['Rename', 'Remove', 'Open several...'], n);
     assert.ok(Math.abs(Math.max(...s.buttons.map(b => b.right)) - s.innerRight) <= 2, n + ': ' + Math.round(s.innerRight - Math.max(...s.buttons.map(b => b.right))) + ' px are left empty after the buttons');
   }
 });
@@ -139,7 +140,7 @@ test('UT_Picker_LaunchInView_RoomForTags (PW2): nine tags take two lines, and th
   assert.ok(Math.max(...s.tags.map(t => t.right)) <= Math.min(...s.buttons.map(b => b.left)), 'tags and buttons do not touch');
 });
 
-test('UT_Picker_LaunchInView_OneLine (PW2): with one tag the row is one line high', { skip }, async () => {
+test('UT_Picker_LaunchInView_OneLine (PW2): with two tags the row is one line high', { skip }, async () => {
   const s = (await measure()).one[0];
   assert.strictEqual(s.buttonLines, 1);
   assert.strictEqual(s.tagLines, 1);
@@ -158,7 +159,7 @@ test('UT_Picker_LaunchInView_SeveralKeepsLines (PW4): "Open several..." and a ti
   for (const n of ['several', 'severalFew']) {
     const tops = s => s.buttons.map(b => Math.round(b.top - s.bar.top - s.bar.h / 2));
     const [before, on, ticked] = (await measure())[n];
-    assert.strictEqual(on.buttons[3].text, 'Back to one profile');
+    assert.strictEqual(on.buttons[2].text, 'Back to one project');
     assert.strictEqual(on.buttonLines, before.buttonLines, n);
     assert.deepStrictEqual(tops(on), tops(before), n);
     assert.deepStrictEqual(tops(ticked), tops(before), n);
@@ -168,7 +169,7 @@ test('UT_Picker_LaunchInView_SeveralKeepsLines (PW4): "Open several..." and a ti
 test('UT_Picker_LaunchInView_NoScrollBar (PW5): the whole page fits a 1536x864 screen, the update notice included', { skip }, async () => {
   assert.strictEqual((await measure()).nine[0].update, 0);
   assert.ok((await measure()).update[0].update > 20, 'the update notice shows');
-  for (const n of ['nine', 'update', 'one']) {
+  for (const n of ['nine', 'update', 'one', 'first']) {
     const s = (await measure())[n][0];
     assert.ok(s.launchSeen && s.cancelSeen, n + ': Launch and Cancel are in view');
     assert.ok(s.page <= s.height, n + ': the page needs ' + s.page + ' px and the window has ' + s.height);
@@ -188,8 +189,16 @@ test('UT_Picker_LaunchInView_DisplayScale (PW10): at 125% the window and the row
     const a = (await measure())[at125][0], b = (await measure())[at100][0];
     assert.strictEqual(a.height, b.height, at125 + ': window height');
     assert.strictEqual(places(a), places(b), at125 + ': tags and buttons');
-    assert.ok(a.height === 690 || a.height - a.launchBottom <= 30, at125 + ': ' + Math.round(a.height - a.launchBottom) + ' px under Launch');
+    assert.ok(a.height - a.launchBottom <= 30, at125 + ': ' + Math.round(a.height - a.launchBottom) + ' px under Launch');
   }
+});
+
+test('UT_Picker_LaunchInView_FirstTime (PW12, PO6): a first-time user sees no Saved projects row, and a window as short as the page', { skip }, async () => {
+  const s = (await measure()).first[0];
+  assert.strictEqual(s.bar.h, 0, 'no row');
+  assert.ok(s.launchSeen);
+  assert.ok(s.height < 640, 'the window is ' + s.height + ' px high');
+  assert.ok(s.height - s.launchBottom <= 30, Math.round(s.height - s.launchBottom) + ' px under Launch');
 });
 
 test('UT_Picker_LaunchInView_SmallScreen (PW6): on a 1280x720 screen Launch is in view, Advanced options closed or open', { skip }, async () => {

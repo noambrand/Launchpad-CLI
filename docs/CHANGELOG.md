@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-27
+
+### Changed: the window asks three things, in the order a new user can answer them (Windows)
+
+1. **Choose your project folder**, with your saved projects, the path box, **Browse...** and **Recent folders** in one place
+2. **Choose the AI**. With only one on the PC, the window says how to add Codex, GitHub Copilot or Antigravity
+3. **Choose how Claude works**: the model, Mode, Effort and conversation, ready for most work
+
+Beside each title one line says why it is there. What was called a profile is a **saved project**: **Save as a project...**
+stands beside Launch and offers the folder's name, and a new user sees no list until the first one is saved. **Project
+history** is **Recent folders**. **Remove** takes a project off the list; its folder and files stay. Your saved profiles are all
+there.
+
+### Changed: the window, the shortcuts, the installer and the release titles say Launchpad AI (Windows)
+
+The desktop icon, the Start menu entry and Send To get the new name in place. A taskbar pin made earlier keeps working and
+keeps its old label until you pin again; if you pinned Launchpad to the Start menu, pin it once more.
+
+### Fixed
+
+- At a display scale of 125% or more the window could open too small.
+
 ## [3.24.1] - 2026-12-27
 
 ### Changed: the folder picker shows more profiles and keeps Launch in view (Windows)

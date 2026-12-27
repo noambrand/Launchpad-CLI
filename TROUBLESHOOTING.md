@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common issues and fixes for ClaudeCode Launchpad CLI.
+Common issues and fixes for Launchpad AI.
 
 ---
 
@@ -8,7 +8,7 @@ Common issues and fixes for ClaudeCode Launchpad CLI.
 
 The fastest way to get help: run the **Diagnostics** tool and send us the report.
 
-- **Installed OK?** Start Menu → **ClaudeCode Launchpad CLI** → **Diagnostics**.
+- **Installed OK?** Start Menu → **Launchpad AI** → **Diagnostics**.
 - **Install failed / no shortcut?** Download **`launchpad-diagnostics.cmd`** from the
   [latest release](https://github.com/noambrand/launchpad-cli/releases/latest) and double-click it.
 
@@ -177,7 +177,7 @@ the installer touch a taskbar pin** — so that pin keeps launching the old `.ws
 which then can't find the deleted `.hta`.
 
 **Fastest fix:** right-click the taskbar pin → **Unpin from taskbar**. Then click
-**Start**, type *ClaudeCode Launchpad CLI*, right-click it and **Pin to taskbar**.
+**Start**, type *Launchpad AI*, right-click it and **Pin to taskbar**.
 The new pin launches the correct signed picker.
 
 **Fixed in v3.0.2+:** the installer now repoints an old taskbar pin automatically and

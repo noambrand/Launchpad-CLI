@@ -12,9 +12,9 @@ const HTA = path.join(SOURCE, 'folder-picker.hta');
 const HELPERS = path.join(SOURCE, 'agent-helpers.js');
 const HTML = fs.readFileSync(HTA, 'utf8');
 const BODY = HTML.slice(HTML.indexOf('<body'));
-// HT1: the fifteen explanations, by the id of the element that holds each (help-advisor from 3.14.0, REQUIREMENTS-advisor AV1;
+// HT1: the fourteen explanations, by the id of the element that holds each (help-advisor from 3.14.0, REQUIREMENTS-advisor AV1;
 // help-readconv from 3.20.0, "Read the last one as a page").
-const HELP = ['help-hint', 'help-copilot-model', 'help-antigravity-model', 'help-mode', 'help-effort', 'help-advisor', 'help-readconv', 'custom-help', 'help-alerts',
+const HELP = ['help-copilot-model', 'help-antigravity-model', 'help-mode', 'help-effort', 'help-advisor', 'help-readconv', 'custom-help', 'help-alerts',
   'help-sounds', 'help-autocontinue', 'help-color', 'startup-help', 'help-env', 'help-config'];
 const STAYS = ['mode-warning', 'sound-na', 'codex-notes'];
 const buttons = () => (BODY.match(/<button\b[^>]*class="help-q"[^>]*>/g) || []);
@@ -72,10 +72,10 @@ test('UT_HelpToggles_Accessible (HT3): each "?" has a name and an open state', (
   }
 });
 
-test('UT_HelpToggles_Hint (HT5): the hint names the parts where they are', () => {
-  const s = HTML.slice(HTML.indexOf('id="help-hint"'));
-  const text = s.slice(0, s.indexOf('</p>')).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  assert.match(text, /Choose a folder in 1 or 2, optionally tune the Claude flags \+ startup commands, then click Launch ClaudeCode CLI\./);
-  assert.match(text, /A profile at the top loads a saved folder with its settings\./);
-  assert.doesNotMatch(text, /below/);
+test('UT_HelpToggles_Why (HT5): the first three sections say why they are there, in view', () => {
+  const p = open('why');
+  const top = BODY.slice(0, BODY.indexOf('id="advanced-toggle"'));
+  assert.deepStrictEqual([...top.matchAll(/<span class="why">([^<]+)<\/span>/g)].map(m => m[1]),
+    ['The AI works on the files in this folder.', 'It does the work in that folder.', 'Ready for most work. Change only what you want.']);
+  assert.ok(!p.el('help-hint') && !/<h1/.test(BODY), 'the old title and its hint are gone');
 });

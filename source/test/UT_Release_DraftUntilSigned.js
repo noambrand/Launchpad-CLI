@@ -26,7 +26,7 @@ test('UT_Release_CreatesDraft: release.yml creates the release as a draft, never
 });
 
 test('UT_Release_ArchivesOldDemo: new releases use the current name and omit the retired demo', () => {
-  assert.match(yml, /--title "Launchpad AI CLI \$TAG"/);
+  assert.match(yml, /--title "Launchpad AI \$TAG"/);
   assert.doesNotMatch(yml, /kivun_terminal_Hebrew_2_0_2\.mp4/);
   assert.ok(fs.existsSync(path.join(REPO, 'archive', 'release-demos', 'kivun_terminal_Hebrew_2_0_2.mp4')));
   assert.ok(!fs.existsSync(path.join(REPO, 'assets', 'kivun_terminal_Hebrew_2_0_2.mp4')));

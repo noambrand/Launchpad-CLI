@@ -1,4 +1,4 @@
-# Requirements: the Profile row and the Launch button fit the picker window (Windows)
+# Requirements: the saved projects and the Launch button fit the picker window (Windows)
 
 *Feature files: `source/folder-picker.hta` (and the generated `.html`), `source/webview-shim.js` (and its copy in
 `picker-app`). Tests: `UT_Picker_LaunchInView.js` (measures the real page in a hidden browser) and `UT_Picker_WindowFit.js`
@@ -13,9 +13,9 @@ button was cut off at the bottom.
 
 ## Invariants
 
-- PW1. The Profile row's buttons (+ New, Rename, Delete, Open several..., Project history) end at the row's right edge. No
-  empty strip follows them.
-- PW2. The profile tags get all the room between "Profile:" and the buttons. When they need more than one line, the buttons
+- PW1. The buttons of the Saved projects row (Rename, Remove, Open several...) end at the row's right edge. No empty strip
+  follows them. (Until 3.24.1 the row was called Profile and held + New and Project history too.)
+- PW2. The tags get all the room between "Saved projects:" and the buttons. When they need more than one line, the buttons
   stand in two lines so the tags get more width. When the tags fit in one line beside one line of buttons, the row is one
   line high.
 - PW3. "saved", "loaded" and "Opening 2 of 5: name" show without moving a tag or a button.
@@ -29,8 +29,11 @@ button was cut off at the bottom.
 - PW8. An error message, and the lines about a folder that moved, show in the same bottom part as Launch, so they are in view
   too. Many such lines scroll in their own box and never push Launch out.
 - PW9. Every control stays: same texts, same order of sections (REQUIREMENTS-picker-order.md), same actions.
-- PW10. At a display scale of 125% or 150% the window and the row come out as at 100%: no empty strip under Launch beyond the
-  window's smallest height (690).
+- PW10. At a display scale of 125% or 150% the window and the row come out as at 100%: no empty strip under Launch.
+  The page finds out that the program sized the window without the scale from the width it asked for and got, which is always
+  the same 1040; the height changes while the page settles.
+- PW12. With Advanced options closed the window is as tall as its page, no less: a first-time user, whose page is short, gets a
+  short window. 690 only when the page cannot be measured.
 - PW11. The arrow of Advanced options points right while closed and down while open.
 
 ## Money and data consequences
@@ -40,7 +43,7 @@ button was cut off at the bottom.
 ## Out of scope
 
 - A window the person can resize.
-- More than about 25 profiles, where the tags alone fill the window; PW6 still holds.
+- More than about 25 saved projects, where the tags alone fill the window; PW6 still holds.
 
 ## Known misuse paths
 

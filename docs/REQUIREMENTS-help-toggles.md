@@ -12,8 +12,8 @@ the sentences that explain them open only when the person asks.
 ## Invariants
 
 - HT1. Each explanation is hidden when the picker opens and has a small round **?** button (`class="help-q"`) next to
-  the title, row label or control it explains; one click shows the explanation, the next hides it. The fifteen
-  explanations: the hint under the title (`hint`), the Copilot and the Antigravity model notes, Mode (Shift+Tab), Effort,
+  the title, row label or control it explains; one click shows the explanation, the next hides it. The fourteen
+  explanations: the Copilot and the Antigravity model notes, Mode (Shift+Tab), Effort,
   Advisor (3.14.0, docs/REQUIREMENTS-advisor.md AV1), "Read the last one as a page" (`help-readconv`, Noam 2026-12-15:
   "this needs a "?" to explain what it is for"), Custom (`custom-help`), Alerts, Sound alerts (global settings),
   Auto-continue, Terminal color, Startup commands (`startup-help`) and Environment variables, and the Open config.txt
@@ -22,11 +22,10 @@ the sentences that explain them open only when the person asks.
   alerts aren't installed" (`sound-na`), the agent notes box (`codex-notes`), errors and status texts.
 - HT3. Each "?" says what it is to a screen reader (`aria-label="What is this?"`) and whether it is open
   (`aria-expanded`). An explanation keeps its id and text, so the code that rewrites it for Codex, Copilot or Antigravity
-  (`custom-help`, `startup-help`, `hint-flags`, `hint-launch`) works as before.
+  (`custom-help`, `startup-help`) works as before.
 - HT4. Opening an explanation re-fits the window to its content, so nothing is cut off.
-- HT5. The hint names the parts where they are: "Choose a folder in 1 or 2, optionally tune the Claude flags + startup
-  commands, then click Launch ClaudeCode CLI. A profile at the top loads a saved folder with its settings." (the two
-  spans keep their agent wording).
+- HT5. The first three sections say in one line beside their title why they are there (REQUIREMENTS-picker-order.md PO5, on
+  the picture Noam approved 2026-12-27); these lines replace the title "Pick a folder for ..." and its hint.
 
 ## Money and data consequences
 

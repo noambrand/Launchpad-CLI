@@ -16,7 +16,7 @@ const PROFILES = JSON.stringify({ version: 1, active: 'Work', profiles: [
   { name: 'Work', folder: '', model: 'sonnet', conv: '', customFlags: '--verbose', startupCmds: '/status', envVars: 'ANTHROPIC_API_KEY=sk-ant' }] }, null, 2);
 // D12, word for word.
 const DATA_USE = 'On Antigravity\'s "Terms of Service & Data Use" screen (shown once, after the sign-in and the colour scheme), press Enter to clear the tick (Google uses what you type while it is ticked), then press the Down arrow, then the Right arrow to reach Done, and press Enter. You can also turn it off later: type /config, then Enable Telemetry.';
-const CHOICE = ['agent-label', 'agent-opt-claude', 'agent-opt-codex', 'agent-opt-copilot', 'agent-opt-antigravity'];
+const CHOICE = ['agent-opt-claude', 'agent-opt-codex', 'agent-opt-copilot', 'agent-opt-antigravity'];
 const STATUS = ['--settings', AH.ANTIGRAVITY_STATUSLINE];
 
 function sandbox(name, opts) {
@@ -81,15 +81,13 @@ test('UT_PickerAntigravity_ChoiceShown: the fourth radio shows when two agents a
   }
 });
 
-test('UT_PickerAntigravity_Wording: its own controls, the data-use note (D12) and "Launch Antigravity CLI" (C4); switching back restores Claude\'s', () => {
+test('UT_PickerAntigravity_Wording: its own controls, the data-use note (D12) and "Launch Antigravity" (C4); switching back restores Claude\'s', () => {
   const p = open(sandbox('ag-words', { codex: true, copilot: true }));
   const claude = p.el('launch-btn').innerText;
   p.ctx.onAgentChange('antigravity');
   assert.strictEqual(p.radios('agent').find(r => r.checked).value, 'antigravity');
-  assert.strictEqual(p.el('launch-btn').innerText, 'Launch Antigravity CLI');
-  assert.strictEqual(p.el('hint-launch').innerText, 'Launch Antigravity CLI');
-  assert.strictEqual(p.el('hint-flags').innerText, 'Antigravity options + startup message');
-  assert.strictEqual(p.el('flags-title').innerText, 'Antigravity model and conversation:');
+  assert.strictEqual(p.el('launch-btn').innerText, 'Launch Antigravity');
+  assert.strictEqual(p.el('flags-title').innerText, 'Choose how Antigravity works');
   assert.match(p.el('custom-help').innerText, /passed to Antigravity/);
   assert.strictEqual(p.el('preview-cmd').innerText, 'agy');
   assert.strictEqual(p.el('startup-title').innerText, 'Startup message (optional):');
@@ -104,7 +102,7 @@ test('UT_PickerAntigravity_Wording: its own controls, the data-use note (D12) an
   assert.strictEqual(p.el('agent-note').innerText, '', 'the note is Antigravity\'s only');
   assert.strictEqual(p.el('antigravity-models').style.display, 'none');
   assert.strictEqual(p.el('copilot-models').style.display, '');
-  assert.strictEqual(p.el('launch-btn').innerText, 'Launch Copilot CLI');
+  assert.strictEqual(p.el('launch-btn').innerText, 'Launch Copilot');
   p.ctx.onAgentChange('claude');
   assert.strictEqual(p.el('launch-btn').innerText, claude);
   assert.strictEqual(p.el('preview-cmd').innerText, 'claude');
@@ -164,7 +162,7 @@ test('UT_PickerAntigravity_ProfileRoundTrip: profile.antigravity and agent "anti
   assert.strictEqual(again.el('flag-custom').value, '--sandbox');
   assert.strictEqual(again.el('startup-cmds').value, 'Read the README');
   assert.strictEqual(again.el('env-vars').value, 'GEMINI_KEY=g');
-  assert.strictEqual(again.el('launch-btn').innerText, 'Launch Antigravity CLI');
+  assert.strictEqual(again.el('launch-btn').innerText, 'Launch Antigravity');
   again.ctx.onAgentChange('claude');
   assert.strictEqual(again.el('env-vars').value, 'ANTHROPIC_API_KEY=sk-ant');
   again.el('path').value = d.work;
@@ -294,7 +292,7 @@ test('UT_PickerAntigravity_NotInstalled: an Antigravity profile on a PC without 
   for (const id of CHOICE) assert.strictEqual(p.el(id).style.display, '', 'the choice shows: ' + id);
   p.el('path').value = d.work;
   p.ctx.ok();
-  assert.match(p.error(), /Antigravity is not installed\. Run the ClaudeCode Launchpad CLI installer again and choose Antigravity\./);
+  assert.match(p.error(), /Antigravity is not installed\. Run the Launchpad AI installer again and choose Antigravity\./);
   assert.deepStrictEqual(p.runs, []);
 });
 

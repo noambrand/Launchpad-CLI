@@ -2,12 +2,12 @@
   <a href="https://github.com/noambrand/Launchpad-CLI/releases/latest"><picture>
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-phone.png">
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-dark.png">
-    <img src="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-light.png" alt="Launchpad AI: pick a folder, Claude Code gets to work. For Windows and Mac, free and open source. The Launchpad window with a saved profile, the folder and the model picked, and Claude Code at work in that folder, with Launchpad's colors and status line: it read 12 monthly reports and lists who still owes money.">
+    <img src="https://raw.githubusercontent.com/noambrand/Launchpad-CLI/main/assets/hero/en-light.png" alt="Launchpad AI: pick a folder, Claude Code gets to work. For Windows and Mac, free and open source. The Launchpad AI window with a saved project, the AI and the model picked, and Claude Code at work in that folder, with Launchpad's colors and status line: it read 12 monthly reports and lists who still owes money.">
   </picture></a>
 </p>
 
 <p align="center">
-  <img src="assets/launchpad-demo.gif" width="700" alt="ClaudeCode Launchpad CLI in action: pick a project, Claude Code works on real files, several projects in tabs, voice alerts, right-click any folder, one installer">
+  <img src="assets/launchpad-demo.gif" width="700" alt="Launchpad AI in action: pick a project, Claude Code works on real files, several projects in tabs, voice alerts, right-click any folder, one installer">
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 <h3 align="center">Claude Code in a window anyone can use: pick a folder, say what you need in your own language, and watch it work on your files, with the full terminal still underneath.</h3>
 
 <p align="center">
-  <b>For people who do not write code, and for developers who want a folder picker, a live usage-limit bar, voice alerts and saved profiles around the real Claude Code terminal.</b> Every flag, slash command and keyboard shortcut works as it does in a plain terminal. Anthropic's Claude Code, OpenAI's Codex, GitHub Copilot CLI and Google's Antigravity CLI are genuinely capable AI agents, but they live in a terminal built for programmers, and that is where most people stop. This puts a normal window in front of them: pick your folder, type a sentence, watch it work. On Windows, the installer asks which agent you want; on macOS, it sets up Claude Code. Nothing to configure, no commands to memorise, no administrator rights.
+  <b>For people who do not write code, and for developers who want a folder picker, a live usage-limit bar, voice alerts and saved projects around the real Claude Code terminal.</b> Every flag, slash command and keyboard shortcut works as it does in a plain terminal. Anthropic's Claude Code, OpenAI's Codex, GitHub Copilot CLI and Google's Antigravity CLI are genuinely capable AI agents, but they live in a terminal built for programmers, and that is where most people stop. This puts a normal window in front of them: pick your folder, type a sentence, watch it work. On Windows, the installer asks which agent you want; on macOS, it sets up Claude Code. Nothing to configure, no commands to memorise, no administrator rights.
 </p>
 
 <p align="center">⭐ <b>If Launchpad saves you time, a star on GitHub helps other people find it.</b></p>
@@ -47,7 +47,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> &bull;
-  <a href="#why-launchpad-cli">Why Launchpad CLI?</a> &bull;
+  <a href="#why-launchpad-ai">Why Launchpad AI?</a> &bull;
   <a href="#right-to-left-on-windows-hebrew-arabic-persian-and-urdu">Right to left</a> &bull;
   <a href="#status-bar">Status Bar</a> &bull;
   <a href="#tech-stack">Tech Stack</a> &bull;
@@ -71,9 +71,9 @@
 
 ## English
 
-## Why Launchpad CLI?
+## Why Launchpad AI?
 
-|  | Manual Setup | Launchpad CLI |
+|  | Manual Setup | Launchpad AI |
 |---|---|---|
 | **Get Claude Code, Codex, GitHub Copilot or Antigravity running** | Find Node.js, Git and the agent's installer, run them in order, fix PATH | One installer, one click |
 | **Read Claude's replies in Hebrew, Arabic, Persian and Urdu** | Lines start at the left edge, brackets face backwards | On Windows, they read right to left as soon as you install |
@@ -81,7 +81,7 @@
 | **Desktop shortcut + right-click "Open with..."** | Manual `.lnk` files + registry edits | Included |
 | **Pick a folder before launching** | `cd` into every project | GUI picker dialog (browse tree or paste a path) |
 | **Default Claude flags + startup slash commands** | Type them every session | Set once in the picker, reused every launch |
-| **Named profiles per project** (folder + model + flags + env vars + startup slash-commands) | Track combos in your head, retype every session | 🆕 v2.6.0 — chip row at top of picker, click to switch; `ANTHROPIC_API_KEY` etc. masked in preview by default |
+| **Saved projects** (folder + AI + model + flags + env vars + startup slash-commands) | Track combos in your head, retype every session | One click brings all of it back; `ANTHROPIC_API_KEY` etc. masked in preview by default |
 | **Time to first prompt** | 20+ minutes | ~1 minute |
 
 <p align="center">
@@ -142,16 +142,28 @@ The right-to-left layout comes from the bundled [rtl-terminal](https://github.co
 ## Here's the picker you'll get
 
 <p align="center">
-  <img src="assets/picker.png" alt="ClaudeCode Launchpad CLI folder picker: saved profiles at the top beside the Open several and Project history buttons, a choice of four AI agents (Claude Code, Codex, GitHub Copilot, Antigravity), a path box, a folder tree button, the Model, Mode (Auto, Manual, Plan, Accept edits, Bypass permissions), Effort (Low to Max, Extra high picked) and Conversation (Continue last picked) choices with ? buttons for their explanations, an Advanced options toggle, and the Launch button" width="780">
+  <img src="assets/picker.png" alt="The Launchpad AI window. Step 1, Choose your project folder: saved projects, a path box, Browse and Recent folders. Step 2, Choose the AI: Claude Code, Codex, GitHub Copilot or Antigravity. Step 3, Choose how Claude works: the Model, Mode (Auto, Manual, Plan, Accept edits, Bypass permissions), Effort (Low to Max, Extra high picked) and Conversation (Continue last picked) choices with ? buttons for their explanations. Then Advanced options, Save as a project, Cancel and Launch Claude Code" width="780">
 </p>
 
-The desktop shortcut opens this picker: pick a profile from the chip row at the top (or `+ New` to save the current setup as a named profile — folder + model + flags + startup commands + env vars), choose the AI agent when you have more than one installed, type/paste a Windows path or browse the tree, optionally pick a model (Opus / Sonnet / Haiku), how much Claude may do without asking (**Mode**: Auto, Manual, Plan, Accept edits, or Bypass permissions for one launch) and how hard it thinks (**Effort**: Low, Medium, High, Extra high or Max; it opens on your own level, or on Extra high when you have none), whether to continue the last conversation (picked) or start fresh, under **Advanced options**, pick a stronger model Claude asks for advice at key moments (**Advisor**: None (picked), Opus, or Fable with Fable access; for example Sonnet with an Opus advisor, or Opus with a Fable advisor), tap chips for common options (Respond in Hebrew, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the picker shows that agent's own options instead, and each profile keeps each agent's settings apart.
+The desktop shortcut opens this window. It asks three things, and says beside each one why:
 
-**Several projects at once:** click **Open several...** next to the profiles, tick the ones you work on, and click **Launch N profiles**. Each opens in its own tab of the one Launchpad window, in the order of the chips, exactly as it opens alone: its agent, folder, model, conversation choice, flags, startup text and environment. Everything is checked first (a missing folder, an agent that isn't installed, the same folder twice), and nothing opens until it all checks out.
+1. **Choose your project folder.** Type or paste its path, or click **Browse...**. Once you have saved projects they stand above the box: one click brings back the folder, the AI and every choice. **Recent folders** lists the ones you worked in with Claude Code.
+2. **Choose the AI.** Claude Code, Codex, GitHub Copilot or Antigravity, whichever are on your PC. With only one, the window says how to add the others.
+3. **Choose how it works.** This part opens ready for most work:
+   - **Model:** Opus, Sonnet or Haiku.
+   - **Mode**, how much Claude may do without asking: Auto, Manual, Plan, Accept edits, or Bypass permissions for one launch.
+   - **Effort**, how hard it thinks: Low, Medium, High, Extra high or Max. It opens on your own level, or on Extra high when you have none.
+   - **Conversation:** continue the last one (picked), start fresh, or pick from the earlier ones.
 
-**Project history:** click **Project history** next to the profiles to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
+Then click **Launch Claude Code**. **Save as a project...** keeps the folder, the AI and all the choices under a name of your own, for next time.
 
-**A project that moved:** when a profile's folder is no longer where it was saved, the picker says so and offers **Find it**. It looks near the old place, and in your Desktop, Documents, Downloads, OneDrive and home folder, for a folder with the same name: with one, it asks **Use this?**; with a few, you click the right one; otherwise you pick the folder once. The new place is saved in every profile that had the old one and in Project history, and your other projects open as usual. Its saved Claude Code conversations come along to the new place, so **Continue last** picks up where it ended (the old copies stay). When you launch a folder that has no conversations of its own and earlier conversations of a folder with the same name are saved under a place that no longer exists, the picker offers **Bring them here and launch** or **Launch without them**.
+Under **Advanced options** you can pick a stronger model Claude asks for advice at key moments (**Advisor**: None (picked), Opus, or Fable with Fable access; for example Sonnet with an Opus advisor, or Opus with a Fable advisor), tap common options (Respond in Hebrew, Read-only, Don't fail if Opus is busy, Confirm before changes), and add startup slash commands like `/voicemode:converse` that get typed into Claude after it opens. With Codex, GitHub Copilot or Antigravity, the window shows that AI's own options instead, and a saved project keeps each one's settings apart.
+
+**Several projects at once:** click **Open several...** next to the saved projects, tick the ones you work on, and click **Launch N projects**. Each opens in its own tab of the one Launchpad window, in the order they are listed, exactly as it opens alone: its agent, folder, model, conversation choice, flags, startup text and environment. Everything is checked first (a missing folder, an agent that isn't installed, the same folder twice), and nothing opens until it all checks out.
+
+**Recent folders:** click **Recent folders** beside the path box to see the project folders you worked in with Claude Code, newest first, each with when it was last used. Tick the ones you want and click **Open N projects**: each opens in its own tab, in its last conversation, with the choices it had. A project whose tab is open right now says **open now**.
+
+**A project that moved:** when a saved project's folder is no longer where it was, the window says so and offers **Find it**. It looks near the old place, and in your Desktop, Documents, Downloads, OneDrive and home folder, for a folder with the same name: with one, it asks **Use this?**; with a few, you click the right one; otherwise you pick the folder once. The new place is saved in every saved project that had the old one and in Recent folders, and your other projects open as usual. Its saved Claude Code conversations come along to the new place, so **Continue last** picks up where it ended (the old copies stay). When you launch a folder that has no conversations of its own and earlier conversations of a folder with the same name are saved under a place that no longer exists, the picker offers **Bring them here and launch** or **Launch without them**.
 
 ## Launchpad or Kivun Terminal?
 
@@ -167,7 +179,7 @@ For everything else, including Codex, GitHub Copilot, Antigravity and macOS, use
 
 New in 3.3.0: the installer asks which AI agent to set up. Claude Code is the default and works
 exactly as before. Choose **Codex** to get OpenAI's coding agent with the same folder picker,
-right-click "Open with", profiles, terminal theme and sounds.
+right-click "Open with", saved projects, terminal theme and sounds.
 
 - Codex is a download of about 500 MB, and you get the newest version. If npm installed the Codex you
   already have, Launchpad updates it. One installed any other way is used as is, if it's 0.166.0 or newer.
@@ -175,7 +187,7 @@ right-click "Open with", profiles, terminal theme and sounds.
   project folder, it asks whether to trust the folder. When it shows **Hooks need review**, choose **Trust all and continue** to turn on Launchpad's two sounds.
   Then answer its sandbox question: choose the default if you can approve the Windows administrator
   prompt, otherwise the non-admin sandbox.
-- When both agents are installed, the picker shows an agent choice, each with its maker's mark beside its name, and each profile keeps its own.
+- When both agents are installed, the picker lets you choose, each with its maker's mark beside its name, and each saved project keeps its own.
   Right-clicking a folder offers one entry for each agent. Send To follows the agent chosen in the installer.
 - Not available with Codex: right-to-left display (Codex shows Hebrew and Arabic left to right),
   the idle reminder sound, and auto-continue. macOS stays Claude-only.
@@ -185,14 +197,14 @@ Details: [Quick Start](docs/QUICK_START.md#using-codex) and [Troubleshooting](TR
 ## GitHub Copilot CLI instead of Claude Code (Windows)
 
 New in 3.4.0: the installer also offers **GitHub Copilot**, with the same folder picker, right-click
-"Open with", profiles and sounds.
+"Open with", saved projects and sounds.
 
 - It is a download of about 170 MB, and needs Node.js 22 or newer and a GitHub account with a Copilot
   plan (a free plan works). You get the newest version. If npm installed the copy you already have,
   Launchpad updates it. One installed any other way is used as is, if it's 1.0.105 or newer.
 - The first time it opens, answer the folder trust question, press Esc on the terminal setup offer, and
   type `/login` if it asks you to sign in.
-- With more than one agent installed, the picker shows a choice and each profile keeps its own settings.
+- With more than one agent installed, the picker shows a choice and each saved project keeps its own settings.
   Right-clicking a folder offers one entry for each agent.
 - **Continue last** only ever reopens a conversation from that exact folder.
 - The installer sets Copilot to use the terminal's colors, so Launchpad's terminal theme shows. A theme
@@ -209,7 +221,7 @@ Details: [Quick Start](docs/QUICK_START.md#using-github-copilot) and [Troublesho
 ## Antigravity (Google) instead of Claude Code (Windows)
 
 New in 3.5.0: the installer also offers **Antigravity (Google)**, Google's coding agent, with the same
-folder picker, right-click "Open with", profiles and a sound. Since June 2026, Gemini CLI no longer serves
+folder picker, right-click "Open with", saved projects and a sound. Since June 2026, Gemini CLI no longer serves
 free or Google AI Pro and Ultra accounts: those accounts moved to Antigravity CLI.
 
 - It is a download of about 225 MB, from Google's own installer, and needs a Google account (a free one
@@ -221,7 +233,7 @@ free or Google AI Pro and Ultra accounts: those accounts moved to Antigravity CL
   the colour scheme): a tick, already set, lets Google use what you type. Press Enter to clear it, then press
   the Down arrow, then the Right arrow to reach **Done**, and press Enter. To turn it off later, type `/config`
   in Antigravity, then change **Enable Telemetry**.
-- With more than one agent installed, the picker shows a choice and each profile keeps its own settings.
+- With more than one agent installed, the picker shows a choice and each saved project keeps its own settings.
   Right-clicking a folder offers one entry for each agent.
 - **Continue last** reopens that folder's conversation. **Pick from history** starts a normal session and
   tells you to type `/resume`.
@@ -230,7 +242,7 @@ free or Google AI Pro and Ultra accounts: those accounts moved to Antigravity CL
 - For Antigravity's session only, Launchpad lets scripts on your own PC run in the PowerShell built into
   Windows, so `npm` works there. A script policy you or your company chose is left alone.
 - Not available with Antigravity: the *permission* sound (it has no such signal), idle reminder sound and
-  auto-continue. Launchpad refuses its permission bypasses in a profile.
+  auto-continue. Launchpad refuses its permission bypasses in a saved project.
 
 Details: [Quick Start](docs/QUICK_START.md#using-google-antigravity) and [Troubleshooting](TROUBLESHOOTING.md#google-antigravity).
 
@@ -273,10 +285,10 @@ Details: [Quick Start](docs/QUICK_START.md#carry-on-in-codex-and-back).
 
 1. **[Download `ClaudeCode_Launchpad_CLI_Setup.exe`](https://github.com/noambrand/launchpad-cli/releases/latest)**
 2. Run it - no administrator rights needed. The wizard asks which AI agent to set up (Claude Code, Codex, GitHub Copilot or Antigravity) and detects what's already installed
-3. Double-click the **"ClaudeCode Launchpad CLI"** desktop shortcut
+3. Double-click the **"Launchpad AI"** desktop shortcut
 4. Pick a folder and tell your agent what to do
 
-> **SmartScreen / antivirus note:** the installer is **code-signed** by its verified publisher. A brand-new signature still builds Microsoft SmartScreen reputation over time, so for a short while you may still see *"Windows protected your PC"* (click **More info → Run anyway**), and some antivirus (e.g. McAfee) may warn. This is a **false positive**. Launchpad CLI is open-source (MIT) with [auditable source](https://github.com/noambrand/launchpad-cli), installs only official tools (Node.js, Git, Windows Terminal, Claude via [Anthropic's official installer](https://claude.ai/install.cmd), Codex or GitHub Copilot from npm, and Antigravity via [Google's official installer](https://antigravity.google/cli/install.cmd)), and deliberately avoids the download/elevation tricks antivirus watches for. You can scan the file yourself on [VirusTotal](https://www.virustotal.com/). More detail in [TROUBLESHOOTING](TROUBLESHOOTING.md#antivirus-or-smartscreen-flags-the-installer-false-positive).
+> **SmartScreen / antivirus note:** the installer is **code-signed** by its verified publisher. A brand-new signature still builds Microsoft SmartScreen reputation over time, so for a short while you may still see *"Windows protected your PC"* (click **More info → Run anyway**), and some antivirus (e.g. McAfee) may warn. This is a **false positive**. Launchpad AI is open-source (MIT) with [auditable source](https://github.com/noambrand/launchpad-cli), installs only official tools (Node.js, Git, Windows Terminal, Claude via [Anthropic's official installer](https://claude.ai/install.cmd), Codex or GitHub Copilot from npm, and Antigravity via [Google's official installer](https://antigravity.google/cli/install.cmd)), and deliberately avoids the download/elevation tricks antivirus watches for. You can scan the file yourself on [VirusTotal](https://www.virustotal.com/). More detail in [TROUBLESHOOTING](TROUBLESHOOTING.md#antivirus-or-smartscreen-flags-the-installer-false-positive).
 
 ### macOS
 
@@ -393,7 +405,7 @@ Full details: `~/.claude/sounds/README.md`.
 ### Turn all voice alerts off (one global switch)
 
 The on/off setting is **global** — a single switch for **every project, every folder, and
-every window**. It is **not** per-project and not per-profile. Turning it off silences
+every window**. It is **not** per project. Turning it off silences
 **all** of it: the five alerts *and* the repeat reminder.
 
 Two ways to do it, no commands needed:
@@ -445,8 +457,8 @@ Everything Launchpad saves on Windows is in its install folder in your user prof
 `%LOCALAPPDATA%\LaunchpadAI`:
 
 - `config.txt`: the defaults every launch starts from (language, color, model, Mode, Effort, sounds).
-- `profiles.json`: your profiles (folder, model, conversation choice, flags, first message).
-- A profile's **environment variables** (an API key, for example) are stored **encrypted with Windows Data Protection
+- `profiles.json`: your saved projects (folder, model, conversation choice, flags, first message).
+- A saved project's **environment variables** (an API key, for example) are stored **encrypted with Windows Data Protection
   (DPAPI) for your Windows account**, in `profiles.json` and in every file Launchpad hands them over in when an agent
   starts (`kivun-env.txt`, `launch\<id>\launch.json`) or keeps to reopen your projects (`open-tabs\`,
   `project-history.json`). An encrypted value is written as `dpapi:` followed by base64. Launchpad decrypts the values
@@ -679,7 +691,7 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 <ol dir="rtl" align="right">
 <li>הורידו את הקובץ <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><code>ClaudeCode_Launchpad_CLI_Setup.exe</code></a>.</li>
 <li>פתחו אותו בלחיצה כפולה. אין צורך בהרשאות מנהל. האשף שואל מה שמכם, איזה סוכן להתקין ובאיזו שפה הוא יענה, ומזהה לבד מה כבר מותקן במחשב.</li>
-<li>לחצו פעמיים על הקיצור <strong>ClaudeCode Launchpad CLI</strong> בשולחן העבודה.</li>
+<li>לחצו פעמיים על הקיצור <strong>Launchpad AI</strong> בשולחן העבודה.</li>
 <li>בחרו תיקייה וכתבו לסוכן מה לעשות.</li>
 </ol>
 
@@ -714,13 +726,13 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 ### חלון בחירת התיקייה (ווינדוס)
 
 <p align="center">
-  <img src="assets/picker.png" width="780" alt="חלון בחירת התיקייה של Launchpad: פרופילים שמורים למעלה, בחירת סוכן, שדה לנתיב התיקייה, שורות לבחירת מודל, מצב, רמת מאמץ ושיחה, וכפתור ההפעלה">
+  <img src="assets/picker.png" width="780" alt="החלון של Launchpad AI: בחירת תיקיית הפרויקט, בחירת סוכן, שורות לבחירת מודל, מצב, רמת מאמץ ושיחה, וכפתור ההפעלה">
 </p>
 
-הקיצור בשולחן העבודה פותח את החלון הזה. בוחרים תיקייה מתוך העץ או מדביקים נתיב, לוחצים על <strong>Launch ClaudeCode CLI</strong>, וקלוד קוד נפתח באותה תיקייה עם הבחירות שלכם:
+הקיצור בשולחן העבודה פותח את החלון הזה. בוחרים תיקייה בלחיצה על <strong dir="ltr">Browse...</strong> או מדביקים נתיב, לוחצים על <strong>Launch Claude Code</strong>, וקלוד קוד נפתח באותה תיקייה עם הבחירות שלכם:
 
 <ul dir="rtl" align="right">
-<li><strong>פרופילים:</strong> לחיצה אחת בראש החלון מחזירה את התיקייה, המודל וההגדרות של הפרויקט. הכפתור <strong dir="ltr">+ New</strong> שומר את הבחירות הנוכחיות כפרופיל.</li>
+<li><strong>פרויקטים שמורים:</strong> הכפתור <strong dir="ltr">Save as a project...</strong> שומר את התיקייה, את הסוכן ואת כל הבחירות בשם שתבחרו. בפעם הבאה לחיצה אחת בראש החלון מחזירה הכול.</li>
 <li><strong>סוכן:</strong> מותקן אצלכם יותר מסוכן אחד? כאן בוחרים עם מי עובדים.</li>
 <li><strong>מודל (Model):</strong> אפשר לבחור Opus, Sonnet או Haiku.</li>
 <li><strong>כמה קלוד עושה בלי לשאול (Mode):</strong> במצב Auto הוא עובד לבד, ושואל אתכם לפני צעדים מסוכנים. במצב Manual הוא שואל לפני כל שינוי וכל פקודה. במצב Plan הוא כותב תוכנית ומחכה לאישור שלכם. במצב Accept edits הוא עורך קבצים בלי לשאול, ושואל לפני פקודות. במצב Bypass permissions הוא עושה הכול בלי לשאול, רק בהפעלה הזאת.</li>
@@ -735,8 +747,8 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 ### כמה פרויקטים במקביל (ווינדוס)
 
 <ul dir="rtl" align="right">
-<li><strong>פתיחה יחד:</strong> לחצו על <strong dir="ltr">Open several...</strong>, סמנו את הפרופילים שאתם עובדים עליהם ולחצו על כפתור ההפעלה, למשל <strong>Launch 3 profiles</strong>. כל אחד נפתח בלשונית משלו באותו חלון.</li>
-<li><strong>היסטוריית הפרויקטים:</strong> הכפתור <strong>Project history</strong> מציג את התיקיות שעבדתם בהן עם קלוד קוד, מהאחרונה לישנה. סמנו כמה שרוצים, וכל תיקייה נפתחת בשיחה האחרונה שלה.</li>
+<li><strong>פתיחה יחד:</strong> לחצו על <strong dir="ltr">Open several...</strong>, סמנו את הפרויקטים שאתם עובדים עליהם ולחצו על כפתור ההפעלה, למשל <strong>Launch 3 projects</strong>. כל אחד נפתח בלשונית משלו באותו חלון.</li>
+<li><strong>תיקיות אחרונות:</strong> הכפתור <strong>Recent folders</strong> מציג את התיקיות שעבדתם בהן עם קלוד קוד, מהאחרונה לישנה. סמנו כמה שרוצים, וכל תיקייה נפתחת בשיחה האחרונה שלה.</li>
 <li><strong>מי מחכה לכם:</strong> בלשונית שבה קלוד מחכה לתשובה מופיע פעמון, והכפתור בשורת המשימות מהבהב כשהחלון מוסתר מאחורי חלונות אחרים.</li>
 <li><strong>לפי התור:</strong> לשונית שמחכה מציגה את השעה שבה התחילה לחכות ואת מקומה בתור, למשל <code dir="ltr">13:05 (1) reports</code>. הלשונית שמסומנת במספר 1 מחכה הכי הרבה זמן.</li>
 <li><strong>תיקייה שעברה מקום:</strong> הכפתור <strong>Find it</strong> מחפש אותה ושומר את המיקום המעודכן. השיחות שלה עוברות איתה.</li>
@@ -790,7 +802,7 @@ Session 77% resets in 4h15m (Fri Nov 6 02:00)  |  Weekly 16% resets in 6d18h (Th
 ### עזרה ויצירת קשר
 
 <ul dir="rtl" align="right">
-<li><strong>בווינדוס:</strong> פתחו בתפריט התחל את <strong>ClaudeCode Launchpad CLI &gt; Diagnostics</strong> (אבחון). הדוח <code>Launchpad-Report.txt</code> נשמר בשולחן העבודה ונפתח על המסך. שום דבר לא נשלח מעצמו.</li>
+<li><strong>בווינדוס:</strong> פתחו בתפריט התחל את <strong>Launchpad AI &gt; Diagnostics</strong> (אבחון). הדוח <code>Launchpad-Report.txt</code> נשמר בשולחן העבודה ונפתח על המסך. שום דבר לא נשלח מעצמו.</li>
 <li><strong>ההתקנה לא הסתיימה?</strong> הורידו את <code>launchpad-diagnostics.cmd</code> מתוך <a href="https://github.com/noambrand/launchpad-cli/releases/latest">עמוד הגרסה האחרונה</a> ולחצו עליו פעמיים.</li>
 <li><strong>במק:</strong> יומן ההתקנה נמצא בקובץ <code dir="ltr">/Library/Logs/ClaudeCodeLaunchpad/install.log</code>.</li>
 <li><strong>לאן שולחים:</strong> צרפו את הדוח למייל אל <a href="mailto:launchpad@excel-armor.com">launchpad@excel-armor.com</a> או פתחו <a href="https://github.com/noambrand/launchpad-cli/issues">פנייה בגיטהאב</a> וצרפו אותו אליה.</li>

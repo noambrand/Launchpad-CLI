@@ -37,7 +37,7 @@ HOW TO FIX:
 
   Option 1 (Automated):
     • Open the Start menu and run:
-        ClaudeCode Launchpad CLI  ->  Fix Windows Terminal Icon
+        Launchpad AI  ->  Fix Windows Terminal Icon
       (this is the signed LaunchpadPicker.exe hosting fix-wt-icon.html;
        the old fix-wt-icon.hta is no longer used, as of v3.0.1)
     • Click "Fix Icon Now"

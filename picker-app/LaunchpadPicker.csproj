@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    ClaudeCode Launchpad CLI - Folder Picker (signed native host)
+    Launchpad AI - the picker window (signed native host)
 
     WHY THIS EXISTS: the picker used to run as an HTA hosted by mshta.exe.
     Windows Defender's ML heuristic flags "mshta.exe <local .hta>" as a
@@ -31,9 +31,9 @@
     <Nullable>disable</Nullable>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Company>Noam Brand</Company>
-    <Product>ClaudeCode Launchpad CLI</Product>
-    <AssemblyTitle>ClaudeCode Launchpad CLI Folder Picker</AssemblyTitle>
-    <Description>Folder picker and launch options for ClaudeCode Launchpad CLI.</Description>
+    <Product>Launchpad AI</Product>
+    <AssemblyTitle>Launchpad AI</AssemblyTitle>
+    <Description>Launchpad AI: choose a folder and an AI, and launch.</Description>
     <Version>3.19.0</Version>
     <FileVersion>3.19.0.0</FileVersion>
     <!-- Keep the assembly self-contained in one output folder for easy packaging. -->
