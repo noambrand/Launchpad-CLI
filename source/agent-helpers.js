@@ -55,8 +55,9 @@ var AgentHelpers = (function () {
   function isModelFlag(t) { return t === "-m" || t === "--model" || startsWith(t, "--model="); }
 
   // Build Codex's exact argument array (D11, D15). Returns { args, errors, notices, fatal }.
-  //   launch: { conv: fresh|last|pick, model, customFlags, codexFlags, startup, language,
-  //             skipLanguage, noDaemon, relaunch }
+  //   launch: { conv: fresh|last|pick|session, sessionId, handoffText, model, customFlags, codexFlags, startup,
+  //             language, skipLanguage, noDaemon, relaunch }
+  // conv "session" and handoffText: a conversation carried on from Claude (docs/REQUIREMENTS-agent-switch.md).
   // fatal: the errors about options. Codex is not started with any of them, because leaving an
   // option out would quietly change what the user asked for (a read-only sandbox, say). Invalid
   // startup text is only in errors: it is left out with a message and Codex starts (handout 7.5).
@@ -86,6 +87,7 @@ var AgentHelpers = (function () {
     if (launch.noDaemon) args.push("--no-daemon");
     if (launch.conv === "last") args.push("resume", "--last");
     else if (launch.conv === "pick") args.push("resume");
+    else if (launch.conv === "session" && launch.sessionId) args.push("resume", launch.sessionId);
     if (launch.model && modelCount === 0) args.push("-m", launch.model);
     var lang = (!launch.skipLanguage && !userInstructions) ? languageLine(launch.language) : null;
     if (lang) args.push("-c", languageArg(lang));
@@ -97,6 +99,8 @@ var AgentHelpers = (function () {
       else if (st.text && launch.conv === "pick") {
         // `codex resume <text>` would read the text as a conversation name.
         notices.push("The startup message is not sent when you pick a conversation from the list.");
+      } else if (launch.handoffText) {
+        args.push("--", launch.handoffText + (st.text ? "\n\n" + st.text : ""));
       } else if (st.text) {
         if (st.text.charAt(0) === "-") args.push("--"); // otherwise Codex reads it as an option (Gate 0)
         args.push(st.text);
@@ -279,8 +283,9 @@ var AgentHelpers = (function () {
   // ---- picker helpers --------------------------------------------------
 
   // The picker's conversation radios keep their v3.2.2 values; this maps them for Codex.
-  function codexConv(radioValue) { return radioValue === "--continue" ? "last" : (radioValue === "--resume" ? "pick" : "fresh"); }
-  function convRadio(codexConvValue) { return codexConvValue === "last" ? "--continue" : (codexConvValue === "pick" ? "--resume" : ""); }
+  // "claude" is the same word on both sides: Carry on from Claude (docs/REQUIREMENTS-agent-switch.md, AS1).
+  function codexConv(radioValue) { return radioValue === "claude" ? "claude" : (radioValue === "--continue" ? "last" : (radioValue === "--resume" ? "pick" : "fresh")); }
+  function convRadio(codexConvValue) { return codexConvValue === "claude" ? "claude" : (codexConvValue === "last" ? "--continue" : (codexConvValue === "pick" ? "--resume" : "")); }
 
   // Which agent the picker shows, and whether it shows the agent choice (D3, D6).
   //   profileAgent: the profile's agent field (missing = Claude); installed: { claude, codex, copilot, antigravity }

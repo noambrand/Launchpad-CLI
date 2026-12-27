@@ -261,6 +261,37 @@ Running the installer again with it unticked takes it out.
 - Uninstalling Launchpad takes Launchpad's copy out. Codex itself, your sign-in and your conversations
   stay.
 
+## Carry on in Codex, and back
+
+*(Windows, with both Claude Code and Codex set up)*
+
+Use it when Claude Code reaches its usage limit in the middle of a job, or when you want the other agent to go on.
+
+1. In Claude, type `switch to codex` as the whole message and press Enter. Claude ends, and Codex starts in the same tab.
+   When Claude has already ended, type `codex` in the tab.
+2. The first time, Launchpad tells you that a summary of the conversation goes to OpenAI and uses your ChatGPT plan. Press
+   Enter to carry on, or type `n` to stay with Claude. In a folder that is new to Codex, Codex asks whether you trust it.
+3. Codex says in two lines where the job stands, then goes on with it.
+4. To go back, end Codex with `/quit` and type `claude`. The same Claude conversation opens and knows what Codex did.
+
+**By itself at the limit:** in the picker's Advanced options, section 5, tick **When Claude reaches its limit, carry on in
+Codex**. It is off until you tick it. Launchpad first checks that Codex is signed in, has room left in its own limit, and that
+no other Claude Code tab is open in the same folder. Then the tab goes on in Codex; otherwise Claude waits for its reset as
+usual. Codex works with your own Codex settings, so it may stop to ask you something; the voice alert tells you. You go back
+to Claude when you want to: type `claude` after Codex has ended.
+
+You can also start from the folder picker: choose Codex, then **Carry on from Claude**. Codex takes over the last Claude
+conversation of that folder.
+
+What goes along: your requests, your decisions with their reasons, the plan you approved, the task list, the changed files,
+the last commands with their results, errors, and programs that are still running. A long conversation is shortened; the
+note says what was left out and where the full conversation is. Permissions stay with each agent: Codex works with your own
+Codex settings and asks you when it needs to.
+
+If Codex isn't signed in or is at its own limit, the tab tells you and your Claude conversation opens again.
+
+The records are in `%LOCALAPPDATA%\LaunchpadAI\conversations`: which conversations belong together, and every note.
+
 ## Configuration
 
 All settings live in one plain-text file: `%LOCALAPPDATA%\LaunchpadAI\config.txt`. Open it in Notepad and change anything - nothing is permanent. Common keys:

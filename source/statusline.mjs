@@ -452,6 +452,15 @@ function fieldUsage7d(d) {
   return `Weekly ${makeBar(pct)} ${pct}%${rst ? C.d + ' resets in ' + rst + C.n : ''}${trialNote(rl.resets_at)}`;
 }
 
+// ── At Claude's usage limit: how to carry on in Codex (docs/REQUIREMENTS-agent-switch.md, AS26) ──
+// agent-switch.js leaves <tab>.limit while it applies; the tab's number is digits only.
+function fieldSwitchHint() {
+  const tab = process.env.LAUNCHPAD_SWITCH_TAB || '';
+  if (!/^\d{4,40}$/.test(tab)) return '';
+  try { fs.accessSync(path.join(path.dirname(STATUSLINE_CONFIG), 'conversations', 'tabs', tab + '.limit')); } catch { return ''; }
+  return `${C.y}Go on in Codex? type: switch to codex${C.n}`;
+}
+
 // ── Plan (start of line 2) and Claude Code version (end of line 2) ──
 function fieldPlan() {
   const plan = planLabel(readAccount());
@@ -482,7 +491,8 @@ const LINE2 = [
   fieldUsage7d,
   fieldTokens,
   fieldAgentTokens,
-  fieldVersion
+  fieldVersion,
+  fieldSwitchHint
 ];
 
 // ── Input / Output ────────────────────

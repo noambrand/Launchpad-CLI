@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-27
+
+### Added: carry a conversation on in Codex when Claude stops, and back (Windows)
+
+When Claude Code reaches its usage limit in the middle of a job, the same tab carries it on in Codex. Type `switch to codex`
+in Claude, `codex` after Claude has ended, or choose Codex and **Carry on from Claude** in the folder picker. Codex gets a
+note with your requests, your decisions, the approved plan, the changed files, the last results and what is left. Type
+`claude` after Codex has ended, and the same Claude conversation opens and knows what Codex did.
+
+- **When Claude reaches its limit, carry on in Codex** (Advanced options, section 5; off until you tick it) does it by itself
+  when Codex is ready, once per limit. The PC stays awake while Codex works.
+- Each agent keeps its own conversation and is told only what happened since its last turn.
+- Launchpad writes the note on your PC and takes out the keys and passwords it recognizes. Before the first switch it tells
+  you that the summary goes to OpenAI and uses your ChatGPT plan.
+- When Codex isn't signed in or is at its own limit, the tab says so and your Claude conversation opens again.
+
 ## [3.23.2] - 2026-12-22
 
 ### Fixed: the detailed usage statusline shows when each limit resets

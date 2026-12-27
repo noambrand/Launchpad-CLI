@@ -603,12 +603,31 @@ function plan(id, env, relaunch, codex) {
   let models = null;
   try { models = JSON.parse(fs.readFileSync(paths(env).models, 'utf8')); } catch (e) { models = null; }
   const modelGone = AH.modelUnavailable(launch.model, models);
-  const c = compose(Object.assign({}, launch, { model: modelGone ? null : launch.model, skipLanguage, noDaemon, relaunch: !!relaunch }));
+  const c = compose(Object.assign({}, launch, { model: modelGone ? null : launch.model, skipLanguage, noDaemon, relaunch: !!relaunch,
+    handoffText: relaunch ? null : handoffText(launch) }));
   if (raw.envUnreadable) c.notices.push(ENV_UNREADABLE);
   if (modelGone) c.notices.push('The model saved in this profile is no longer offered. Codex will use its default model.');
   if (skipLanguage) c.notices.push('Your Codex settings already contain your own instructions, so Launchpad didn\'t add the language line. Codex follows your instructions.');
   if (noDaemon) c.notices.push('Codex runs without its background server: its settings folder path is too long for it.');
   return { launch, runEnv, compose: c };
+}
+
+// A conversation carried on from Claude (docs/REQUIREMENTS-agent-switch.md): the note Codex gets as its first message.
+function handoffText(launch) {
+  if (launch.conv !== 'session' || !launch.handoff) return null;
+  try { return fs.readFileSync(launch.handoff, 'utf8').trim() || null; } catch (e) { return null; }
+}
+// The picker's "Carry on from Claude": the folder's newest Claude conversation is handed over when Codex starts. The
+// launch record then names Codex's conversation and the note, so typing codex again finds them. False: not started.
+function carryOnFromClaude(id, env) {
+  const launch = readLaunch(id, env);
+  if (launch.conv !== 'claude') return true;
+  const s = require('./agent-switch.js').fromPicker(launch.workdir, { paths, resolveCodex });
+  console.log('  ' + s.notice);
+  if (s.refused) return false;
+  atomicWrite(path.join(launchDir(paths(env), id), 'launch.json'),
+    JSON.stringify(Object.assign(launch, { conv: 'session', sessionId: s.sessionId, handoff: s.handoff }), null, 2) + '\n');
+  return true;
 }
 
 function run(id, relaunch, env) {
@@ -627,6 +646,7 @@ function run(id, relaunch, env) {
     console.log('');
     return 1;
   }
+  if (!carryOnFromClaude(id, env)) return 1;
   const pl = plan(id, env, relaunch, codex);
   for (const m of pl.compose.errors.concat(pl.compose.notices)) console.log('  ' + m);
   if (pl.compose.fatal.length) {

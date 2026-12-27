@@ -5,7 +5,7 @@
 Unicode True
 
 !define PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.23.2"
+!define PRODUCT_VERSION "3.24.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Claude Code installer for Windows"
@@ -42,12 +42,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.23.2.0"
+VIProductVersion "3.24.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_DESCRIPTION}"
-VIAddVersionKey "FileVersion" "3.23.2.0"
+VIAddVersionKey "FileVersion" "3.24.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -523,6 +523,10 @@ Section "!Core Components (Required)" SecCore
   ; The hooks run waiting-order.js; the renames come from LaunchpadPicker.exe --tab-of / --tab-titles.
   File "source\waiting-order.js"
   File "source\configure-waiting-order.js"
+  ; v3.24.0: carry a conversation on in Codex and back, in the same tab (docs\REQUIREMENTS-agent-switch.md).
+  File "source\agent-switch.js"
+  File "source\conversation-read.js"
+  File "source\configure-agent-switch.js"
   ; v3.13.0: keep the 5-hour windows running in the hours the person picks (docs\REQUIREMENTS-window-keeper.md).
   File "source\window-keeper.js"
   File "source\configure-window-keeper.js"
@@ -706,6 +710,9 @@ Section "!Core Components (Required)" SecCore
   FileWrite $0 "# Keep the PC awake while Claude works or waits for its 5-hour limit to reset$\r$\n"
   FileWrite $0 "# (default true). Closing the lid or choosing Sleep still sleeps the PC.$\r$\n"
   FileWrite $0 "KEEP_AWAKE=true$\r$\n"
+  FileWrite $0 "# When Claude reaches its usage limit, carry on in Codex by itself (default false): a summary$\r$\n"
+  FileWrite $0 "# goes to OpenAI and uses your ChatGPT plan. Set it in the picker.$\r$\n"
+  FileWrite $0 "SWITCH_AT_LIMIT=false$\r$\n"
   FileWrite $0 "# Number the tabs that wait for me (default true): a tab where Claude waits shows the hour$\r$\n"
   FileWrite $0 "# it started waiting and its place in line, like 13:05 (1). Set it in the picker.$\r$\n"
   FileWrite $0 "WAITING_ORDER=true$\r$\n"
@@ -969,6 +976,14 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "WARNING: Could not add the waiting-order hooks (exit code: $0)"
   ${EndIf}
 
+  ; v3.24.0: carry a conversation on in Codex and back (docs\REQUIREMENTS-agent-switch.md, AS17, AS20). Adds its hooks
+  ; only on a PC where Codex is already set up; the Codex section below runs it again once it has set Codex up.
+  nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" install'
+  Pop $0
+  ${If} $0 != 0
+    DetailPrint "WARNING: Could not add the hooks for carrying on in Codex (exit code: $0)"
+  ${EndIf}
+
   ; v3.15.0: reopen the open projects after a restart (docs\REQUIREMENTS-reopen-after-restart.md, RR10).
   ; Sets the person's own sign-in entry when REOPEN_AFTER_RESTART is on; never changes that choice.
   nsExec::ExecToLog '"$NodeExe" "$INSTDIR\reopen-tabs.js" install'
@@ -1074,6 +1089,12 @@ Section /o "!Install Codex (Required)" SecCodex
     ${If} $1 S== "0"
       StrCpy $CodexOK "1"
       DetailPrint "Codex installed and selected"
+      ; Now that Codex is set up: its hooks in Claude Code's settings (docs\REQUIREMENTS-agent-switch.md, AS20). A PC
+      ; without Claude Code gets no settings.json from this.
+      ${If} ${FileExists} "$PROFILE\.claude\settings.json"
+        nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" install'
+        Pop $1
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 
@@ -1680,6 +1701,11 @@ Section "Uninstall"
     ; v3.19.0: take the waiting-order hooks out too (docs\REQUIREMENTS-waiting-order.md, WO13). Node was found just above.
     ${If} ${FileExists} "$INSTDIR\configure-waiting-order.js"
       nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-waiting-order.js" uninstall'
+      Pop $0
+    ${EndIf}
+    ; v3.24.0: and the hooks for carrying on in Codex (docs\REQUIREMENTS-agent-switch.md, AS20). Node was found just above.
+    ${If} ${FileExists} "$INSTDIR\configure-agent-switch.js"
+      nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-agent-switch.js" uninstall'
       Pop $0
     ${EndIf}
     ; v3.15.0: remove the sign-in entry and every record of the reopen-after-restart feature, before the script goes

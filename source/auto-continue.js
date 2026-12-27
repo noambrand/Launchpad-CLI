@@ -252,6 +252,17 @@ function readDoneMarker(fso, path) {
     return ("" + v).replace(/^\s+|\s+$/g, "");
   } catch (e) { return ""; }
 }
+// While Codex carries on with this folder's conversation nothing is typed (docs/REQUIREMENTS-agent-switch.md, AS14):
+// agent-switch.js leaves switched-<hash>.txt next to the state file, and the next Claude session there removes it.
+// A mark older than 24 hours was left by a tab that was closed, and no longer counts.
+var SWITCHED_MAX_S = 86400;
+function isSwitched(fso, path, nowSecVal) {
+  try {
+    if (!fso.FileExists(path)) return false;
+    var t = new Date(fso.GetFile(path).DateLastModified).getTime() / 1000;
+    return (nowSecVal - t) < SWITCHED_MAX_S;
+  } catch (e) { return false; }
+}
 function writeDoneMarker(fso, path, val) {
   try {
     var f = fso.CreateTextFile(path, true);       // true = overwrite
@@ -323,7 +334,8 @@ function main() {
       var decision = decideFire(state, nowSec(), cfgFallbackMin, doneVal, armedResetVal);
       armedResetVal = decision.arm;                      // persist the witnessed-future latch
       if (decision.fire) {
-        if (!inQuietHours(cfgQuiet, new Date())) {      // B3: silent inside quiet window
+        if (!inQuietHours(cfgQuiet, new Date()) &&      // B3: silent inside quiet window
+            !isSwitched(fso, localApp + "\\LaunchpadAI\\switched-" + P.hash + ".txt", nowSec())) {
           // Focus the tab: per-tab (folder) title first, then the static fallback.
           var effTitle = activateTitle(sh, title);
           if (effTitle !== null) {
