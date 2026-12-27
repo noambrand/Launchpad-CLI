@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+## [3.24.1] - 2026-12-27
+
+### Changed: the folder picker shows more profiles and keeps Launch in view (Windows)
+
+- The buttons of the **Profile** row stand at its right edge, in two lines when you have many profiles, so the profile names
+  get the rest of the row.
+- With **Advanced options** closed, the whole window fits a 1536x864 screen with no scroll bar, with nine profiles and the
+  update notice too. **Browse Folder Tree** stands beside its title, and the boxes stand closer together.
+- **Cancel** and **Launch** stay at the bottom of the window while the page scrolls above them, on a small screen and with
+  Advanced options open. An error message shows beside them.
+
+### Fixed
+
+- On a small or enlarged screen the bottom of the picker window no longer goes behind the taskbar.
+- "loaded" and "saved" no longer move the profile names, and the arrow of Advanced options points down when it is open.
+
 ## [3.24.0] - 2026-12-27
 
 ### Added: carry a conversation on in Codex when Claude stops, and back (Windows)
