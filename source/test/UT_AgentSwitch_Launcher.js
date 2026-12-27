@@ -32,15 +32,15 @@ fs.appendFileSync(p.join(__dirname,'calls.txt'),a.join(' ')+'\\n');if(a[0]==='be
 const FAKE_CC = `require('fs').appendFileSync(require('path').join(__dirname,'calls.txt'),'configure-codex '+process.argv.slice(2).join(' ')+' secret='+(process.env.MY_KEY||'')+'\\n')`;
 const both = d => fs.writeFileSync(path.join(d.kivun, 'configure-codex.js'), FAKE_CC);
 test('UT_AgentSwitch_Launcher_ThereAndBack (AS1, AS2, AS4): codex, then claude, typed at the prompt', () => {
-  let calls = ''; const r = run('as-round', { script: STAND, setup: d => { both(d); calls = path.join(d.kivun, 'calls.txt'); }, input: 'codex\r\nclaude\r\nexit\r\n\r\n' });
+  let calls = ''; const r = run('as-round', { script: STAND, setup: d => { both(d); calls = path.join(d.kivun, 'calls.txt'); }, input: 'exit 43\r\nexit 42\r\nexit\r\n\r\n' });
   assert.match(fs.readFileSync(calls, 'utf8'), /begin codex\r?\nconfigure-codex run 0123456789abcdef0123456789abcdef secret=\r?\nended codex\r?\nbegin claude/);
   const c = claudes(r); assert.strictEqual(c.length, 2); assert.strictEqual(c[1].args[c[1].args.indexOf('--resume') + 1], 's1'); assert.ok(c[1].args.includes('--model') && c[1].args.includes('opus'), 'the same options'); assert.ok(!c[1].args.includes('--continue'));
 });
 test('UT_AgentSwitch_Launcher_ProfileValues (AS8): a profile\'s environment values reach Claude, never Codex', () => {
-  let calls = ''; const r = run('as-env', { script: STAND, setup: d => { both(d); calls = path.join(d.kivun, 'calls.txt'); fs.writeFileSync(path.join(d.kivun, 'kivun-env.txt'), 'MY_KEY=topsecret\r\n'); }, input: 'codex\r\nexit\r\n\r\n' });
+  let calls = ''; const r = run('as-env', { script: STAND, setup: d => { both(d); calls = path.join(d.kivun, 'calls.txt'); fs.writeFileSync(path.join(d.kivun, 'kivun-env.txt'), 'MY_KEY=topsecret\r\n'); }, input: 'exit 43\r\nexit\r\n\r\n' });
   assert.strictEqual(claudes(r)[0].env.MY_KEY, 'topsecret'); assert.match(fs.readFileSync(calls, 'utf8'), /configure-codex run \w+ secret=\r?\n/);
 });
 test('UT_AgentSwitch_Launcher_Refused (AS13): refused at the prompt stays at the prompt; refused from inside Claude opens the same conversation', () => {
-  assert.strictEqual(claudes(run('as-refuse1', { script: STAND, setup: both, env: { FAIL: '1' }, input: 'codex\r\nexit\r\n\r\n' })).length, 1);
-  const c = claudes(run('as-refuse3', { script: STAND, setup: both, env: { FAIL: '3' }, input: 'codex\r\nexit\r\n\r\n' })); assert.strictEqual(c.length, 2); assert.strictEqual(c[1].args[c[1].args.indexOf('--resume') + 1], 's1');
+  assert.strictEqual(claudes(run('as-refuse1', { script: STAND, setup: both, env: { FAIL: '1' }, input: 'exit 43\r\nexit\r\n\r\n' })).length, 1);
+  const c = claudes(run('as-refuse3', { script: STAND, setup: both, env: { FAIL: '3' }, input: 'exit 43\r\nexit\r\n\r\n' })); assert.strictEqual(c.length, 2); assert.strictEqual(c[1].args[c[1].args.indexOf('--resume') + 1], 's1');
 });
