@@ -44,12 +44,12 @@ Everything Launchpad saves on Windows is in its install folder in your user prof
 
 Every release carries `SHA256SUMS.txt`: the SHA-256 of each of its files, made after the Windows installer is signed.
 
-**Windows installer.** Right-click `ClaudeCode_Launchpad_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
+**Windows installer.** Right-click `Launchpad_AI_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
 signer is **Noam Brand** (a Certum code-signing certificate). Or in PowerShell, in the folder you downloaded it to:
 
 ```powershell
-Get-AuthenticodeSignature .\ClaudeCode_Launchpad_CLI_Setup.exe | Format-List Status, SignerCertificate
-Get-FileHash .\ClaudeCode_Launchpad_CLI_Setup.exe -Algorithm SHA256
+Get-AuthenticodeSignature .\Launchpad_AI_CLI_Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\Launchpad_AI_CLI_Setup.exe -Algorithm SHA256
 ```
 
 `Status` reads `Valid`, the certificate's subject names Noam Brand, and the hash equals the installer's line in

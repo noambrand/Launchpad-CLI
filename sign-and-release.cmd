@@ -14,7 +14,10 @@ REM  logged in. See ..\..\Certification\SIGNING_GUIDE.md
 REM ============================================================
 
 set "REPO=noambrand/Launchpad-CLI"
+REM The name people download, and the earlier one GitHub builds: copies up to 3.26.0 look for their update under it
+REM (docs\REQUIREMENTS-product-name.md, PN7, PN8). The release carries the one signed file under both.
 set "EXE=ClaudeCode_Launchpad_CLI_Setup.exe"
+set "DOWNLOAD_EXE=Launchpad_AI_CLI_Setup.exe"
 set "TS=http://time.certum.pl"
 
 cd /d "%~dp0"
@@ -93,7 +96,12 @@ if errorlevel 1 (
 
 echo(
 echo Uploading the SIGNED installer to release %TAG% (replacing the unsigned one)...
-gh release upload "%TAG%" "%WORK%\%EXE%" -R %REPO% --clobber
+copy /b /y "%WORK%\%EXE%" "%WORK%\%DOWNLOAD_EXE%" >nul
+if errorlevel 1 (
+  echo COPYING THE SIGNED FILE FAILED.
+  goto :fail
+)
+gh release upload "%TAG%" "%WORK%\%EXE%" "%WORK%\%DOWNLOAD_EXE%" -R %REPO% --clobber
 if errorlevel 1 (
   echo UPLOAD FAILED.
   goto :fail
@@ -133,7 +141,7 @@ rmdir /s /q "%WORK%" 2>nul
 
 echo(
 echo ============================================================
-echo   DONE. %EXE% is signed and live on release %TAG%.
+echo   DONE. %DOWNLOAD_EXE% is signed and live on release %TAG%.
 echo ============================================================
 echo(
 pause

@@ -2,9 +2,11 @@
 
 ## Windows
 
-1. Download **ClaudeCode_Launchpad_CLI_Setup.exe** below
+1. Download **Launchpad_AI_CLI_Setup.exe** below
 2. Run it and follow the wizard - no administrator rights needed. It asks which AI agent to set up: Claude Code, Codex, GitHub Copilot or Antigravity (Google)
 3. Double-click the "Launchpad AI" desktop shortcut
+
+`ClaudeCode_Launchpad_CLI_Setup.exe` in the list below is the same file under its earlier name, for older links and for updates from inside Launchpad.
 
 > **SmartScreen / antivirus:** this installer is **digitally signed** by its verified publisher. A brand-new signature still has to build reputation with Microsoft SmartScreen, so for a short while you may still see *"Windows protected your PC"* (click **More info**, then **Run anyway**); this fades as more people install. Launchpad CLI is open-source (MIT) and installs only official tools, with no `certutil`/`bitsadmin` download tricks. See [TROUBLESHOOTING](https://github.com/noambrand/launchpad-cli/blob/main/TROUBLESHOOTING.md#antivirus-or-smartscreen-flags-the-installer-false-positive).
 
@@ -18,7 +20,7 @@
    - **Right-click menu** on any folder in Finder
    - **Language configuration** (24+ languages)
 
-> The .pkg is small (~3 KB) because it's a script-only installer: during installation it downloads Node.js from nodejs.org (or installs it with Homebrew when the Mac has Homebrew) and Claude Code from Anthropic. Git comes with Apple's Command Line Tools.
+> During installation the .pkg downloads Node.js from nodejs.org (or installs it with Homebrew when the Mac has Homebrew) and Claude Code from Anthropic. Git comes with Apple's Command Line Tools.
 
 ---
 
@@ -26,12 +28,12 @@
 
 Every release carries `SHA256SUMS.txt`: the SHA-256 of each of its files, made after the Windows installer is signed.
 
-**Windows installer.** Right-click `ClaudeCode_Launchpad_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
+**Windows installer.** Right-click `Launchpad_AI_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
 signer is **Noam Brand** (a Certum code-signing certificate). Or in PowerShell, in the folder you downloaded it to:
 
 ```powershell
-Get-AuthenticodeSignature .\ClaudeCode_Launchpad_CLI_Setup.exe | Format-List Status, SignerCertificate
-Get-FileHash .\ClaudeCode_Launchpad_CLI_Setup.exe -Algorithm SHA256
+Get-AuthenticodeSignature .\Launchpad_AI_CLI_Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\Launchpad_AI_CLI_Setup.exe -Algorithm SHA256
 ```
 
 `Status` reads `Valid`, the certificate's subject names Noam Brand, and the hash equals the installer's line in
