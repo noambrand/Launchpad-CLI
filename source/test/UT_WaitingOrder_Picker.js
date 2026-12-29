@@ -1,4 +1,4 @@
-// The "Number the tabs that wait for me" tick in the picker (docs/REQUIREMENTS-waiting-order.md, WO8).
+// The "Show the hour and a color on tabs that wait for me" tick in the picker (docs/REQUIREMENTS-waiting-order.md, WO8).
 // Runs the picker's real script in a sealed folder; nothing starts.
 'use strict';
 const test = require('node:test');
@@ -12,7 +12,7 @@ const HTA = path.join(SOURCE, 'folder-picker.hta');
 const HELPERS = path.join(SOURCE, 'agent-helpers.js');
 const HTML = fs.readFileSync(HTA, 'utf8');
 const BODY = HTML.slice(HTML.indexOf('<body'));
-const WORDS = 'Number the tabs that wait for me';
+const WORDS = 'Show the hour and a color on tabs that wait for me';
 const LABEL = (new RegExp('<label\\b[^>]*>\\s*(<input\\b[^>]*>)\\s*' + WORDS).exec(BODY) || [])[1] || '';
 const ID = (/\bid="([^"]+)"/.exec(LABEL) || [])[1];
 const HANDLER = (/onclick="(\w+)\(\)"/.exec(LABEL) || [])[1];

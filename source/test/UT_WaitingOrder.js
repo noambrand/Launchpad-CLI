@@ -1,5 +1,5 @@
-// The tabs that wait for the person are numbered in the order they started waiting (docs/REQUIREMENTS-waiting-order.md,
-// WO1-WO5, WO8-WO12). Runs `node waiting-order.js hook` and `clear` the way Claude Code's hooks and the picker run them,
+// The tabs that wait for the person show a green or yellow dot and the hour they started waiting (docs/REQUIREMENTS-waiting-order.md,
+// WO1-WO5, WO8-WO12, WO14). Runs `node waiting-order.js hook` and `clear` the way Claude Code's hooks and the picker run them,
 // in a sealed folder, with the test switches from the requirements: the line the hook would set is written to a file,
 // a fixed tab number stands in for the program's `--tab-of`, and only the listed tab numbers count as running.
 'use strict';
@@ -49,7 +49,7 @@ function hookAsync(box, tab, event) {
     ch.stdin.end(JSON.stringify({ session_id: tab.s, cwd: box.dir, hook_event_name: event }));
   });
 }
-// The whole line the hook handed over: tab number -> name.
+// Every line the hook handed over: tab number -> name.
 function plan(box) {
   if (!fs.existsSync(box.plan)) return null;
   const out = {};
@@ -63,13 +63,14 @@ function plan(box) {
 }
 // The hour a tab started waiting, as WO1 writes it: the PC's local time, 24-hour HH:MM.
 const hhmm = ms => { const t = new Date(ms); return String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'); };
-let currentBox = null;   // shows() reads the waiting time from this box's records
-function shows(tab, n) {
-  if (!n) return [String(tab.t), marked(tab.n)];
+let currentBox = null;   // waits() reads the waiting time from this box's records
+const DOT = { green: '\u{1F7E2}', yellow: '\u{1F7E1}' };
+function waits(tab, color) {
   const r = record(currentBox, tab);
   assert.ok(r && typeof r.since === 'number', tab.n + ' is recorded as waiting');
-  return [String(tab.t), hhmm(r.since) + ' (' + n + ') ' + marked(tab.n)];
+  return [String(tab.t), DOT[color] + ' ' + hhmm(r.since) + ' ' + marked(tab.n)];
 }
+const plain = tab => [String(tab.t), marked(tab.n)];
 const expectLine = (box, pairs, msg) => assert.deepStrictEqual(plan(box), Object.fromEntries(pairs), msg);
 const record = (box, tab) => {
   const f = path.join(box.records, tab.s + '.json');
@@ -78,43 +79,45 @@ const record = (box, tab) => {
 const dropPlan = box => fs.rmSync(box.plan, { force: true });
 const { a: A, b: B, c: C } = TABS;
 
-test('UT_WaitingOrder_Line (WO1, WO2): the tab that has waited longest is (1), the next (2), then (3)', () => {
+test('UT_WaitingOrder_Line (WO1, WO2, WO14): every waiting tab shows its dot and its hour, without a number', () => {
   const box = sandbox('line');
   hook(box, A, 'Stop');
-  expectLine(box, [shows(A, 1)], 'one tab waits');
+  expectLine(box, [waits(A, 'green')], 'one tab waits');
   hook(box, B, 'Stop');
-  expectLine(box, [shows(A, 1), shows(B, 2)]);
+  expectLine(box, [waits(A, 'green'), waits(B, 'green')]);
   hook(box, C, 'PermissionRequest', { tool_name: 'Bash' });
-  expectLine(box, [shows(A, 1), shows(B, 2), shows(C, 3)], 'a permission question waits too');
+  expectLine(box, [waits(A, 'green'), waits(B, 'green'), waits(C, 'yellow')], 'a permission question waits too');
 });
 
-test('UT_WaitingOrder_KeepsPlace (WO2, WO10): a later sign of waiting keeps the earlier place and starts nothing', () => {
+test('UT_WaitingOrder_KeepsPlace (WO2, WO10): a later sign of waiting keeps the earlier hour and starts nothing', () => {
   const box = sandbox('keeps');
   hook(box, A, 'Stop');
   hook(box, B, 'Stop');
   dropPlan(box);
+  const first = record(box, A).since;
   hook(box, A, 'Notification', { notification_type: 'idle_prompt' });
-  assert.strictEqual(plan(box), null, 'the line did not change, so nothing is handed to the program');
+  assert.strictEqual(plan(box), null, 'nothing the tabs show changed, so nothing is handed to the program');
+  assert.strictEqual(record(box, A).since, first, 'A kept the hour of its first sign');
   hook(box, C, 'Stop');
-  expectLine(box, [shows(A, 1), shows(B, 2), shows(C, 3)], 'A kept its first place');
+  expectLine(box, [waits(A, 'green'), waits(B, 'green'), waits(C, 'green')], 'A and B stay as they were');
 });
 
-test('UT_WaitingOrder_MovesUp (WO1, WO3): an answered tab loses its number and the tabs behind it move up', () => {
+test('UT_WaitingOrder_Answered (WO1, WO3): an answered tab loses its dot and its hour, and the others do not change', () => {
   const box = sandbox('moves');
   hook(box, A, 'Stop');
   hook(box, B, 'Stop');
   hook(box, C, 'Stop');
   hook(box, B, 'UserPromptSubmit');
-  expectLine(box, [shows(A, 1), shows(B, 0), shows(C, 2)], 'B answered');
+  expectLine(box, [waits(A, 'green'), plain(B), waits(C, 'green')], 'B answered');
   hook(box, A, 'PostToolUse', { tool_name: 'Bash' });
-  expectLine(box, [shows(A, 0), shows(B, 0), shows(C, 1)], 'Claude carries on in A');
+  expectLine(box, [plain(A), plain(B), waits(C, 'green')], 'Claude carries on in A');
 });
 
 test('UT_WaitingOrder_Questions (WO2, WO3): a question or plan approval waits; any other tool, a tool result or a resume carries on', () => {
   for (const tool of ['AskUserQuestion', 'ExitPlanMode']) {
     const box = sandbox('q-' + tool);
     hook(box, A, 'PreToolUse', { tool_name: tool });
-    expectLine(box, [shows(A, 1)], tool + ' waits for the person');
+    expectLine(box, [waits(A, 'yellow')], tool + ' waits for the person');
   }
   const working = [['PreToolUse', { tool_name: 'Bash' }], ['PostToolUse', { tool_name: 'AskUserQuestion' }],
     ['PostToolUseFailure', { tool_name: 'Bash' }], ['Notification', { notification_type: 'quota_auto_resume_fired' }]];
@@ -122,7 +125,7 @@ test('UT_WaitingOrder_Questions (WO2, WO3): a question or plan approval waits; a
     const box = sandbox('w-' + event + '-' + Object.values(extra)[0]);
     hook(box, A, 'Stop');
     hook(box, A, event, extra);
-    expectLine(box, [shows(A, 0)], event + ' ' + JSON.stringify(extra) + ' ends the wait');
+    expectLine(box, [plain(A)], event + ' ' + JSON.stringify(extra) + ' ends the wait');
   }
 });
 
@@ -130,7 +133,7 @@ test('UT_WaitingOrder_Notifications (WO2, WO3): the five person-needed notices s
   for (const type of ['permission_prompt', 'idle_prompt', 'agent_needs_input', 'elicitation_dialog', 'elicitation_url_dialog']) {
     const box = sandbox('n-' + type);
     hook(box, A, 'Notification', { notification_type: type });
-    expectLine(box, [shows(A, 1)], type);
+    expectLine(box, [waits(A, type === 'idle_prompt' ? 'green' : 'yellow')], type);
   }
   const box = sandbox('n-other');
   hook(box, A, 'Stop');
@@ -140,24 +143,24 @@ test('UT_WaitingOrder_Notifications (WO2, WO3): the five person-needed notices s
   assert.strictEqual(typeof record(box, A).since, 'number', 'and the tab still waits');
 });
 
-test('UT_WaitingOrder_Limit (WO2, WO3): a turn that ends on the usage limit has no number; one that ends on another error has one', () => {
+test('UT_WaitingOrder_Limit (WO2, WO3): a turn that ends on the usage limit has no dot and no hour; one that ends on another error has both', () => {
   const box = sandbox('limit');
   hook(box, A, 'Stop');
   hook(box, A, 'StopFailure', { error: 'rate_limit' });
-  expectLine(box, [shows(A, 0)], 'waiting for the limit, not for the person');
+  expectLine(box, [plain(A)], 'waiting for the limit, not for the person');
   hook(box, B, 'StopFailure', { error: 'server_error' });
-  expectLine(box, [shows(A, 0), shows(B, 1)], 'another error waits for the person');
+  expectLine(box, [plain(A), waits(B, 'yellow')], 'another error waits for the person');
 });
 
-test('UT_WaitingOrder_Ends (WO4): a session that ends gets its plain name back, leaves the line, and the others move up', () => {
+test('UT_WaitingOrder_Ends (WO4): a session that ends gets its plain name back, and the others do not change', () => {
   const box = sandbox('ends');
   hook(box, A, 'Stop');
   hook(box, B, 'Stop');
   hook(box, A, 'SessionEnd');
-  expectLine(box, [shows(A, 0), shows(B, 1)], 'A shows its plain name, B moves up');
+  expectLine(box, [plain(A), waits(B, 'green')], 'A shows its plain name, B stays');
   assert.strictEqual(record(box, A), null, 'A is no longer recorded');
   hook(box, C, 'Stop');
-  expectLine(box, [shows(B, 1), shows(C, 2)], 'A is gone from the line');
+  expectLine(box, [waits(B, 'green'), waits(C, 'green')], 'A is not touched again');
 });
 
 test('UT_WaitingOrder_GoneTab (WO4, WO5): a tab whose program is gone is dropped at the next change and never renamed', () => {
@@ -166,7 +169,7 @@ test('UT_WaitingOrder_GoneTab (WO4, WO5): a tab whose program is gone is dropped
   hook(box, B, 'Stop');
   box.alive = [B.t, C.t];
   hook(box, C, 'Stop');
-  expectLine(box, [shows(B, 1), shows(C, 2)], 'no line for the gone tab');
+  expectLine(box, [waits(B, 'green'), waits(C, 'green')], 'no line for the gone tab');
   assert.strictEqual(record(box, A), null, 'its record is removed');
 });
 
@@ -185,7 +188,7 @@ test('UT_WaitingOrder_Off (WO8): with WAITING_ORDER=false the hooks change nothi
   assert.ok(!fs.existsSync(box.records) || fs.readdirSync(box.records).length === 0, 'nothing recorded');
   const on = sandbox('on-true', 'RESPONSE_LANGUAGE=english\r\nWAITING_ORDER=true\r\n');
   hook(on, A, 'Stop');
-  expectLine(on, [shows(A, 1)], 'true means on');
+  expectLine(on, [waits(A, 'green')], 'true means on');
 });
 
 test('UT_WaitingOrder_Clear (WO8): clear puts every recorded tab\'s plain name back and removes the records', () => {
@@ -196,7 +199,7 @@ test('UT_WaitingOrder_Clear (WO8): clear puts every recorded tab\'s plain name b
   dropPlan(box);
   const r = cp.spawnSync(process.execPath, [SCRIPT, 'clear'], { env: envFor(box, null), encoding: 'utf8', windowsHide: true, timeout: 30000 });
   assert.strictEqual(r.status, 0, r.stderr);
-  expectLine(box, [shows(A, 0), shows(B, 0), shows(C, 0)], 'every tab gets its plain name');
+  expectLine(box, [plain(A), plain(B), plain(C)], 'every tab gets its plain name');
   assert.ok(!fs.existsSync(box.records) || fs.readdirSync(box.records).length === 0, 'no records left');
 });
 
@@ -212,30 +215,32 @@ test('UT_WaitingOrder_Quiet (WO10): the hook prints nothing and exits 0, also on
   dropPlan(box);
   hook(box, A, 'PostToolUse', { tool_name: 'Bash' });
   hook(box, A, 'PreToolUse', { tool_name: 'Read' });
-  assert.strictEqual(plan(box), null, 'no change in the line, nothing handed over');
+  assert.strictEqual(plan(box), null, 'nothing the tabs show changed, nothing handed over');
 });
 
-test('UT_WaitingOrder_Record (Interfaces, WO12): one record per session with its name, tab and the time it started waiting', () => {
+test('UT_WaitingOrder_Record (Interfaces, WO12): one record per session with its name, tab, the time it started waiting and why', () => {
   const box = sandbox('record');
   hook(box, A, 'UserPromptSubmit');
   assert.strictEqual(plan(box), null, 'a new session that has not waited needs no name change');
   const r1 = record(box, A);
-  assert.deepStrictEqual(Object.keys(r1).sort(), ['name', 'session', 'since', 'tab']);
-  assert.deepStrictEqual([r1.session, r1.name, r1.tab, r1.since], [A.s, marked(A.n), A.t, null]);
+  assert.deepStrictEqual(Object.keys(r1).sort(), ['kind', 'name', 'session', 'since', 'tab']);
+  assert.deepStrictEqual([r1.session, r1.name, r1.tab, r1.since, r1.kind], [A.s, marked(A.n), A.t, null, null]);
   const before = Date.now();
   hook(box, A, 'Stop');
   const r2 = record(box, A);
   assert.ok(typeof r2.since === 'number' && r2.since >= before - 1000 && r2.since <= Date.now(), 'since is the time in milliseconds: ' + r2.since);
+  assert.strictEqual(r2.kind, 'finished', 'Stop means Claude finished');
 });
 
-test('UT_WaitingOrder_Together (WO11): five tabs that start waiting at the same moment end with one line, (1) to (5)', async () => {
+test('UT_WaitingOrder_Together (WO11): five tabs that start waiting at the same moment all end with their dot and hour', async () => {
   const box = sandbox('together');
   const tabs = [1, 2, 3, 4, 5].map(i => ({ s: 'sess-' + i, n: 'proj' + i, t: 5000 + i }));
   box.alive = tabs.map(x => x.t);
   await Promise.all(tabs.map(t => hookAsync(box, t, 'Stop')));
   const line = plan(box);
-  assert.ok(line, 'a line was handed over');
-  assert.deepStrictEqual(Object.keys(line).sort(), tabs.map(t => String(t.t)).sort(), 'every tab in the last line');
-  const nums = Object.values(line).map(v => (/^\d\d:\d\d \((\d+)\) /.exec(v) || [])[1]).map(Number).sort((x, y) => x - y);
-  assert.deepStrictEqual(nums, [1, 2, 3, 4, 5], JSON.stringify(line));
+  assert.ok(line, 'the tabs were handed over');
+  assert.deepStrictEqual(Object.keys(line).sort(), tabs.map(t => String(t.t)).sort(), 'every tab in the last hand-over');
+  for (const t of tabs) {
+    assert.strictEqual(line[t.t], DOT.green + ' ' + hhmm(record(box, t).since) + ' ' + marked(t.n), JSON.stringify(line));
+  }
 });

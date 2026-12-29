@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-29
+
+### Changed: a green or yellow dot on the tabs that wait for you, and the hour until you answer (Windows)
+
+A tab where Claude finished gets a **green dot**. A tab where Claude can't go on without you gets a **yellow dot**: a
+permission, a question, a plan to approve, or an error. After the dot comes the hour Claude started waiting,
+`🟢 13:05 reports`. Both stay until you answer; the place in line, (1), (2), is gone. After you approve a command, the dot
+stays yellow until that command ends. The tick under Sound alerts is now **Show the hour and a color on tabs that wait for
+me**; tabs opened before the update get their dot at Claude's next stop or question.
+
 ## [3.25.0] - 2026-12-27
 
 ### Changed: the window asks three things, in the order a new user can answer them (Windows)

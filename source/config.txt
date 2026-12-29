@@ -81,9 +81,9 @@ KEEP_AWAKE=true
 # gets a summary of the conversation: it goes to OpenAI and uses your ChatGPT plan. Needs
 # Codex set up and signed in. Set it in the picker: Advanced options, section 5.
 SWITCH_AT_LIMIT=false
-# Number the tabs that wait for me (default true): a tab where Claude waits for you shows
-# the hour it started waiting and its place in line, like 13:05 (1); (1) has waited longest.
-# Set false to turn it off.
+# Show the hour and a color on tabs that wait for me (default true): a tab where Claude waits
+# for you shows a dot and the hour it started waiting, like 13:05, until you answer. Green
+# dot = Claude finished, yellow dot = Claude needs your answer. Set false to turn it off.
 WAITING_ORDER=true
 # Reopen my open projects after a restart (default true). When Windows restarts, shuts
 # down or signs you out while Claude Code tabs are open, they open again at your next

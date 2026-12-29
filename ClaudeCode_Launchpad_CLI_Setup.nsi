@@ -7,7 +7,7 @@ Unicode True
 ; docs\REQUIREMENTS-product-name.md: the name people see, and the one the shortcuts had up to 3.24.1.
 !define PRODUCT_NAME "Launchpad AI"
 !define OLD_PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.25.0"
+!define PRODUCT_VERSION "3.26.0"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Open your projects with Claude Code, Codex, GitHub Copilot or Antigravity"
@@ -57,12 +57,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.25.0.0"
+VIProductVersion "3.26.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Setup"
-VIAddVersionKey "FileVersion" "3.25.0.0"
+VIAddVersionKey "FileVersion" "3.26.0.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -534,7 +534,7 @@ Section "!Core Components (Required)" SecCore
   ; The hooks run keep-awake.js; the request itself comes from LaunchpadPicker.exe --keep-awake.
   File "source\keep-awake.js"
   File "source\configure-keep-awake.js"
-  ; v3.19.0: the tabs that wait for you show the hour and their place in line (docs\REQUIREMENTS-waiting-order.md).
+  ; v3.19.0: the tabs that wait for you show a green or yellow dot and the hour (docs\REQUIREMENTS-waiting-order.md).
   ; The hooks run waiting-order.js; the renames come from LaunchpadPicker.exe --tab-of / --tab-titles.
   File "source\waiting-order.js"
   File "source\configure-waiting-order.js"
@@ -990,7 +990,7 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "WARNING: Could not add the keep-awake hooks (exit code: $0)"
   ${EndIf}
 
-  ; v3.19.0: number the tabs that wait for you (docs\REQUIREMENTS-waiting-order.md, WO13).
+  ; v3.19.0: the dot and the hour of the tabs that wait for you (docs\REQUIREMENTS-waiting-order.md, WO13).
   ; Adds Launchpad's waiting-order hooks to Claude Code's settings; every other setting stays.
   nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-waiting-order.js" install'
   Pop $0

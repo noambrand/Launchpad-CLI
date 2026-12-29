@@ -281,9 +281,9 @@ REM first launch creates it, and every later launch adds a NEW TAB to that
 REM same window instead of opening a separate window — so you can work on
 REM several projects side by side. --maximized only applies when the window
 REM is first created; it's ignored when a tab is added to an existing window.
-REM The tabs that wait for you are numbered, with the hour they started waiting (docs/REQUIREMENTS-waiting-order.md,
+REM The tabs that wait for you show a dot and the hour they started waiting (docs/REQUIREMENTS-waiting-order.md,
 REM WO6, WO8, WO9): the Claude tab lets its programs set its name (--useApplicationTitle), so waiting-order.js can
-REM show "13:05 (1) name" in it. Off with WAITING_ORDER=false; without waiting-order.js the tab opens as before.
+REM show "(dot) 13:05 name" in it. Off with WAITING_ORDER=false; without waiting-order.js the tab opens as before.
 set "WO_TAB="
 if /i not "!WAITING_ORDER!"=="false" if exist "!SCRIPT_DIR!waiting-order.js" set "WO_TAB= --useApplicationTitle"
 set "WAITING_ORDER="
@@ -342,7 +342,7 @@ if exist "!SCRIPT_DIR!config.txt" (
     )
 )
 
-REM --- The tabs that wait for you are numbered (docs/REQUIREMENTS-waiting-order.md, WO6, WO9): Claude Code keeps its
+REM --- The tabs that wait for you show a dot and the hour (docs/REQUIREMENTS-waiting-order.md, WO6, WO9): Claude Code keeps its
 REM     own tab names off, and the hooks (waiting-order.js) get this tab's plain name. Only in a tab phase 1 opened for it.
 if defined WO_NAME if /i not "!WAITING_ORDER!"=="false" (
     set "CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1"

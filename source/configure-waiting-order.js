@@ -1,5 +1,5 @@
 // configure-waiting-order.js install|uninstall
-// Adds Launchpad's hooks that number the waiting tabs to ~/.claude/settings.json (install) or removes only them (uninstall).
+// Adds Launchpad's hooks for the dot and hour of the waiting tabs to ~/.claude/settings.json (install) or removes only them (uninstall).
 // The hooks run waiting-order.js from this same folder in the background. Requirements: docs/REQUIREMENTS-waiting-order.md, WO13.
 //
 // Exit codes: 0 = done (or nothing to do), 1 = settings.json can't be read as a JSON object (never written), 2 = usage.
