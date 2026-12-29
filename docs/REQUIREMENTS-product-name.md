@@ -2,7 +2,7 @@
 
 *Feature files: `picker-app/Program.cs`, `picker-app/LaunchpadPicker.csproj`, `source/folder-picker.hta` and
 `source/fix-wt-icon.hta` (and the generated `.html`), `ClaudeCode_Launchpad_CLI_Setup.nsi`, `sign-and-release.cmd`, the guides.
-Tests: `UT_ProductName.js`, `UT_InstallerFileName.js`.*
+Tests: `UT_ProductName.js`, `UT_InstallerFileName.js`, `UT_Installer_SavedName.js`.*
 
 ## Business intent
 
@@ -38,6 +38,11 @@ old name has to keep working.
   `SHA256SUMS.txt`. A release is never published with only one of them.
 - PN9. **The update check** offers `Launchpad_AI_CLI_Setup.exe`; when a release has no such file, the one with the earlier
   name; when it has neither, the release page.
+
+- PN10. **An update shows the new name in the taskbar menu.** Windows saves the name it once read from a program file, per file
+  path, and keeps showing it after the file changed. An install removes the name (and company) Windows saved for Launchpad's
+  own program file, so Windows reads the current one; the saved names of other programs stay. (Noam, 2026-12-29: "in the icon in
+  taskbar the old name of the program was not updated": it still read "ClaudeCode Launchpad CLI Folder Picker".)
 
 ## Money and data consequences
 

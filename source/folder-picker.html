@@ -1442,6 +1442,7 @@
     // user can still correct a bad path and retry.
     if (window.__ccLaunched) { return; }
     if (multiMode) { launchSelected(); return; }
+    if (historyTicks()) { openHistory(); return; }   // PH9: ticks in Recent folders are what the person wants open
     var p = document.getElementById("path").value;
     if (p == null) p = "";
     p = p.replace(/^\s+|\s+$/g, "");
@@ -1520,6 +1521,7 @@
   function toggleMultiMode() {
     if (window.__ccLaunched) return;
     clearError();
+    if (!multiMode) hideHistory();   // PH10
     multiMode = !multiMode;
     multiPicked = [];
     var b = document.getElementById("multi-btn");
@@ -1649,11 +1651,35 @@
   function toggleHistory() {
     var panel = document.getElementById("history-panel");
     if (!panel) return;
-    if (panel.style.display !== "none") { panel.style.display = "none"; return; }
+    if (panel.style.display !== "none") { hideHistory(); return; }
     clearError();
+    if (multiMode) toggleMultiMode();   // PH10
     loadHistory();
     renderHistory();
     panel.style.display = "";
+  }
+
+  function hideHistory() {
+    var panel = document.getElementById("history-panel");
+    if (!panel || panel.style.display === "none") return;
+    panel.style.display = "none";
+    updateLaunchLabel();
+  }
+
+  // PH9: how many folders are ticked in the list, while it is shown.
+  function historyTicks() {
+    var panel = document.getElementById("history-panel"), n = 0;
+    if (!panel || panel.style.display === "none") return 0;
+    for (var i = 0; i < historyPicked.length; i++) if (historyPicked[i]) n++;
+    return n;
+  }
+
+  // The big button names what it opens: the ticked folders (PH9), or the chosen AI. "Open several..." has its own count.
+  function updateLaunchLabel() {
+    if (multiMode) return;
+    var n = historyTicks(), ag = launchAgent(currentAgent);
+    if (n) setText("launch-btn", "Launch " + n + (n === 1 ? " project" : " projects"));
+    else if (claudeTexts) setText("launch-btn", ag ? "Launch " + ag.name : claudeTexts.launch);
   }
 
   function loadHistory() {
@@ -1723,6 +1749,7 @@
     var n = 0;
     for (var i = 0; i < historyPicked.length; i++) if (historyPicked[i]) n++;
     setText("history-open", "Open " + n + (n === 1 ? " project" : " projects"));
+    updateLaunchLabel();
   }
 
   function openHistory() {
@@ -3020,7 +3047,7 @@
     setText("startup-help", other ? ag.startupHelp : claudeTexts.startupHelp);
     var st = document.getElementById("startup-cmds");
     if (st) st.placeholder = other ? "e.g. Explain what this project does" : claudeTexts.startupPh;
-    setText("launch-btn", other ? "Launch " + name : claudeTexts.launch);
+    if (!historyTicks()) setText("launch-btn", other ? "Launch " + name : claudeTexts.launch);   // PH9
     showEl("codex-notes", other);
     try { autoSizeToContent(); } catch (e) {}
   }

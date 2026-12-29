@@ -3,7 +3,7 @@
 *Feature files: `source/reopen-tabs.js` (`history-list`, `open-history`, the history kept with each tab's record),
 `source/folder-picker.hta` (and the generated `.html`): the "Project history" button and list,
 `source/claudecode-launchpad.bat` (a tab Launchpad opens for you starts with its own choices). Tests:
-`UT_ProjectHistory.js`, `UT_ProjectHistory_Picker.js`.*
+`UT_ProjectHistory.js`, `UT_ProjectHistory_Picker.js`, `UT_ProjectHistory_Launch.js`.*
 
 ## Business intent
 
@@ -43,8 +43,17 @@ choices). PH8 closes it.
   and its one-time choices. A tab Launchpad opens for you (after a restart or from Project history) starts with exactly
   those, with the conversation set to continue the last one, and not with the settings of the last picker launch.
 
+- PH9. **The big button opens the ticks.** While the list is open with N folders ticked, the window's big button reads
+  "Launch N projects", and it (or Enter) opens the ticked folders, exactly like the list's own button (PH3). With no tick, or
+  with the list hidden, it names the AI and launches the folder of step 1, as before. (Noam, 2026-12-29: "the launch of a few
+  tabs opened just one": he ticked folders in the list and clicked the big button, which opened the folder of step 1 only
+  and said nothing.)
+- PH10. **One list at a time.** Opening the list leaves "Open several..." (REQUIREMENTS-multi-launch.md), and choosing "Open
+  several..." hides the list, so a tick is never left behind in the one that isn't launched.
+
 ## Money and data consequences
 
+- PH9 broken: one project opens instead of several, without a word, and the person thinks the others opened too.
 - PH2 broken: two sessions write to one conversation; the person loses track of which one has the latest work.
 - PH3 broken: a project opens with another project's model or Mode (a Bypass permissions choice reaching a project that
   never had it), or in a fresh conversation instead of its last one.

@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed: the Launch button opens the projects you ticked in Recent folders (Windows)
+
+With folders ticked in **Recent folders**, the big button reads **Launch 3 projects** and opens each of them in its own tab, as
+the list's own button does. It used to open only the folder shown in step 1. Opening the list closes **Open several...**, and
+the other way round, so the ticks you see are the ones that open.
+
+### Fixed: the taskbar menu says Launchpad AI after an update (Windows)
+
+Windows kept showing the program's earlier name, "ClaudeCode Launchpad CLI Folder Picker", when you right-click its taskbar
+icon. An update now clears the name Windows had saved for it.
+
 ## [3.26.1] - 2026-12-29
 
 ### Fixed: a busy program no longer holds up the install (Windows)

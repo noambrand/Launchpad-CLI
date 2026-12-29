@@ -866,6 +866,12 @@ Section "!Core Components (Required)" SecCore
   CreateShortCut "$SENDTO\${PRODUCT_NAME}.lnk" "$INSTDIR\claudecode-launchpad.bat" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Open with ${PRODUCT_NAME}"
   ; --- end of the shortcuts ---
 
+  ; --- The name Windows saved for the program (docs\REQUIREMENTS-product-name.md, PN10) ---
+  ; Windows reads a program file's name once per path and keeps showing it in the taskbar menu, also after an update.
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "$INSTDIR\LaunchpadPicker.exe.FriendlyAppName"
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "$INSTDIR\LaunchpadPicker.exe.ApplicationCompany"
+  ; --- end of the saved name ---
+
   ; Write registry for Add/Remove Programs
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCodeLaunchpad" "DisplayName" "${PRODUCT_NAME}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCodeLaunchpad" "DisplayVersion" "${PRODUCT_VERSION}"
