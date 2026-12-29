@@ -534,8 +534,8 @@ Section "!Core Components (Required)" SecCore
   ; The hooks run keep-awake.js; the request itself comes from LaunchpadPicker.exe --keep-awake.
   File "source\keep-awake.js"
   File "source\configure-keep-awake.js"
-  ; v3.19.0: the tabs that wait for you show the hour, and green or yellow (docs\REQUIREMENTS-waiting-order.md).
-  ; The hooks run waiting-order.js; names and colors come from LaunchpadPicker.exe --tab-of / --tab-titles / --tab-front.
+  ; v3.19.0: the tabs that wait for you show a green or yellow dot and the hour (docs\REQUIREMENTS-waiting-order.md).
+  ; The hooks run waiting-order.js; the renames come from LaunchpadPicker.exe --tab-of / --tab-titles.
   File "source\waiting-order.js"
   File "source\configure-waiting-order.js"
   ; v3.24.0: carry a conversation on in Codex and back, in the same tab (docs\REQUIREMENTS-agent-switch.md).
@@ -990,7 +990,7 @@ Section "!Install Claude Code (Required)" SecClaudeCode
     DetailPrint "WARNING: Could not add the keep-awake hooks (exit code: $0)"
   ${EndIf}
 
-  ; v3.19.0: the hour and color of the tabs that wait for you (docs\REQUIREMENTS-waiting-order.md, WO13).
+  ; v3.19.0: the dot and the hour of the tabs that wait for you (docs\REQUIREMENTS-waiting-order.md, WO13).
   ; Adds Launchpad's waiting-order hooks to Claude Code's settings; every other setting stays.
   nsExec::ExecToLog '"$NodeExe" "$INSTDIR\configure-waiting-order.js" install'
   Pop $0

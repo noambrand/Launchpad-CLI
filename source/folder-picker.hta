@@ -2433,7 +2433,7 @@
 
   // ---- Show the hour and a color on tabs that wait for me (WAITING_ORDER in config.txt; docs/REQUIREMENTS-waiting-order.md, WO8) ----
   // On unless config.txt says WAITING_ORDER=false. The launcher and waiting-order.js (run by Claude Code's hooks) read
-  // the same line. Unticking also puts the open tabs' names back without the hour and color (waiting-order.js clear).
+  // the same line. Unticking also puts the open tabs' names back without the dot and the hour (waiting-order.js clear).
   function readWaitOrder() {
     var content = readUtf8(configFile);
     var m = content ? content.match(/^[ \t]*WAITING_ORDER[ \t]*=(.*)$/m) : null;
@@ -3420,8 +3420,8 @@
         </div>
         <div class="lbl"></div>
         <div class="check-row">
-          <label title="A tab where Claude waits for you shows the hour it started waiting, like 13:05, until you answer. Green: Claude finished. Yellow: Claude needs your answer to go on. The tab you are in keeps its usual color."><input type="checkbox" id="snd-waitorder" onclick="onWaitOrderChange()" /> Show the hour and a color on tabs that wait for me</label>
-          <span style="color:#707070">(until you answer; green = finished, yellow = needs your answer)</span>
+          <label title="A tab where Claude waits for you shows a dot and the hour it started waiting, like 13:05, until you answer. Green dot: Claude finished. Yellow dot: Claude needs your answer to go on."><input type="checkbox" id="snd-waitorder" onclick="onWaitOrderChange()" /> Show the hour and a color on tabs that wait for me</label>
+          <span style="color:#707070">(until you answer; green dot = finished, yellow dot = needs your answer)</span>
         </div>
 
         <div class="lbl"></div>

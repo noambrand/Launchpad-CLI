@@ -1,6 +1,13 @@
 # Tab colors: what was checked on real tabs (2026-12-29)
 
-Requirements: `docs/REQUIREMENTS-waiting-order.md` (WO14 to WO16). Windows Terminal 1.25.3551.0, Microsoft's portable copy,
+**Chosen: a bright dot before the hour, `🟢 13:05 chess` or `🟡 13:05 chess`; the tabs stay black.** Coloring the whole tab was
+built, worked, and was dropped after Noam saw the photos: Windows Terminal draws a tab that is not open at 30% strength
+(`Tab.cpp`, `with_alpha(77)`, release 1.25) and has no setting for it. On the black strip the yellow comes out brown, the
+green dark, and even pure white comes out gray, so no color code gives a bright tab. A dot is part of the tab's text, which is
+drawn at full strength. The sections below up to "The dot" are about the dropped way; its program parts (coloring from
+outside, a watcher for the tab in front) are in this branch's history only.
+
+Requirements: `docs/REQUIREMENTS-waiting-order.md` (WO14, WO15). Windows Terminal 1.25.3551.0, Microsoft's portable copy,
 on a hidden desktop, with Launchpad's color scheme. Tabs opened with `new-tab --useApplicationTitle`, as Launchpad does.
 
 ## Can a program outside the tab color it?
@@ -19,11 +26,10 @@ each step.
 - The first pair is used: its undo does not need `OSC 104`.
 - Nothing appeared in the tab's own text.
 - The bell stays on the tab, in the tab's text color, on top of the green or yellow.
-- On a tab that is not open, Windows Terminal draws the color dimmed: green comes out dark green, yellow dark gold. The two
-  are easy to tell apart in the photos, so no dot is added before the hour.
-- On the open tab the color is drawn at full strength (bright green), which is why the open tab is left uncolored (WO15).
+- On a tab that is not open, Windows Terminal draws the color dimmed: green comes out dark green, yellow comes out brown.
+- On the open tab the color is drawn at full strength (bright green).
 
-## The real program on real tabs
+## The colored tab: the real program on real tabs
 
 `waiting-order.js` and the signed `LaunchpadPicker.exe`, four tabs, a stand-in for Claude Code in each tab that runs the hook
 with the real events:
@@ -37,9 +43,9 @@ with the real events:
 
 A hook took 0.4 to 0.8 seconds, in the background.
 
-A hidden desktop has no window in front, so WO15 (the tab you are on) can't be seen there.
+A hidden desktop has no window in front, so the tab in front can't be told apart there.
 
-## The tab in front, on the real screen
+## The colored tab: the tab in front, on the real screen
 
 The same program and stand-in, three tabs in a window in front, photographed after each step:
 
@@ -51,5 +57,23 @@ The same program and stand-in, three tabs in a window in front, photographed aft
 | another program comes in front | shop turns green (at full strength, because it is its window's open tab) |
 | back to the terminal | shop is light blue again |
 | an answer in shop | its hour goes; book and site do not change |
+
+## The dot: the real program on real tabs
+
+`waiting-order.js` with the dot and the published 3.25.0 `LaunchpadPicker.exe` (unchanged), the same four tabs and stand-in,
+hidden desktop, photographed after each step:
+
+| Step | Tabs |
+|---|---|
+| nobody waits | `chess`, `shop`, `book` plain, `site` open |
+| Stop in shop, PermissionRequest in book | `🟢 14:35 shop`, `🟡 14:35 book`, each after its bell |
+| the "still idle" notice in book, Stop in site (the open tab) | book stays yellow; `🟢 14:35 site` on the light blue tab |
+| shop is opened | its bell goes, its dot and hour stay |
+| a question in shop | shop's dot turns yellow, the hour stays |
+| an answer in shop, the command ends in book | both plain, site unchanged |
+| the session in site ends | site plain |
+
+Both dots show at full brightness on the tabs that are not open. A hook took 0.2 to 1.1 seconds, in the background, while the
+full test run was using the PC.
 
 Not tried: a real permission question in Claude Code itself (the stand-in sends the same event), and two terminal windows.

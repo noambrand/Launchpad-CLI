@@ -393,10 +393,10 @@ Claude Code's own `"preferredNotifChannel": "terminal_bell"` when you have no va
 and puts it back when you uninstall. Untick **Mark the tab that needs me** under Sound alerts to
 turn it off.
 
-**The tabs that wait for you, by color** (Windows) — a tab where Claude finished turns green. A tab where Claude needs
-your answer to go on, for a permission, a question or a plan to approve, turns yellow. Both show the hour Claude started
-waiting before the project's name, `13:05 reports`, until you answer. The tab you are in keeps its usual color. Untick
-**Show the hour and a color on tabs that wait for me** under Sound alerts to turn it off.
+**The tabs that wait for you, by color** (Windows) — a tab where Claude finished gets a green dot. A tab where Claude
+needs your answer to go on, for a permission, a question or a plan to approve, gets a yellow dot. After the dot comes the
+hour Claude started waiting, `🟢 13:05 reports`, and both stay until you answer. Untick **Show the hour and a color on tabs
+that wait for me** under Sound alerts to turn it off.
 
 Controls: double-click **Sound ON/OFF**, **Regular/Funny Sounds ON**, **Choose Voice**, **Test Sounds** in
 `~/.claude/sounds/`, or `node ~/.claude/sounds/voice.js on|off|mode <m>|voice <name>|alert <name> on|off|repeat on|off|status`.
@@ -750,7 +750,7 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 <li><strong>פתיחה יחד:</strong> לחצו על <strong dir="ltr">Open several...</strong>, סמנו את הפרויקטים שאתם עובדים עליהם ולחצו על כפתור ההפעלה, למשל <strong>Launch 3 projects</strong>. כל אחד נפתח בלשונית משלו באותו חלון.</li>
 <li><strong>תיקיות אחרונות:</strong> הכפתור <strong>Recent folders</strong> מציג את התיקיות שעבדתם בהן עם קלוד קוד, מהאחרונה לישנה. סמנו כמה שרוצים, וכל תיקייה נפתחת בשיחה האחרונה שלה.</li>
 <li><strong>מי מחכה לכם:</strong> בלשונית שבה קלוד מחכה לתשובה מופיע פעמון, והכפתור בשורת המשימות מהבהב כשהחלון מוסתר מאחורי חלונות אחרים.</li>
-<li><strong>לפי הצבע:</strong> הלשונית נצבעת בירוק כשקלוד סיים, ובצהוב כשהוא צריך תשובה מכם כדי להמשיך. השעה שבה התחיל לחכות מופיעה לפני שם הפרויקט, למשל <code dir="ltr">13:05 reports</code>, ונשארת עד שתענו.</li>
+<li><strong>לפי הצבע:</strong> בלשונית שמחכה מופיעה נקודה ירוקה כשקלוד סיים, ונקודה צהובה כשהוא צריך תשובה מכם כדי להמשיך. ליד הנקודה מופיעה השעה שבה התחיל לחכות, למשל <code dir="ltr">🟡 13:05 reports</code>. שתיהן נשארות עד שתענו.</li>
 <li><strong>תיקייה שעברה מקום:</strong> הכפתור <strong>Find it</strong> מחפש אותה ושומר את המיקום המעודכן. השיחות שלה עוברות איתה.</li>
 <li><strong>הפעלה מחדש של המחשב:</strong> לשוניות של קלוד קוד שהיו פתוחות נפתחות שוב כשאתם נכנסים לווינדוס, כל אחת בתיקייה שלה ובשיחה האחרונה שלה. שום דבר לא מוקלד בהן, וקלוד מחכה לכם.</li>
 </ul>
