@@ -1,6 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [3.26.1] - 2026-12-29
+
+### Fixed: a busy program no longer holds up the install (Windows)
+
+The installer tells every open window about the changed environment variables, and waited up to 5 seconds for each window
+of a program that wasn't responding. Next to a program with many windows, busy with a long task, it stood still for several
+minutes on "install.cmd /claude exit code: 0". A program that misses one answer (2 seconds) is now skipped, in the install
+and the uninstall.
 
 ### Changed: the Windows installer is named Launchpad_AI_CLI_Setup.exe
 

@@ -1,0 +1,41 @@
+name: Validate a full install next to a busy program
+
+# Builds the Windows installer and really installs and uninstalls it, silently, on GitHub's throwaway
+# Windows machine, while another program has 110 windows that don't respond. On 2026-12-29 such a
+# program held an install up for over 7 minutes (docs/REQUIREMENTS-installer-no-wait.md).
+
+on:
+  pull_request:
+    paths:
+      - 'ClaudeCode_Launchpad_CLI_Setup.nsi'
+      - 'source/install.cmd'
+      - 'source/test/full-install-check.js'
+      - 'source/test/UT_Installer_NoWait.js'
+      - '.github/workflows/validate-full-install.yml'
+  workflow_dispatch:
+
+# The job here only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  full-install:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build the installer
+        run: |
+          choco install nsis -y --no-progress || exit /b 1
+          "C:\Program Files (x86)\NSIS\makensis.exe" /V2 /WX ClaudeCode_Launchpad_CLI_Setup.nsi || exit /b 1
+
+      - name: Install and uninstall next to a program that doesn't respond (IW1 to IW4)
+        run: node source\test\full-install-check.js ClaudeCode_Launchpad_CLI_Setup.exe
