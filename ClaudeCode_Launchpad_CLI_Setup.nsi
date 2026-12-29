@@ -7,7 +7,7 @@ Unicode True
 ; docs\REQUIREMENTS-product-name.md: the name people see, and the one the shortcuts had up to 3.24.1.
 !define PRODUCT_NAME "Launchpad AI"
 !define OLD_PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.26.1"
+!define PRODUCT_VERSION "3.26.2"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Open your projects with Claude Code, Codex, GitHub Copilot or Antigravity"
@@ -95,12 +95,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.26.1.0"
+VIProductVersion "3.26.2.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Setup"
-VIAddVersionKey "FileVersion" "3.26.1.0"
+VIAddVersionKey "FileVersion" "3.26.2.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -865,6 +865,12 @@ Section "!Core Components (Required)" SecCore
   ; Create SendTo shortcut
   CreateShortCut "$SENDTO\${PRODUCT_NAME}.lnk" "$INSTDIR\claudecode-launchpad.bat" "" "$INSTDIR\claude_icon.ico" 0 SW_SHOWNORMAL "" "Open with ${PRODUCT_NAME}"
   ; --- end of the shortcuts ---
+
+  ; --- The name Windows saved for the program (docs\REQUIREMENTS-product-name.md, PN10) ---
+  ; Windows reads a program file's name once per path and keeps showing it in the taskbar menu, also after an update.
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "$INSTDIR\LaunchpadPicker.exe.FriendlyAppName"
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "$INSTDIR\LaunchpadPicker.exe.ApplicationCompany"
+  ; --- end of the saved name ---
 
   ; Write registry for Add/Remove Programs
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCodeLaunchpad" "DisplayName" "${PRODUCT_NAME}"
