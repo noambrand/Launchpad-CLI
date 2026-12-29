@@ -96,8 +96,8 @@ console's name left the tab name unchanged), so the rename has to join the tab's
   another tab or another program, the color comes back within about a second. A tab where Claude finishes while the person
   is in it does not turn green first. When Windows Terminal is told not to show the tab's name in its window title
   (`showTerminalTitleInTitlebar: false`), the tab in front can't be known: waiting tabs then keep their color until answered.
-- WO16. **The watcher.** Only while at least one tab shows an hour, one hidden Launchpad program (one for all tabs) looks twice
-  a second which tab is in front. It reads only the title of the window in front and only when that window belongs to
+- WO16. **The watcher.** Only while at least one tab shows an hour, one hidden Launchpad program (one for all tabs) looks a
+  few times a second which tab is in front. It reads only the title of the window in front and only when that window belongs to
   Windows Terminal; it reads no keys and no screen. It ends by itself when no tab waits, or when every waiting tab is gone.
 
 ## Interfaces

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed: the tabs that wait for you are green or yellow, and keep the hour until you answer (Windows)
+
+A tab where Claude finished is **green**. A tab where Claude can't go on without you is **yellow**: a permission, a question,
+a plan to approve, or an error. Both show the hour Claude started waiting, `13:05 reports`, until you answer; the place in
+line, (1), (2), is gone. The tab you are in keeps its usual color, and a tab you leave without answering gets its color back.
+After you approve a command, the tab stays yellow until that command ends. The tick under Sound alerts is now **Show the hour
+and a color on tabs that wait for me**; tabs opened before the update get their colors at Claude's next stop or question.
+
 ## [3.25.0] - 2026-12-27
 
 ### Changed: the window asks three things, in the order a new user can answer them (Windows)
