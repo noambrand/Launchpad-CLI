@@ -7,7 +7,7 @@ Unicode True
 ; docs\REQUIREMENTS-product-name.md: the name people see, and the one the shortcuts had up to 3.24.1.
 !define PRODUCT_NAME "Launchpad AI"
 !define OLD_PRODUCT_NAME "ClaudeCode Launchpad CLI"
-!define PRODUCT_VERSION "3.26.0"
+!define PRODUCT_VERSION "3.26.1"
 !define PRODUCT_PUBLISHER "Noam Brand"
 !define PRODUCT_WEB_SITE "https://github.com"
 !define PRODUCT_DESCRIPTION "Open your projects with Claude Code, Codex, GitHub Copilot or Antigravity"
@@ -29,6 +29,44 @@ Unicode True
 !include "Sections.nsh"
 !include "TextFunc.nsh"
 
+
+; Tells every open window that the environment variables changed (docs\REQUIREMENTS-installer-no-wait.md).
+; Never as one message to HWND_BROADCAST: that waits its whole timeout for every window of a program that isn't responding,
+; over 7 minutes next to an Excel busy with a macro (110 windows), and SMTO_ABORTIFHUNG doesn't skip them (measured
+; 2026-12-29). So: one window at a time, Explorer first (new terminals get their variables from it), and a program whose
+; window doesn't answer within 2 seconds isn't asked again for its other windows.
+!macro ANNOUNCE_ENVIRONMENT
+  System::Store S                       ; keeps $0-$9 and $R0-$R9
+  Push ""                               ; the end of the list
+  StrCpy $1 0
+  ${For} $5 1 5000
+    System::Call 'user32::FindWindowExW(p 0, p r1, p 0, p 0) p .r1'
+    ${If} $1 = 0
+      ${ExitFor}
+    ${EndIf}
+    Push $1
+  ${Next}
+  FindWindow $1 "Progman"
+  Push $1
+  FindWindow $1 "Shell_TrayWnd"
+  Push $1                               ; the last one in is the first one told
+  StrCpy $3 "|"                         ; the threads that didn't answer
+  ${Do}
+    Pop $1
+    ${If} $1 == ""
+      ${ExitDo}
+    ${EndIf}
+    System::Call 'user32::GetWindowThreadProcessId(p r1, p 0) i .r2'
+    System::Call 'shlwapi::StrStrW(w r3, w "|$2|") p .r4'
+    ${If} $4 = 0
+      System::Call 'user32::SendMessageTimeoutW(p r1, i ${WM_SETTINGCHANGE}, p 0, w "Environment", i 0, i 2000, *p .n) i .r4'
+      ${If} $4 = 0
+        StrCpy $3 "$3$2|"
+      ${EndIf}
+    ${EndIf}
+  ${Loop}
+  System::Store L
+!macroend
 
 ; PN3: gives a shortcut (or the Start menu folder) of an earlier version its new name. When the new one is there already, the
 ; old one goes, so one remains.
@@ -57,12 +95,12 @@ InstallDir "${INSTALL_DIR}"
 ShowInstDetails show
 
 ; Version info
-VIProductVersion "3.26.0.0"
+VIProductVersion "3.26.1.0"
 VIAddVersionKey "ProductName" "${PRODUCT_NAME}"
 VIAddVersionKey "ProductVersion" "${PRODUCT_VERSION}"
 VIAddVersionKey "CompanyName" "${PRODUCT_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${PRODUCT_NAME} Setup"
-VIAddVersionKey "FileVersion" "3.26.0.0"
+VIAddVersionKey "FileVersion" "3.26.1.0"
 VIAddVersionKey "LegalCopyright" "(C) 2026 ${PRODUCT_PUBLISHER}"
 
 ; Modern UI Configuration
@@ -863,7 +901,7 @@ Section "!Core Components (Required)" SecCore
   DetailPrint "Setting CLAUDE_CODE_STATUSLINE environment variable..."
   WriteRegExpandStr HKCU "Environment" "CLAUDE_CODE_STATUSLINE" "$INSTDIR\statusline.mjs"
   ; Broadcast WM_SETTINGCHANGE so running processes pick it up
-  SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+  !insertmacro ANNOUNCE_ENVIRONMENT
 
 SectionEnd
 
@@ -909,7 +947,7 @@ Section "!Install Claude Code (Required)" SecClaudeCode
   ; install.cmd adds %USERPROFILE%\.local\bin to the user PATH when Anthropic's
   ; installer leaves it off. Broadcast so Explorer, and every terminal opened
   ; from it, sees the new PATH without a log-out.
-  SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+  !insertmacro ANNOUNCE_ENVIRONMENT
 
   ${If} $0 != 0
     DetailPrint "WARNING: Claude Code installation may have failed"
@@ -1828,6 +1866,6 @@ Section "Uninstall"
   ; legacy HKLM SYSTEM-wide value from v2.6.3-and-older requires admin).
   DeleteRegValue HKCU "Environment" "CLAUDE_CODE_STATUSLINE"
   DeleteRegValue HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "CLAUDE_CODE_STATUSLINE"
-  SendMessage ${HWND_BROADCAST} ${WM_SETTINGCHANGE} 0 "STR:Environment" /TIMEOUT=5000
+  !insertmacro ANNOUNCE_ENVIRONMENT
 
 SectionEnd
