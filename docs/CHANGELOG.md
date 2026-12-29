@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [3.26.2] - 2026-12-29
 
 ### Fixed: the Launch button opens the projects you ticked in Recent folders (Windows)
 
