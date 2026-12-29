@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-29
+
 ### Changed: the tabs that wait for you are green or yellow, and keep the hour until you answer (Windows)
 
 A tab where Claude finished is **green**. A tab where Claude can't go on without you is **yellow**: a permission, a question,
