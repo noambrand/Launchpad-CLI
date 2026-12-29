@@ -85,7 +85,7 @@
 | **Time to first prompt** | 20+ minutes | ~1 minute |
 
 <p align="center">
-  <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D6?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTAgMy40NDkgOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D&logoColor=white" alt="Download for Windows" height="42"></a>
+  <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/Launchpad_AI_CLI_Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D6?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTAgMy40NDkgOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D&logoColor=white" alt="Download for Windows" height="42"></a>
   &nbsp;
   <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup_mac.pkg"><img src="https://img.shields.io/badge/Download%20for%20macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" height="42"></a>
 </p>
@@ -283,7 +283,7 @@ Details: [Quick Start](docs/QUICK_START.md#carry-on-in-codex-and-back).
 
 ### Windows
 
-1. **[Download `ClaudeCode_Launchpad_CLI_Setup.exe`](https://github.com/noambrand/launchpad-cli/releases/latest)**
+1. **[Download `Launchpad_AI_CLI_Setup.exe`](https://github.com/noambrand/launchpad-cli/releases/latest)**
 2. Run it - no administrator rights needed. The wizard asks which AI agent to set up (Claude Code, Codex, GitHub Copilot or Antigravity) and detects what's already installed
 3. Double-click the **"Launchpad AI"** desktop shortcut
 4. Pick a folder and tell your agent what to do
@@ -303,12 +303,12 @@ Details: [Quick Start](docs/QUICK_START.md#carry-on-in-codex-and-back).
 
 Every release carries `SHA256SUMS.txt`: the SHA-256 of each of its files, made after the Windows installer is signed.
 
-**Windows installer.** Right-click `ClaudeCode_Launchpad_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
+**Windows installer.** Right-click `Launchpad_AI_CLI_Setup.exe` → **Properties** → **Digital Signatures**: the
 signer is **Noam Brand** (a Certum code-signing certificate). Or in PowerShell, in the folder you downloaded it to:
 
 ```powershell
-Get-AuthenticodeSignature .\ClaudeCode_Launchpad_CLI_Setup.exe | Format-List Status, SignerCertificate
-Get-FileHash .\ClaudeCode_Launchpad_CLI_Setup.exe -Algorithm SHA256
+Get-AuthenticodeSignature .\Launchpad_AI_CLI_Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\Launchpad_AI_CLI_Setup.exe -Algorithm SHA256
 ```
 
 `Status` reads `Valid`, the certificate's subject names Noam Brand, and the hash equals the installer's line in
@@ -625,7 +625,7 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 התוכנה פועלת בווינדוס 10 ו-11, ובמק עם macOS 12 ומעלה. בווינדוס היא מותקנת בלי הרשאות מנהל, ובזמן ההתקנה בוחרים איזה סוכן בינה מלאכותית יעבוד אצלכם: קלוד קוד (ברירת המחדל), Copilot של גיטהאב, Codex של OpenAI או Antigravity של גוגל. במק מותקן קלוד קוד.
 
 <p align="center">
-  <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D6?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTAgMy40NDkgOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D&logoColor=white" alt="הורדה לווינדוס" height="42"></a>
+  <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/Launchpad_AI_CLI_Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D6?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTAgMy40NDkgOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D&logoColor=white" alt="הורדה לווינדוס" height="42"></a>
   &nbsp;
   <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup_mac.pkg"><img src="https://img.shields.io/badge/Download%20for%20macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="הורדה למק" height="42"></a>
 </p>
@@ -689,7 +689,7 @@ Claude handing work to Codex comes from OpenAI's [Codex plugin for Claude Code](
 #### בווינדוס
 
 <ol dir="rtl" align="right">
-<li>הורידו את הקובץ <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><code>ClaudeCode_Launchpad_CLI_Setup.exe</code></a>.</li>
+<li>הורידו את הקובץ <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/Launchpad_AI_CLI_Setup.exe"><code>Launchpad_AI_CLI_Setup.exe</code></a>.</li>
 <li>פתחו אותו בלחיצה כפולה. אין צורך בהרשאות מנהל. האשף שואל מה שמכם, איזה סוכן להתקין ובאיזו שפה הוא יענה, ומזהה לבד מה כבר מותקן במחשב.</li>
 <li>לחצו פעמיים על הקיצור <strong>Launchpad AI</strong> בשולחן העבודה.</li>
 <li>בחרו תיקייה וכתבו לסוכן מה לעשות.</li>

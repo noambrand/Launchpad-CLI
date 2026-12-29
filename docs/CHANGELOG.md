@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed: the Windows installer is named Launchpad_AI_CLI_Setup.exe
+
+The file to download carries the product's name. Every release, 3.26.0 included, also holds the same signed file under its
+earlier name, `ClaudeCode_Launchpad_CLI_Setup.exe`, so older links and the update button of earlier versions keep working.
+
 ## [3.26.0] - 2026-12-29
 
 ### Changed: a green or yellow dot on the tabs that wait for you, and the hour until you answer (Windows)

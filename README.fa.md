@@ -61,7 +61,7 @@
 </ul>
 
 <p align="center">
-  <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D6?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTAgMy40NDkgOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D&logoColor=white" alt="دانلود برای ویندوز" height="42"></a>
+  <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/Launchpad_AI_CLI_Setup.exe"><img src="https://img.shields.io/badge/Download%20for%20Windows-0078D6?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTAgMy40NDkgOS43NSAyLjF2OS40NTFIMG0xMC45NDktOS42MDJMMjQgMHYxMS40SDEwLjk0OU0wIDEyLjZoOS43NXY5LjQ1MUwwIDIwLjY5OU0xMC45NDkgMTIuNkgyNFYyNGwtMTIuOS0xLjgwMSIvPjwvc3ZnPg%3D%3D&logoColor=white" alt="دانلود برای ویندوز" height="42"></a>
   &nbsp;
   <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup_mac.pkg"><img src="https://img.shields.io/badge/Download%20for%20macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="دانلود برای macOS" height="42"></a>
 </p>
@@ -161,7 +161,7 @@ RESPONSE_LANGUAGE=persian
 ### نصب در ویندوز
 
 <ol dir="rtl" align="right">
-<li>فایل <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/ClaudeCode_Launchpad_CLI_Setup.exe"><code dir="ltr">ClaudeCode_Launchpad_CLI_Setup.exe</code></a> را دانلود کنید.</li>
+<li>فایل <a href="https://github.com/noambrand/launchpad-cli/releases/latest/download/Launchpad_AI_CLI_Setup.exe"><code dir="ltr">Launchpad_AI_CLI_Setup.exe</code></a> را دانلود کنید.</li>
 <li>فایل را اجرا کنید. به دسترسی مدیر نیازی نیست. نصب‌کننده نام شما، دستیار هوش مصنوعی و زبان پاسخ را می‌پرسد (برای فارسی، <b>Persian</b> را انتخاب کنید) و برنامه‌هایی را که از قبل نصب شده‌اند خودش تشخیص می‌دهد.</li>
 <li>روی میان‌بر <b>Launchpad AI</b> در دسکتاپ دوبار کلیک کنید.</li>
 <li>یک پوشه انتخاب کنید و بنویسید چه کاری می‌خواهید.</li>

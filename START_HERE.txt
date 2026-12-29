@@ -11,7 +11,7 @@ INSTALLATION:
     Save your work in any open terminals before running the installer.
 
   Windows:
-    1. Double-click ClaudeCode_Launchpad_CLI_Setup.exe (no admin needed)
+    1. Double-click Launchpad_AI_CLI_Setup.exe (no admin needed)
     2. Follow the wizard - choose your language, click Next
     3. The installer auto-detects what you have and skips it
 

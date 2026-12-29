@@ -8,7 +8,7 @@ Launchpad AI opens your projects with the AI you choose: Claude Code, Codex, Git
 
 ### Windows
 
-1. Double-click `ClaudeCode_Launchpad_CLI_Setup.exe` (no admin needed - it installs just for you)
+1. Double-click `Launchpad_AI_CLI_Setup.exe` (no admin needed - it installs just for you)
 2. Follow the wizard:
    - Enter your name
    - Choose the AI agent: Claude Code (default), Codex by OpenAI, GitHub Copilot or Antigravity by Google (see [Using Codex](#using-codex), [Using GitHub Copilot](#using-github-copilot) and [Using Google Antigravity](#using-google-antigravity))

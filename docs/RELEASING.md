@@ -8,7 +8,8 @@ an unsigned installer.
 
 | Asset | Built by | Notes |
 |-------|----------|-------|
-| `ClaudeCode_Launchpad_CLI_Setup.exe` | `release.yml`, job `build-windows` (`windows-latest`, NSIS) | Signed afterwards with the Certum certificate (step 4) |
+| `ClaudeCode_Launchpad_CLI_Setup.exe` | `release.yml`, job `build-windows` (`windows-latest`, NSIS) | Signed afterwards with the Certum certificate (step 4). The earlier name: copies up to 3.26.0 look for their update under it |
+| `Launchpad_AI_CLI_Setup.exe` | `sign-and-release.cmd` (step 4) | The same signed file under the name people download |
 | `ClaudeCode_Launchpad_CLI_Setup_mac.pkg` | `release.yml`, job `build-mac` (`macos-15-intel`, `pkgbuild --nopayload`) | Fixed name, so `/releases/latest/download/` links keep working |
 | `launchpad-diagnostics.cmd` | copied from `source/` | The diagnostics tool as its own download |
 
@@ -31,11 +32,11 @@ archived in `archive/release-demos/` and is no longer attached to releases.
    CHANGELOG section, followed by the commits since the last release.
 4. **Sign and publish.** With SimplySign Desktop open and logged in, double-click `sign-and-release.cmd`. It
    downloads the installer from the newest draft, signs it, checks the signature, uploads the signed file over the
-   unsigned one (`--clobber`) and publishes the release as the latest.
+   unsigned one (`--clobber`) and as `Launchpad_AI_CLI_Setup.exe`, and publishes the release as the latest.
 5. **Check the published file.**
    ```bash
-   gh release download vX.Y.Z -p ClaudeCode_Launchpad_CLI_Setup.exe -D <empty folder>
-   signtool verify /pa <empty folder>\ClaudeCode_Launchpad_CLI_Setup.exe
+   gh release download vX.Y.Z -p Launchpad_AI_CLI_Setup.exe -D <empty folder>
+   signtool verify /pa <empty folder>\Launchpad_AI_CLI_Setup.exe
    ```
 6. **Download counts.** Follow the `download-count` skill: run both repos' `update-download-badge.yml`, check that
    each README badge reads its own total, and set `#tb-downloads` in `website/web/index.html` and

@@ -546,6 +546,8 @@
   // old install). Since v2.6.8 the installer writes $INSTDIR\VERSION, which is
   // the authoritative figure; keep this in sync at release time anyway.
   var FALLBACK_VERSION = "3.0.1";
+  // The installer's file name; a release without it is searched for the earlier name (docs/REQUIREMENTS-product-name.md, PN9).
+  var NEW_ASSET_NAME_RE = /^Launchpad_AI_CLI_Setup\.exe$/i;
   var ASSET_NAME_RE = /^ClaudeCode_Launchpad_CLI_Setup\.exe$/i;
 
   function readInstalledVersion() {
@@ -573,6 +575,14 @@
     return 0;
   }
 
+  function assetUrlOf(assets, nameRe) {
+    for (var i = 0; assets && i < assets.length; i++) {
+      var a = assets[i];
+      if (a && a.name && nameRe.test(a.name)) return a.browser_download_url;
+    }
+    return null;
+  }
+
   function checkForUpdate() {
     try {
       var local = readInstalledVersion();
@@ -587,16 +597,7 @@
       try { data = JSON.parse(http.ResponseText); } catch (_) { return; }
       var latest = (data.tag_name || "").replace(/^v/, "");
       if (!latest || compareVersions(latest, local) <= 0) return;
-      var assetUrl = null;
-      if (data.assets && data.assets.length) {
-        for (var i = 0; i < data.assets.length; i++) {
-          var a = data.assets[i];
-          if (a && a.name && ASSET_NAME_RE.test(a.name)) {
-            assetUrl = a.browser_download_url;
-            break;
-          }
-        }
-      }
+      var assetUrl = assetUrlOf(data.assets, NEW_ASSET_NAME_RE) || assetUrlOf(data.assets, ASSET_NAME_RE);
       var releaseUrl = data.html_url || ("https://github.com/" + GITHUB_REPO + "/releases/latest");
       showUpdateBanner(local, latest, releaseUrl, assetUrl || releaseUrl);
     } catch (e) {

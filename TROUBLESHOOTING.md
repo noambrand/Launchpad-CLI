@@ -250,7 +250,7 @@ Why this is safe:
 What to do:
 
 1. **SmartScreen:** click **More info → Run anyway**.
-2. **Antivirus blocked a step:** allow `ClaudeCode_Launchpad_CLI_Setup.exe` (and the install step), or temporarily turn off real-time scanning for the install, then re-run. The installer is resilient and will skip whatever already succeeded.
+2. **Antivirus blocked a step:** allow `Launchpad_AI_CLI_Setup.exe` (and the install step), or temporarily turn off real-time scanning for the install, then re-run. The installer is resilient and will skip whatever already succeeded.
 3. **McAfee Web Protection blocking `claude.ai`:** if the log (`%LOCALAPPDATA%\LaunchpadAI\install-log.txt`) shows `curl: (6) Could not resolve host: claude.ai`, your antivirus is blocking the domain - allow `claude.ai`, or install Claude manually from <https://claude.ai/download> (the installer will then detect it and skip).
 4. **Verify it yourself:** upload the downloaded `.exe` to [VirusTotal](https://www.virustotal.com/) (the SHA256 is shown on the release page) to confirm it's clean.
 
